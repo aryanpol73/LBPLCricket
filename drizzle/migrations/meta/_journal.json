@@ -8,6 +8,13 @@
       "when": 1797240051933,
       "tag": "0000_restrict_selected_public_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797240784284,
+      "tag": "0001_protect_individual_community_reactions",
+      "breakpoints": true
     }
   ]
 }

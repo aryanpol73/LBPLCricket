@@ -171,13 +171,18 @@ const Community = () => {
       return;
     }
 
-    // Load reactions for each post
+    const postIds = (postsData || []).map(post => post.id);
+    const { data: reactionSummaries, error: reactionsError } = await supabase
+      .rpc('get_community_reaction_summaries', { p_post_ids: postIds });
+
+    if (reactionsError) {
+      console.error('Error loading reaction summaries:', reactionsError);
+    }
+
+    // Public reaction totals never expose individual reaction records.
     const postsWithReactions = await Promise.all(
       (postsData || []).map(async (post) => {
-        const { data: reactions } = await supabase
-          .from('community_reactions')
-          .select('reaction_type, user_id')
-          .eq('post_id', post.id);
+        const postReactions = reactionSummaries?.filter(r => r.post_id === post.id);
 
         const { count: commentsCount } = await supabase
           .from('community_comments')
@@ -186,8 +191,8 @@ const Community = () => {
 
         const reactionCounts = Object.keys(reactionIcons).map(type => ({
           reaction_type: type,
-          count: reactions?.filter(r => r.reaction_type === type).length || 0,
-          user_reacted: reactions?.some(r => r.reaction_type === type && r.user_id === user?.id) || false,
+          count: postReactions?.find(r => r.reaction_type === type)?.reaction_count || 0,
+          user_reacted: postReactions?.some(r => r.reaction_type === type && r.user_reacted) || false,
         }));
 
         return {
@@ -424,6 +429,8 @@ const Community = () => {
         reaction_type: reactionType,
       });
     }
+
+    await loadPosts();
   };
 
   const loadComments = async (postId: string) => {

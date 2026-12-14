@@ -756,6 +756,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_community_reaction_summaries: {
+        Args: { p_post_ids: string[] }
+        Returns: {
+          post_id: string
+          reaction_count: number
+          reaction_type: string
+          user_reacted: boolean
+        }[]
+      }
       get_match_prediction_counts: {
         Args: { p_match_id: string }
         Returns: {
