@@ -23,6 +23,7 @@ const SettingsFavoriteTeam = () => {
   useEffect(() => {
     const isPwa =
       window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
       (navigator as any).standalone === true ||
       new URLSearchParams(window.location.search).get("pwa") === "1";
     if (!isPwa) navigate("/", { replace: true });

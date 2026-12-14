@@ -42,6 +42,7 @@ export default function PwaBottomNav() {
       const pwaOverride = urlParams.get("pwa") === "1";
       const isStandalone =
         window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
         (window.navigator as any).standalone === true;
       // Also show on any mobile-sized viewport so Android/iOS web visitors
       // get the same bottom navigation as installed PWA users.
