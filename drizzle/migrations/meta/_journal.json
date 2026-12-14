@@ -15,6 +15,13 @@
       "when": 1797240784284,
       "tag": "0001_protect_individual_community_reactions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797240913232,
+      "tag": "0002_use_safe_community_reaction_totals",
+      "breakpoints": true
     }
   ]
 }

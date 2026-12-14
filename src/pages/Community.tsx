@@ -172,14 +172,27 @@ const Community = () => {
     }
 
     const postIds = (postsData || []).map(post => post.id);
-    const { data: reactionSummaries, error: reactionsError } = await supabase
-      .rpc('get_community_reaction_summaries', { p_post_ids: postIds });
+    const { data: reactionSummaries, error: reactionsError } = postIds.length > 0
+      ? await supabase
+        .from('community_reaction_summaries')
+        .select('post_id, reaction_type, reaction_count')
+        .in('post_id', postIds)
+      : { data: [], error: null };
 
     if (reactionsError) {
       console.error('Error loading reaction summaries:', reactionsError);
     }
 
-    // Public reaction totals never expose individual reaction records.
+    const { data: { session } } = await supabase.auth.getSession();
+    const { data: ownReactions } = session?.user && postIds.length > 0
+      ? await supabase
+        .from('community_reactions')
+        .select('post_id, reaction_type')
+        .eq('user_id', session.user.id)
+        .in('post_id', postIds)
+      : { data: [] };
+
+    // Public totals never expose who reacted; signed-in users read only their own records.
     const postsWithReactions = await Promise.all(
       (postsData || []).map(async (post) => {
         const postReactions = reactionSummaries?.filter(r => r.post_id === post.id);
@@ -192,7 +205,7 @@ const Community = () => {
         const reactionCounts = Object.keys(reactionIcons).map(type => ({
           reaction_type: type,
           count: postReactions?.find(r => r.reaction_type === type)?.reaction_count || 0,
-          user_reacted: postReactions?.some(r => r.reaction_type === type && r.user_reacted) || false,
+          user_reacted: ownReactions?.some(r => r.post_id === post.id && r.reaction_type === type) || false,
         }));
 
         return {

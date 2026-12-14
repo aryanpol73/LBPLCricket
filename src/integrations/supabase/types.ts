@@ -753,18 +753,25 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      community_reaction_summaries: {
+        Row: {
+          post_id: string | null
+          reaction_count: number | null
+          reaction_type: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "community_reactions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
-      get_community_reaction_summaries: {
-        Args: { p_post_ids: string[] }
-        Returns: {
-          post_id: string
-          reaction_count: number
-          reaction_type: string
-          user_reacted: boolean
-        }[]
-      }
       get_match_prediction_counts: {
         Args: { p_match_id: string }
         Returns: {
