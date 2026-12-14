@@ -78,7 +78,7 @@ export const MatchDetailsDialog = ({
         teams(name, logo_url)
       `)
       .eq('id', playerId)
-      .single();
+      .maybeSingle();
     
     if (data) {
       setSelectedPlayer(data);

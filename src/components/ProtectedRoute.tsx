@@ -25,7 +25,7 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
           .select('role')
           .eq('user_id', session.user.id)
           .eq('role', 'admin')
-          .single();
+          .maybeSingle();
         
         setIsAdmin(!!roleData);
       }
@@ -45,7 +45,7 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
             .select('role')
             .eq('user_id', session.user.id)
             .eq('role', 'admin')
-            .single();
+            .maybeSingle();
           
           setIsAdmin(!!roleData);
         } else {

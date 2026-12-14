@@ -141,7 +141,7 @@ const Admin = () => {
       setEditingTeam(null);
     } catch (error: any) {
       if (error instanceof z.ZodError) {
-        toast.error(`Validation error: ${error.errors[0].message}`);
+        toast.error(`Validation error: ${error.issues[0].message}`);
       } else {
         toast.error(error.message);
       }
@@ -187,7 +187,7 @@ const Admin = () => {
       setEditingPoints(null);
     } catch (error: any) {
       if (error instanceof z.ZodError) {
-        toast.error(`Validation error: ${error.errors[0].message}`);
+        toast.error(`Validation error: ${error.issues[0].message}`);
       } else {
         toast.error(error.message);
       }
@@ -240,7 +240,7 @@ const Admin = () => {
       setEditingMatch(null);
     } catch (error: any) {
       if (error instanceof z.ZodError) {
-        toast.error(`Validation error: ${error.errors[0].message}`);
+        toast.error(`Validation error: ${error.issues[0].message}`);
       } else {
         toast.error(error.message);
       }

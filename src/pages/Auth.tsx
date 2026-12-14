@@ -69,7 +69,7 @@ const Auth = () => {
     
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) {
-      setEmailError(emailResult.error.errors[0].message);
+      setEmailError(emailResult.error.issues[0].message);
       return;
     }
 
@@ -160,7 +160,7 @@ const Auth = () => {
 
     const passwordResult = passwordSchema.safeParse(password);
     if (!passwordResult.success) {
-      setPasswordError(passwordResult.error.errors[0].message);
+      setPasswordError(passwordResult.error.issues[0].message);
       return;
     }
 
@@ -199,7 +199,7 @@ const Auth = () => {
 
     const passwordResult = passwordSchema.safeParse(password);
     if (!passwordResult.success) {
-      setPasswordError(passwordResult.error.errors[0].message);
+      setPasswordError(passwordResult.error.issues[0].message);
       return;
     }
 

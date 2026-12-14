@@ -18,7 +18,7 @@ export const LiveTicker = () => {
         team_b:teams!matches_team_b_id_fkey(name)
       `).eq('status', 'live').order('match_date', {
       ascending: true
-    }).limit(1).single();
+    }).limit(1).maybeSingle();
     if (liveMatch) {
       setTickerMessage(`🔴 LIVE NOW: ${liveMatch.team_a?.name} vs ${liveMatch.team_b?.name} • ${liveMatch.venue || 'LBPL Stadium'}`);
     } else {

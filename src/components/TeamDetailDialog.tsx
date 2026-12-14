@@ -48,7 +48,7 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
         teams(name, logo_url)
       `)
       .eq('id', playerId)
-      .single();
+      .maybeSingle();
     
     if (data) {
       setSelectedPlayer(data);

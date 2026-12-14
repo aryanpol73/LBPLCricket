@@ -13,10 +13,9 @@
     <link rel="dns-prefetch" href="https://cftrixcsjbbjggyoumlt.supabase.co" />
     
     <!-- Preload critical assets -->
-    <link rel="preload" href="/android-icon-192.png" as="image" type="image/png" />
 
     <!-- PWA Manifest -->
-    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json" />
     
     <!-- Theme Colors -->
     <meta name="theme-color" content="#0033a0" media="(prefers-color-scheme: light)" />
@@ -38,10 +37,6 @@
     <meta name="msapplication-TileColor" content="#0033a0" />
     <meta name="msapplication-tap-highlight" content="no" />
     <meta name="application-name" content="LBPL" />
-
-    <!-- Smart TV Support -->
-    <meta name="tv-content-width" content="1920" />
-    <meta name="tv-content-height" content="1080" />
 
     <!-- Prevent phone number detection -->
     <meta name="format-detection" content="telephone=no" />
@@ -86,22 +81,5 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      // Register service worker after page load to not block rendering
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function() {
-          // Delay SW registration slightly to prioritize main content
-          setTimeout(function() {
-            navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
-              .then(function(reg) {
-                console.log('LBPL SW registered:', reg.scope);
-              })
-              .catch(function(err) {
-                console.error('LBPL SW registration failed:', err);
-              });
-          }, 1000);
-        });
-      }
-    </script>
   </body>
 </html>

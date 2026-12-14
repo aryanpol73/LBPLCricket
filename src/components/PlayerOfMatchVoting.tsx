@@ -30,7 +30,7 @@ export const PlayerOfMatchVoting = ({ matchId }: PlayerOfMatchVotingProps) => {
       .from('matches')
       .select('team_a_id, team_b_id')
       .eq('id', matchId)
-      .single();
+      .maybeSingle();
 
     if (match) {
       const { data: playerData } = await supabase
