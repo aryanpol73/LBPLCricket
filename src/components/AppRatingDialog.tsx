@@ -15,9 +15,18 @@ const AppRatingDialog = ({ open, onClose }: AppRatingDialogProps) => {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Get unique user identifier
+  const getUserIdentifier = () => {
+    let identifier = localStorage.getItem("lbpl_user_identifier");
+    if (!identifier) {
+      identifier = `user_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
+      localStorage.setItem("lbpl_user_identifier", identifier);
+    }
+    return identifier;
+  };
+
   // Check if user has already rated (via localStorage only - database is write-only for privacy)
   const hasRated = localStorage.getItem("lbpl_app_rated") === "true";
-
 
   const handleSubmit = async () => {
     if (rating === 0) {
@@ -26,18 +35,12 @@ const AppRatingDialog = ({ open, onClose }: AppRatingDialogProps) => {
     }
 
     setLoading(true);
+    const userIdentifier = getUserIdentifier();
 
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        toast.error("Please sign in to rate the app");
-        setLoading(false);
-        return;
-      }
-
       // Always insert new rating (database is write-only for privacy)
       const { error } = await supabase.from("app_ratings").insert({
-        user_identifier: user.id,
+        user_identifier: userIdentifier,
         rating,
         feedback: feedback.trim() || null,
       });
