@@ -7,7 +7,7 @@ const STORAGE_KEY = "lbpl_theme";
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window === "undefined") return "dark";
-    return (localStorage.getItem(STORAGE_KEY) as Theme) || "dark";
+    return "dark";
   });
 
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("dark");
@@ -15,14 +15,9 @@ export function useTheme() {
   useEffect(() => {
     const root = document.documentElement;
     
-    const applyTheme = (t: Theme) => {
-      let resolved: "light" | "dark";
-      
-      if (t === "system") {
-        resolved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      } else {
-        resolved = t;
-      }
+    // Season 4 "Aurora Mix" is a dark-only theme
+    const applyTheme = (_t: Theme) => {
+      const resolved: "light" | "dark" = "dark";
       
       setResolvedTheme(resolved);
       

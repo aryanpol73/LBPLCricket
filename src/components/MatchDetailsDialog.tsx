@@ -232,13 +232,13 @@ export const MatchDetailsDialog = ({
             <div 
               key={player.id} 
               onClick={() => handlePlayerClick(player.id)}
-              className="flex items-center justify-between p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/30 hover:bg-yellow-500/20 transition-all cursor-pointer"
+              className="flex items-center justify-between p-3 rounded-lg bg-s4-violet/15 border border-s4-violet/40 hover:bg-s4-violet/25 transition-all cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="w-2 h-2 rounded-full bg-yellow-500" />
-                <span className="font-medium hover:text-primary transition-colors">{player.name}</span>
+                <div className="w-2 h-2 rounded-full bg-gradient-aurora" />
+                <span className="font-medium hover:text-s4-sky transition-colors">{player.name}</span>
               </div>
-              <span className="text-xs text-yellow-500">(C)</span>
+              <span className="text-xs font-semibold text-s4-lilac">(C)</span>
             </div>
           ))}
 
@@ -247,13 +247,13 @@ export const MatchDetailsDialog = ({
             <div 
               key={player.id} 
               onClick={() => handlePlayerClick(player.id)}
-              className="flex items-center justify-between p-3 rounded-lg bg-orange-500/10 border border-orange-500/30 hover:bg-orange-500/20 transition-all cursor-pointer"
+              className="flex items-center justify-between p-3 rounded-lg bg-s4-royal/15 border border-s4-sky/30 hover:bg-s4-royal/25 transition-all cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="w-2 h-2 rounded-full bg-orange-500" />
-                <span className="font-medium hover:text-primary transition-colors">{player.name}</span>
+                <div className="w-2 h-2 rounded-full bg-s4-sky" />
+                <span className="font-medium hover:text-s4-sky transition-colors">{player.name}</span>
               </div>
-              <span className="text-xs text-orange-500">(VC)</span>
+              <span className="text-xs font-semibold text-s4-sky">(VC)</span>
             </div>
           ))}
 
@@ -264,7 +264,7 @@ export const MatchDetailsDialog = ({
               onClick={() => handlePlayerClick(player.id)}
               className="flex items-center p-3 rounded-lg bg-card/50 border border-border/50 hover:bg-card/80 transition-all cursor-pointer"
             >
-              <span className="hover:text-primary transition-colors">{player.name}</span>
+              <span className="hover:text-s4-sky transition-colors">{player.name}</span>
             </div>
           ))}
         </div>
@@ -324,7 +324,7 @@ export const MatchDetailsDialog = ({
                   <ScorecardView scorecard={scorecardData} />
                 ) : (
                   <div className="space-y-4">
-                    <div className="w-full h-[60vh] rounded-lg overflow-hidden border border-[#F9C846]/30">
+                    <div className="w-full h-[60vh] rounded-lg overflow-hidden border border-secondary/30">
                       <iframe
                         src={savedScorerLink || CRICHEROES_LIVE_EMBED}
                         className="w-full h-full border-0"
@@ -338,7 +338,7 @@ export const MatchDetailsDialog = ({
                           href={generateMatchScorecardLink(cricHeroesMatchId)} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                          className="inline-flex items-center gap-2 text-sm text-s4-sky hover:underline"
                         >
                           <ExternalLink className="h-4 w-4" />
                           Open Match {match.match_no} Scorecard in Browser

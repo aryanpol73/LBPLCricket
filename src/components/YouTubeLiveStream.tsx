@@ -19,7 +19,7 @@ export const YouTubeLiveStream = ({ streamUrl }: YouTubeLiveStreamProps) => {
   if (!embedUrl) return null;
 
   return (
-    <Card className="p-6 bg-gradient-card shadow-card">
+    <Card className="p-6 shadow-card">
       <div className="flex items-center gap-2 mb-4">
         <Youtube className="text-destructive" size={24} />
         <h3 className="text-xl font-bold text-foreground">Watch Live Stream</h3>

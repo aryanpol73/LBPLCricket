@@ -33,8 +33,8 @@ const SettingsHelp = () => {
       answer: "Go to Settings → Notifications and enable the notifications you want. Make sure to allow notifications when prompted by your browser.",
     },
     {
-      question: "How do I switch between light and dark mode?",
-      answer: "Go to Settings → Appearance and select your preferred theme. You can choose Light, Dark, or System Auto to match your device settings.",
+      question: "Is there a light mode?",
+      answer: "Season 4 uses one dark Aurora theme, tuned to stay readable outdoors in bright sunlight. You can see it under Settings → Appearance.",
     },
     {
       question: "How do I view live scores?",
@@ -62,12 +62,12 @@ const SettingsHelp = () => {
     <div
       className="min-h-screen"
       style={{
-        background: "linear-gradient(to bottom, #0b1c3d, #081428)",
+        background: "linear-gradient(to bottom, #131038, #0D0B2A)",
         animation: "slideInRight 0.3s ease-out forwards",
       }}
     >
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-[#0b1c3d]/95 backdrop-blur-sm border-b border-[#f0b429]/20">
+      <div className="sticky top-0 z-50 bg-s4-card/95 backdrop-blur-sm border-b border-secondary/20">
         <div className="flex items-center gap-4 px-4 py-4">
           <button
             onClick={() => navigate(-1)}
@@ -82,7 +82,7 @@ const SettingsHelp = () => {
       {/* Content */}
       <div className="px-4 py-6 pb-24">
         <div className="mb-6">
-          <p className="text-gray-400 text-sm">
+          <p className="text-muted-foreground text-sm">
             Find answers to commonly asked questions about the LBPL app.
           </p>
         </div>
@@ -97,7 +97,7 @@ const SettingsHelp = () => {
               <AccordionTrigger className="px-4 py-4 text-white text-left hover:no-underline hover:bg-white/5 [&[data-state=open]>svg]:rotate-180">
                 <span className="pr-4">{faq.question}</span>
               </AccordionTrigger>
-              <AccordionContent className="px-4 pb-4 text-gray-400 text-sm">
+              <AccordionContent className="px-4 pb-4 text-muted-foreground text-sm">
                 {faq.answer}
               </AccordionContent>
             </AccordionItem>
@@ -105,14 +105,14 @@ const SettingsHelp = () => {
         </Accordion>
 
         {/* Contact Support */}
-        <div className="mt-8 p-4 bg-[#f0b429]/10 rounded-xl border border-[#f0b429]/20">
+        <div className="mt-8 p-4 bg-s4-violet/15 rounded-xl border border-secondary/20">
           <h3 className="text-white font-semibold mb-2">Still need help?</h3>
-          <p className="text-gray-400 text-sm mb-3">
+          <p className="text-muted-foreground text-sm mb-3">
             Contact us at aryan.pol737@gmail.com for support.
           </p>
           <button
             onClick={() => window.open("mailto:aryan.pol737@gmail.com?subject=LBPL App Support", "_blank")}
-            className="bg-[#f0b429] text-[#0b1c3d] font-semibold px-4 py-2 rounded-lg hover:bg-[#f0b429]/90 transition-colors"
+            className="s4-btn text-white font-semibold px-4 py-2 rounded-lg  transition-colors"
           >
             Contact Support
           </button>

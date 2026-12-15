@@ -102,16 +102,16 @@ export const PlayerOfMatchVoting = ({ matchId }: PlayerOfMatchVotingProps) => {
 
   if (voted) {
     return (
-      <Card className="p-4 bg-gradient-card shadow-card">
+      <Card className="p-4 shadow-card">
         <p className="text-center text-muted-foreground">Thanks for voting!</p>
       </Card>
     );
   }
 
   return (
-    <Card className="p-6 bg-gradient-card shadow-card">
+    <Card className="p-6 shadow-card">
       <div className="flex items-center gap-2 mb-4">
-        <Trophy className="text-secondary" size={20} />
+        <Trophy className="text-s4-gold" size={20} />
         <h3 className="font-bold text-foreground">Vote Player of the Match</h3>
       </div>
       <div className="grid grid-cols-2 gap-3">

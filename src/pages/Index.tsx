@@ -161,10 +161,10 @@ const Index = () => {
       <LiveTicker />
 
       {/* Hero Section */}
-      <section id="home" className="relative z-10 bg-gradient-hero py-12 px-4 overflow-hidden">
+      <section id="home" className="relative z-10 s4-aurora py-12 px-4 overflow-hidden">
         <div className="container mx-auto text-center">
-          <h1 className="text-3xl sm:text-4xl md:text-7xl font-bold text-white mb-4 animate-fade-in-down">LBPL SEASON 3</h1>
-          <p className="text-xl md:text-2xl text-secondary mb-6 animate-fade-in-up" style={{
+          <h1 className="text-3xl sm:text-4xl md:text-7xl font-extrabold tracking-tight text-white mb-4 animate-fade-in-down drop-shadow-[0_2px_20px_rgba(13,11,42,0.6)]">LBPL SEASON 3</h1>
+          <p className="text-xl md:text-2xl text-s4-lilac font-medium mb-6 animate-fade-in-up" style={{
           animationDelay: '0.2s',
           animationFillMode: 'both'
         }}>
@@ -175,9 +175,9 @@ const Index = () => {
           animationDelay: '0.4s',
           animationFillMode: 'both'
         }}>
-            <Button asChild variant="destructive" size="lg" className="relative z-10 font-bold px-8 py-4 shadow-glow transition-all duration-300 hover:scale-110 hover:shadow-xl">
+            <Button asChild variant="live" size="lg" className="relative z-10 rounded-full font-bold px-8 py-4 transition-all duration-300 hover:scale-110 animate-pulse-glow">
               <a href={liveMatch?.youtube_stream_url || "https://youtube.com/@lbplpune?si=E8nUBG4pxPBuFup2"} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                <span className="animate-pulse">🔴</span>
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true"><span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" /></span>
                 <span>Click Here To Watch Live</span>
               </a>
             </Button>
@@ -189,13 +189,13 @@ const Index = () => {
       <section id="league-stats" className="reveal-scale container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link to="/teams">
-            <Card className="p-6 bg-card shadow-card hover:shadow-glow hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+            <Card className="p-6 shadow-card hover:shadow-glow hover:-translate-y-2 transition-all duration-300 cursor-pointer">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-primary/10 rounded-lg">
-                  <Users className="text-primary" size={28} />
+                <div className="p-3 bg-primary/20 rounded-lg">
+                  <Users className="text-s4-sky" size={28} />
                 </div>
                 <div>
-                  <p className="text-3xl font-bold text-primary">{teamsCount}</p>
+                  <p className="font-score text-3xl font-bold text-white">{teamsCount}</p>
                   <p className="text-sm text-muted-foreground">Teams</p>
                 </div>
               </div>
@@ -203,26 +203,26 @@ const Index = () => {
           </Link>
 
           <Link to="/matches">
-            <Card className="p-6 bg-card shadow-card hover:shadow-gold hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+            <Card className="p-6 shadow-card hover:shadow-glow hover:-translate-y-2 transition-all duration-300 cursor-pointer">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-secondary/10 rounded-lg">
-                  <Trophy className="text-secondary" size={28} />
+                <div className="p-3 bg-s4-gold/10 rounded-lg">
+                  <Trophy className="text-s4-gold" size={28} />
                 </div>
                 <div>
-                  <p className="text-3xl font-bold text-secondary">{matchesCount}</p>
+                  <p className="font-score text-3xl font-bold text-white">{matchesCount}</p>
                   <p className="text-sm text-muted-foreground">Matches</p>
                 </div>
               </div>
             </Card>
           </Link>
 
-          <Card className="p-6 bg-card shadow-card hover:shadow-glow hover:-translate-y-2 transition-all duration-300">
+          <Card className="p-6 shadow-card hover:shadow-glow hover:-translate-y-2 transition-all duration-300">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-success/10 rounded-lg">
-                <Calendar className="text-success" size={28} />
+              <div className="p-3 bg-s4-violet/20 rounded-lg">
+                <Calendar className="text-s4-lilac" size={28} />
               </div>
               <div>
-                <p className="text-3xl font-bold text-success">{seasonCount}</p>
+                <p className="font-score text-3xl font-bold text-white">{seasonCount}</p>
                 <p className="text-sm text-muted-foreground">Season</p>
               </div>
             </div>
@@ -236,18 +236,18 @@ const Index = () => {
       {/* Points Table Section - Preview */}
       <section id="pointsTable" className="reveal-right container mx-auto px-4 py-8">
         <div className="flex items-center gap-3 mb-8">
-          <Trophy className="text-secondary" size={32} />
-          <h2 className="text-4xl font-bold text-primary">Points Table - Season 3</h2>
+          <Trophy className="text-s4-gold" size={32} />
+          <h2 className="text-4xl font-bold s4-heading">Points Table - Season 3</h2>
         </div>
 
         {/* Preview of Points Table */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           {/* Group A Preview */}
-          <Card className="bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-primary/50 overflow-hidden">
-            <div className="bg-gradient-to-r from-primary to-primary/80 px-4 py-3">
+          <Card className="overflow-hidden">
+            <div className="bg-gradient-to-r from-s4-royal to-s4-violet px-4 py-3">
               <h3 className="text-lg font-bold text-white">Group A</h3>
             </div>
-            <div className="grid grid-cols-8 gap-1 px-4 py-2 text-xs text-gray-400 border-b border-primary/20">
+            <div className="grid grid-cols-8 gap-1 px-4 py-2 text-xs text-muted-foreground border-b border-border">
               <div>Rank</div>
               <div className="col-span-2">Team</div>
               <div className="text-center">P</div>
@@ -257,26 +257,26 @@ const Index = () => {
               <div className="text-center">Pts</div>
             </div>
             {groupATeams.map((team, index) => (
-              <div key={team.id} className="grid grid-cols-8 gap-1 px-4 py-3 text-sm border-b border-primary/10 last:border-b-0">
-                <div className="text-white font-semibold">{index + 1}</div>
+              <div key={team.id} className="grid grid-cols-8 gap-1 px-4 py-3 text-sm border-b border-border/60 last:border-b-0 transition-colors hover:bg-s4-raised/60">
+                <div className={`font-score font-semibold ${index === 0 ? "text-s4-gold" : "text-white"}`}>{index + 1}</div>
                 <div className="col-span-2 text-white font-medium truncate">{team.team_name || 'TBD'}</div>
                 <div className="text-center text-white">{team.matches_played ?? 0}</div>
-                <div className="text-center text-green-400 font-semibold">{team.wins ?? 0}</div>
-                <div className="text-center text-red-400 font-semibold">{team.losses ?? 0}</div>
+                <div className="text-center text-s4-mint font-semibold">{team.wins ?? 0}</div>
+                <div className="text-center text-s4-coral font-semibold">{team.losses ?? 0}</div>
                 <div className="text-center text-white">{(team.net_run_rate ?? 0).toFixed(2)}</div>
                 <div className="text-center">
-                  <span className="inline-flex items-center justify-center w-7 h-7 bg-primary text-white text-xs font-bold rounded-full">{team.points ?? 0}</span>
+                  <span className="inline-flex items-center justify-center font-score w-7 h-7 bg-primary text-white text-xs font-bold rounded-full">{team.points ?? 0}</span>
                 </div>
               </div>
             ))}
           </Card>
 
           {/* Group B Preview */}
-          <Card className="bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-primary/50 overflow-hidden">
-            <div className="bg-gradient-to-r from-primary to-primary/80 px-4 py-3">
+          <Card className="overflow-hidden">
+            <div className="bg-gradient-to-r from-s4-royal to-s4-violet px-4 py-3">
               <h3 className="text-lg font-bold text-white">Group B</h3>
             </div>
-            <div className="grid grid-cols-8 gap-1 px-4 py-2 text-xs text-gray-400 border-b border-primary/20">
+            <div className="grid grid-cols-8 gap-1 px-4 py-2 text-xs text-muted-foreground border-b border-border">
               <div>Rank</div>
               <div className="col-span-2">Team</div>
               <div className="text-center">P</div>
@@ -286,15 +286,15 @@ const Index = () => {
               <div className="text-center">Pts</div>
             </div>
             {groupBTeams.map((team, index) => (
-              <div key={team.id} className="grid grid-cols-8 gap-1 px-4 py-3 text-sm border-b border-primary/10 last:border-b-0">
-                <div className="text-white font-semibold">{index + 1}</div>
+              <div key={team.id} className="grid grid-cols-8 gap-1 px-4 py-3 text-sm border-b border-border/60 last:border-b-0 transition-colors hover:bg-s4-raised/60">
+                <div className={`font-score font-semibold ${index === 0 ? "text-s4-gold" : "text-white"}`}>{index + 1}</div>
                 <div className="col-span-2 text-white font-medium truncate">{team.team_name || 'TBD'}</div>
                 <div className="text-center text-white">{team.matches_played ?? 0}</div>
-                <div className="text-center text-green-400 font-semibold">{team.wins ?? 0}</div>
-                <div className="text-center text-red-400 font-semibold">{team.losses ?? 0}</div>
+                <div className="text-center text-s4-mint font-semibold">{team.wins ?? 0}</div>
+                <div className="text-center text-s4-coral font-semibold">{team.losses ?? 0}</div>
                 <div className="text-center text-white">{(team.net_run_rate ?? 0).toFixed(2)}</div>
                 <div className="text-center">
-                  <span className="inline-flex items-center justify-center w-7 h-7 bg-primary text-white text-xs font-bold rounded-full">{team.points ?? 0}</span>
+                  <span className="inline-flex items-center justify-center font-score w-7 h-7 bg-primary text-white text-xs font-bold rounded-full">{team.points ?? 0}</span>
                 </div>
               </div>
             ))}
@@ -311,22 +311,22 @@ const Index = () => {
       {/* Results Section */}
       <section id="results" className="reveal-blur container mx-auto px-4 py-8">
         <div className="flex items-center justify-center gap-3 mb-8">
-          <Trophy className="text-[hsl(45,90%,55%)]" size={40} strokeWidth={2.5} />
-          <h2 className="text-5xl font-bold bg-gradient-gold bg-clip-text text-transparent">
+          <Trophy className="text-s4-gold" size={40} strokeWidth={2.5} />
+          <h2 className="text-5xl font-bold s4-heading">
             Match Results
           </h2>
-          <Crown className="text-[hsl(45,90%,55%)]" size={40} strokeWidth={2.5} />
+          <Crown className="text-s4-gold" size={40} strokeWidth={2.5} />
         </div>
 
-        <div className="relative bg-gradient-to-br from-[hsl(220,25%,12%)] via-[hsl(220,30%,15%)] to-[hsl(220,25%,10%)] rounded-3xl p-8 shadow-premium border-2 border-[hsl(45,90%,50%)]/30">
-          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[hsl(45,90%,50%)]/10 via-transparent to-[hsl(45,90%,50%)]/5 pointer-events-none" />
+        <div className="relative s4-card rounded-3xl p-8 shadow-premium">
+          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-s4-royal/10 via-transparent to-s4-ruby/5 pointer-events-none" />
 
           <div className="relative">
             <MatchResultsTable limit={3} />
           </div>
 
           <div className="text-center mt-4">
-            <Button asChild size="lg" className="font-semibold bg-secondary hover:bg-secondary/90">
+            <Button asChild size="lg" className="font-semibold">
               <Link to="/results">View Results</Link>
             </Button>
           </div>
@@ -336,10 +336,10 @@ const Index = () => {
       {/* Player Stats Section */}
       <section id="playerStats" className="reveal-rotate container mx-auto px-4 py-8">
         <div className="flex items-center gap-3 mb-8">
-          <div className="p-2 rounded-lg bg-[#F9C846]/10 border border-[#F9C846]/30">
-            <Trophy className="text-[#F9C846]" size={32} />
+          <div className="p-2 rounded-lg bg-s4-violet/15 border border-secondary/30">
+            <Trophy className="text-s4-gold" size={32} />
           </div>
-          <h2 className="text-4xl font-bold text-white">Player Statistics</h2>
+          <h2 className="text-4xl font-bold s4-heading">Player Statistics</h2>
         </div>
 
         <StatsPreview />
@@ -353,18 +353,18 @@ const Index = () => {
       {/* Teams Section */}
       <section id="teams" className="reveal-left container mx-auto px-4 py-8">
         <div className="flex items-center gap-3 mb-8">
-          <Users className="text-secondary" size={32} />
-          <h2 className="text-4xl font-bold text-primary">All Teams</h2>
+          <Users className="text-s4-lilac" size={32} />
+          <h2 className="text-4xl font-bold s4-heading">All Teams</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {(showAllTeams ? teams : teams.slice(0, 3)).map(team => <Card key={team.id} className="reveal-zoom-fade p-6 bg-gradient-team-card shadow-card hover:shadow-glow transition-all duration-300 hover:-translate-y-2 hover:scale-[1.02] cursor-pointer border-2 border-primary/20 bg-blue-500/5" onClick={() => handleTeamClick(team)}>
+          {(showAllTeams ? teams : teams.slice(0, 3)).map(team => <Card key={team.id} className="reveal-zoom-fade p-6 shadow-card hover:shadow-glow transition-all duration-300 hover:-translate-y-2 hover:scale-[1.02] cursor-pointer" onClick={() => handleTeamClick(team)}>
               <div className="flex items-start gap-4 mb-4">
-                {team.logo_url && <div className="w-16 h-16 flex items-center justify-center flex-shrink-0 transition-transform duration-300 hover:scale-110 hover:rotate-6 overflow-hidden rounded-full border-2 border-primary/30">
+                {team.logo_url && <div className="w-16 h-16 flex items-center justify-center flex-shrink-0 transition-transform duration-300 hover:scale-110 hover:rotate-6 overflow-hidden rounded-full border-2 border-secondary/40">
                     <img src={team.logo_url} alt={team.name} width={64} height={64} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   </div>}
                 <div className="flex-1">
-                  <h3 className="text-xl font-bold text-primary mb-1">
+                  <h3 className="text-xl font-bold text-white mb-1">
                     {team.name}
                   </h3>
                   {team.home_city && <p className="text-sm text-muted-foreground">
@@ -373,7 +373,7 @@ const Index = () => {
                 </div>
               </div>
 
-              {team.fun_fact && <div className="mb-4 p-3 bg-secondary/10 rounded-lg transition-all duration-300 hover:bg-secondary/20">
+              {team.fun_fact && <div className="mb-4 p-3 bg-s4-violet/15 rounded-lg transition-all duration-300 hover:bg-s4-violet/25">
                   <p className="text-sm text-foreground italic">
                     💡 {team.fun_fact}
                   </p>
@@ -393,7 +393,7 @@ const Index = () => {
             </Button>
           </div>}
         {showAllTeams && <div className="text-center mt-8">
-            <button onClick={() => setShowAllTeams(false)} className="px-8 py-3 bg-primary hover:bg-primary/90 text-white font-semibold rounded-lg transition-all duration-300 hover:shadow-glow">
+            <button onClick={() => setShowAllTeams(false)} className="s4-btn px-8 py-3 font-semibold rounded-lg transition-all duration-300 hover:shadow-glow">
               View Less
             </button>
           </div>}

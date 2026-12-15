@@ -194,32 +194,32 @@ export const MatchDetailDialog = ({
         >
           {/* Captain */}
           {captain && (
-            <div className="bg-gradient-to-r from-[#3d3520] to-[#2a2515] rounded-lg p-3 flex items-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
+            <div className="bg-s4-raised border border-border rounded-lg p-3 flex items-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-gradient-aurora"></span>
               <span className="text-white font-medium">{captain.name}</span>
-              <span className="text-xs text-yellow-500 ml-auto">(C)</span>
+              <span className="text-xs font-semibold text-s4-lilac ml-auto">(C)</span>
             </div>
           )}
 
           {/* Vice-Captain */}
           {viceCaptain && (
-            <div className="bg-gradient-to-r from-[#3d3520] to-[#2a2515] rounded-lg p-3 flex items-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-orange-500"></span>
+            <div className="bg-s4-raised border border-border rounded-lg p-3 flex items-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-s4-sky"></span>
               <span className="text-white font-medium">{viceCaptain.name}</span>
-              <span className="text-xs text-orange-500 ml-auto">(VC)</span>
+              <span className="text-xs font-semibold text-s4-sky ml-auto">(VC)</span>
             </div>
           )}
 
           {/* Squad Members */}
           {members.length > 0 ? (
             members.map((player) => (
-              <div key={player.id} className="bg-[#1a2744] rounded-lg p-3 border border-border/30">
+              <div key={player.id} className="bg-s4-raised rounded-lg p-3 border border-border/30">
                 <span className="text-white/80">{player.name}</span>
               </div>
             ))
           ) : (
             !captain && !viceCaptain && (
-              <div className="bg-[#1a2744] rounded-lg p-3 border border-border/30">
+              <div className="bg-s4-raised rounded-lg p-3 border border-border/30">
                 <span className="text-white/80">No squad data</span>
               </div>
             )
@@ -231,7 +231,7 @@ export const MatchDetailDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-border/50">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-s4-card to-s4-ground border-border/50">
         <DialogHeader className="space-y-1">
           <DialogTitle className="text-2xl font-bold text-white">
             Match {matchNo} - {teamA} vs {teamB}
@@ -243,22 +243,22 @@ export const MatchDetailDialog = ({
 
         {/* Tabs for Score, Squad, and Highlights */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mt-4">
-          <TabsList className="grid w-full grid-cols-3 bg-[#1a2744]">
+          <TabsList className="grid w-full grid-cols-3 bg-s4-raised">
             <TabsTrigger 
               value="score"
-              className="data-[state=active]:bg-[#2a3f5f] data-[state=active]:text-white"
+              className="data-[state=active]:bg-s4-raised data-[state=active]:text-white"
             >
               Score
             </TabsTrigger>
             <TabsTrigger 
               value="squad"
-              className="data-[state=active]:bg-[#2a3f5f] data-[state=active]:text-white"
+              className="data-[state=active]:bg-s4-raised data-[state=active]:text-white"
             >
               Squad
             </TabsTrigger>
             <TabsTrigger 
               value="highlights"
-              className="data-[state=active]:bg-[#2a3f5f] data-[state=active]:text-white"
+              className="data-[state=active]:bg-s4-raised data-[state=active]:text-white"
             >
               Highlights
             </TabsTrigger>
@@ -272,12 +272,12 @@ export const MatchDetailDialog = ({
                   placeholder="Paste CricHeroes match URL here..."
                   value={scorerLink}
                   onChange={(e) => setScorerLink(e.target.value)}
-                  className="flex-1 bg-[#1a2744] border-border/30"
+                  className="flex-1 bg-s4-raised border-border/30"
                 />
                 <Button 
                   onClick={saveScorerLink} 
                   disabled={isSaving || scorerLink === savedScorerLink}
-                  className="bg-secondary hover:bg-secondary/80"
+                 
                 >
                   <Save className="h-4 w-4 mr-2" />
                   {isSaving ? "Saving..." : "Save"}
@@ -289,7 +289,7 @@ export const MatchDetailDialog = ({
               <ScorecardView scorecard={scorecardData} />
             ) : savedScorerLink ? (
               <div className="space-y-4">
-                <div className="w-full h-[60vh] rounded-lg overflow-hidden border border-[#F9C846]/30">
+                <div className="w-full h-[60vh] rounded-lg overflow-hidden border border-secondary/30">
                   <iframe
                     src={savedScorerLink}
                     className="w-full h-full border-0"
@@ -303,7 +303,7 @@ export const MatchDetailDialog = ({
                       href={generateMatchScorecardLink(cricHeroesMatchId)} 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-[#F9C846] underline"
+                      className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-s4-lilac underline"
                     >
                       <ExternalLink className="h-4 w-4" />
                       Open Match {matchNo} Scorecard in Browser
@@ -312,7 +312,7 @@ export const MatchDetailDialog = ({
                 )}
               </div>
             ) : (
-              <div className="bg-[#1a2744] rounded-lg p-8 border border-border/30 text-center">
+              <div className="bg-s4-raised rounded-lg p-8 border border-border/30 text-center">
                 <p className="text-muted-foreground">
                   {isAdmin 
                     ? "Paste a CricHeroes match URL above and save to display match details" 
@@ -342,7 +342,7 @@ export const MatchDetailDialog = ({
           <TabsContent value="highlights" className="mt-6">
             {videoHighlightUrl ? (
               <div className="space-y-4">
-                <div className="w-full aspect-video rounded-lg overflow-hidden border border-[#F9C846]/30">
+                <div className="w-full aspect-video rounded-lg overflow-hidden border border-secondary/30">
                   <iframe
                     src={getYouTubeEmbedUrl(videoHighlightUrl)}
                     className="w-full h-full border-0"
@@ -353,7 +353,7 @@ export const MatchDetailDialog = ({
                 </div>
               </div>
             ) : (
-              <div className="bg-[#1a2744] rounded-lg p-8 border border-border/30 text-center">
+              <div className="bg-s4-raised rounded-lg p-8 border border-border/30 text-center">
                 <Play className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-muted-foreground">
                   Highlights will be available after the match is completed

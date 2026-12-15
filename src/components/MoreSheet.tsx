@@ -108,9 +108,9 @@ export default function MoreSheet({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="absolute bottom-0 left-0 right-0 rounded-t-2xl border-t border-[#f0b429]/20"
+        className="absolute bottom-0 left-0 right-0 rounded-t-2xl border-t border-secondary/20"
         style={{
-          background: "linear-gradient(to bottom, #0b1c3d, #081428)",
+          background: "linear-gradient(to bottom, #131038, #0D0B2A)",
           paddingBottom: "calc(80px + env(safe-area-inset-bottom, 0px))",
           animation: "springUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
           willChange: "transform",
@@ -133,20 +133,20 @@ export default function MoreSheet({
                 onClick={() => onItemClick(item.path)}
                 className={`flex flex-col items-center justify-center p-4 rounded-xl transition-all duration-200 active:scale-95 ${
                   active
-                    ? "bg-[#f0b429]/10 scale-105"
+                    ? "bg-s4-violet/15 scale-105"
                     : "bg-white/5 hover:bg-white/10"
                 }`}
               >
                 <Icon
                   size={24}
                   className={`transition-colors duration-200 ${
-                    active ? "text-[#f0b429]" : "text-gray-300"
+                    active ? "text-s4-lilac" : "text-s4-lilac/80"
                   }`}
                   strokeWidth={active ? 2.5 : 2}
                 />
                 <span
                   className={`text-xs mt-2 font-medium transition-colors duration-200 ${
-                    active ? "text-[#f0b429]" : "text-gray-300"
+                    active ? "text-s4-lilac" : "text-s4-lilac/80"
                   }`}
                 >
                   {item.label}

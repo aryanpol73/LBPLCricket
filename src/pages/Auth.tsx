@@ -304,17 +304,17 @@ const Auth = () => {
   if (step === "email") {
     return (
       <div className="min-h-screen bg-gradient-hero flex items-center justify-center px-4">
-        <Card className="w-full max-w-md p-8 bg-card shadow-glow border-primary/20">
+        <Card className="w-full max-w-md p-8 shadow-glow">
           <Link 
             to="/" 
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-s4-sky transition-colors mb-6"
           >
             <Home size={16} />
             Back to Home
           </Link>
           
           <div className="flex items-center justify-center gap-3 mb-6">
-            <Users className="text-primary" size={32} />
+            <Users className="text-s4-sky" size={32} />
             <h1 className="text-3xl font-bold text-foreground">LBPL Community</h1>
           </div>
           
@@ -346,7 +346,7 @@ const Auth = () => {
             
             <Button
               type="submit"
-              className="w-full bg-gradient-hero text-white"
+              className="w-full"
               disabled={loading}
             >
               {loading ? (
@@ -375,24 +375,24 @@ const Auth = () => {
   if (step === "otp") {
     return (
       <div className="min-h-screen bg-gradient-hero flex items-center justify-center px-4">
-        <Card className="w-full max-w-md p-8 bg-card shadow-glow border-primary/20">
+        <Card className="w-full max-w-md p-8 shadow-glow">
           <button
             onClick={goBack}
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-s4-sky transition-colors mb-6"
           >
             <ArrowLeft size={16} />
             Back
           </button>
           
           <div className="flex items-center justify-center gap-3 mb-4">
-            <KeyRound className="text-primary" size={32} />
+            <KeyRound className="text-s4-sky" size={32} />
             <h1 className="text-2xl font-bold text-foreground">Enter OTP</h1>
           </div>
           
           <p className="text-center text-muted-foreground mb-2">
             We've sent a 6-digit code to
           </p>
-          <p className="text-center text-primary font-medium mb-6">
+          <p className="text-center text-s4-sky font-medium mb-6">
             {email}
           </p>
 
@@ -415,7 +415,7 @@ const Auth = () => {
 
           <Button
             onClick={handleVerifyOtp}
-            className="w-full bg-gradient-hero text-white mb-4"
+            className="w-full mb-4"
             disabled={loading || otp.length !== 6}
           >
             {loading ? (
@@ -435,7 +435,7 @@ const Auth = () => {
               className={`text-sm ${
                 cooldownRemaining > 0
                   ? "text-muted-foreground cursor-not-allowed"
-                  : "text-primary hover:underline"
+                  : "text-s4-sky hover:underline"
               }`}
             >
               {cooldownRemaining > 0
@@ -452,17 +452,17 @@ const Auth = () => {
   if (step === "enter-password") {
     return (
       <div className="min-h-screen bg-gradient-hero flex items-center justify-center px-4">
-        <Card className="w-full max-w-md p-8 bg-card shadow-glow border-primary/20">
+        <Card className="w-full max-w-md p-8 shadow-glow">
           <button
             onClick={goBack}
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-s4-sky transition-colors mb-6"
           >
             <ArrowLeft size={16} />
             Back
           </button>
           
           <div className="flex items-center justify-center gap-3 mb-4">
-            <Lock className="text-primary" size={32} />
+            <Lock className="text-s4-sky" size={32} />
             <h1 className="text-2xl font-bold text-foreground">Welcome Back</h1>
           </div>
           
@@ -495,7 +495,7 @@ const Auth = () => {
             
             <Button
               type="submit"
-              className="w-full bg-gradient-hero text-white"
+              className="w-full"
               disabled={loading}
             >
               {loading ? (
@@ -520,9 +520,9 @@ const Auth = () => {
   if (step === "set-password") {
     return (
       <div className="min-h-screen bg-gradient-hero flex items-center justify-center px-4">
-        <Card className="w-full max-w-md p-8 bg-card shadow-glow border-primary/20">
+        <Card className="w-full max-w-md p-8 shadow-glow">
           <div className="flex items-center justify-center gap-3 mb-4">
-            <Lock className="text-primary" size={32} />
+            <Lock className="text-s4-sky" size={32} />
             <h1 className="text-2xl font-bold text-foreground">Set Password</h1>
           </div>
           
@@ -572,7 +572,7 @@ const Auth = () => {
             
             <Button
               type="submit"
-              className="w-full bg-gradient-hero text-white"
+              className="w-full"
               disabled={loading}
             >
               {loading ? (

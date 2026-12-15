@@ -85,7 +85,7 @@ const LiveScoreWidget = () => {
     return (
       <div 
         className="min-h-screen flex items-center justify-center px-4"
-        style={{ background: "linear-gradient(to bottom, #0b1c3d, #081428)" }}
+        style={{ background: "linear-gradient(to bottom, #131038, #0D0B2A)" }}
       >
         <div 
           className="text-center p-6 rounded-xl border"
@@ -95,7 +95,7 @@ const LiveScoreWidget = () => {
           }}
         >
           <p className="text-white text-lg font-medium">Widget only available in PWA mode</p>
-          <p className="text-gray-400 text-sm mt-2">Install the app to use this feature</p>
+          <p className="text-muted-foreground text-sm mt-2">Install the app to use this feature</p>
         </div>
       </div>
     );
@@ -104,7 +104,7 @@ const LiveScoreWidget = () => {
   return (
     <div 
       className="min-h-screen flex items-center justify-center px-4"
-      style={{ background: "linear-gradient(to bottom, #0b1c3d, #081428)" }}
+      style={{ background: "linear-gradient(to bottom, #131038, #0D0B2A)" }}
     >
       <button
         onClick={handleTap}
@@ -114,8 +114,8 @@ const LiveScoreWidget = () => {
           className="rounded-2xl p-5 border"
           style={{
             backgroundColor: "rgba(255, 255, 255, 0.05)",
-            borderColor: "rgba(240, 180, 41, 0.3)",
-            boxShadow: "0 0 30px rgba(240, 180, 41, 0.1)",
+            borderColor: "rgba(138, 63, 224, 0.3)",
+            boxShadow: "0 0 30px rgba(138, 63, 224, 0.1)",
           }}
         >
           {/* Header */}
@@ -125,12 +125,12 @@ const LiveScoreWidget = () => {
             {liveMatch ? (
               <span 
                 className="text-sm font-bold animate-pulse"
-                style={{ color: "#f0b429" }}
+                style={{ color: "hsl(var(--s4-lilac))" }}
               >
                 LIVE
               </span>
             ) : (
-              <span className="text-gray-400 text-sm">NO LIVE MATCH</span>
+              <span className="text-muted-foreground text-sm">NO LIVE MATCH</span>
             )}
           </div>
 
@@ -156,20 +156,20 @@ const LiveScoreWidget = () => {
                 <span className="text-white font-semibold text-lg">
                   {liveMatch.team_b.short_name || liveMatch.team_b.name}
                 </span>
-                <span className="text-gray-400 font-bold text-lg">
+                <span className="text-muted-foreground font-bold text-lg">
                   {liveMatch.team_b_score || "—"}
                 </span>
               </div>
             </div>
           ) : (
             <div className="text-center py-4">
-              <p className="text-gray-400">No live match at the moment</p>
+              <p className="text-muted-foreground">No live match at the moment</p>
             </div>
           )}
 
           {/* Footer */}
           <div className="mt-4 pt-3 border-t" style={{ borderColor: "rgba(255, 255, 255, 0.1)" }}>
-            <p className="text-gray-500 text-xs text-center">
+            <p className="text-muted-foreground text-xs text-center">
               Tap for full score →
             </p>
           </div>

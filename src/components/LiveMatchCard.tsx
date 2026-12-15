@@ -37,10 +37,10 @@ export const LiveMatchCard = ({
   }, [isLive]);
 
   return (
-    <Card className="p-6 bg-gradient-card shadow-card hover:shadow-glow transition-all duration-300">
+    <Card className="p-6 shadow-card hover:shadow-glow transition-all duration-300">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-          <Trophy className="text-secondary" size={20} />
+          <Trophy className="text-s4-gold" size={20} />
           {isLive ? "Match in Progress" : "Next Match"}
         </h3>
         {isLive && (
@@ -61,15 +61,15 @@ export const LiveMatchCard = ({
               <img src={teamALogo} alt={teamA} className="w-12 h-12 object-contain" />
             </div>
           )}
-          <h4 className="font-bold text-primary">{teamA}</h4>
+          <h4 className="font-bold text-white">{teamA}</h4>
           {teamAScore && (
-            <p className="text-2xl font-bold text-foreground mt-1">{teamAScore}</p>
+            <p className="font-score text-2xl font-bold text-foreground mt-1">{teamAScore}</p>
           )}
         </div>
 
         {/* VS */}
         <div className="flex flex-col items-center">
-          <span className="text-3xl font-bold text-secondary">VS</span>
+          <span className="font-score text-3xl font-bold text-s4-lilac">VS</span>
         </div>
 
         {/* Team B */}
@@ -79,9 +79,9 @@ export const LiveMatchCard = ({
               <img src={teamBLogo} alt={teamB} className="w-12 h-12 object-contain" />
             </div>
           )}
-          <h4 className="font-bold text-primary">{teamB}</h4>
+          <h4 className="font-bold text-white">{teamB}</h4>
           {teamBScore && (
-            <p className="text-2xl font-bold text-foreground mt-1">{teamBScore}</p>
+            <p className="font-score text-2xl font-bold text-foreground mt-1">{teamBScore}</p>
           )}
         </div>
       </div>

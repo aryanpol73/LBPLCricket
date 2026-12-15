@@ -13,7 +13,27 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ['"Outfit"', '"Plus Jakarta Sans"', "ui-sans-serif", "sans-serif"],
+        score: ['"Chakra Petch"', "ui-monospace", "monospace"],
+      },
       colors: {
+        s4: {
+          ground: "hsl(var(--s4-ground))",
+          card: "hsl(var(--s4-card))",
+          raised: "hsl(var(--s4-raised))",
+          royal: "hsl(var(--s4-royal))",
+          violet: "hsl(var(--s4-violet))",
+          ruby: "hsl(var(--s4-ruby))",
+          sky: "hsl(var(--s4-sky))",
+          lilac: "hsl(var(--s4-lilac))",
+          blush: "hsl(var(--s4-blush))",
+          gold: "hsl(var(--s4-gold))",
+          mint: "hsl(var(--s4-mint))",
+          coral: "hsl(var(--s4-coral))",
+          wicket: "hsl(var(--s4-wicket))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -60,6 +80,8 @@ export default {
       },
       backgroundImage: {
         'gradient-hero': 'var(--gradient-hero)',
+        'gradient-aurora': 'var(--gradient-aurora)',
+        'gradient-foil': 'var(--gradient-foil)',
         'gradient-gold': 'var(--gradient-gold)',
         'gradient-gold-soft': 'var(--gradient-gold-soft)',
         'gradient-gold-premium': 'var(--gradient-gold-premium)',
@@ -158,6 +180,10 @@ export default {
           "0%, 100%": { backgroundPosition: "0% 50%" },
           "50%": { backgroundPosition: "100% 50%" },
         },
+        "foil-spin": {
+          "0%": { filter: "hue-rotate(0deg)" },
+          "100%": { filter: "hue-rotate(360deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -179,6 +205,7 @@ export default {
         "float": "float 10s ease-in-out infinite",
         "float-delayed": "float-delayed 12s ease-in-out infinite",
         "gradient-x": "gradient-x 3s ease infinite",
+        "foil-spin": "foil-spin 8s linear infinite",
       },
     },
   },

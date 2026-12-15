@@ -77,12 +77,12 @@ const SettingsFavoriteTeam = () => {
     <div
       className="min-h-screen"
       style={{
-        background: "linear-gradient(to bottom, #0b1c3d, #081428)",
+        background: "linear-gradient(to bottom, #131038, #0D0B2A)",
         animation: "slideInRight 0.3s ease-out forwards",
       }}
     >
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-[#0b1c3d]/95 backdrop-blur-sm border-b border-[#f0b429]/20">
+      <div className="sticky top-0 z-50 bg-s4-card/95 backdrop-blur-sm border-b border-secondary/20">
         <div className="flex items-center gap-4 px-4 py-4">
           <button
             onClick={() => navigate(-1)}
@@ -96,7 +96,7 @@ const SettingsFavoriteTeam = () => {
       </div>
 
       <div className="px-4 py-6 pb-32 space-y-4">
-        <p className="text-gray-400 text-sm leading-relaxed">
+        <p className="text-muted-foreground text-sm leading-relaxed">
           Just for fun — pick the team you cheer for. Stored only on this device.
         </p>
 
@@ -116,7 +116,7 @@ const SettingsFavoriteTeam = () => {
                   onClick={() => handleSelect(team.id)}
                   className={`w-full flex items-center gap-3 px-4 py-3.5 transition-colors active:scale-[0.98] min-h-[56px] ${
                     idx !== teams.length - 1 ? "border-b border-white/10" : ""
-                  } ${selected ? "bg-[#f0b429]/10" : "hover:bg-white/5"}`}
+                  } ${selected ? "bg-s4-violet/15" : "hover:bg-white/5"}`}
                 >
                   <div className="w-10 h-10 rounded-full bg-white/10 overflow-hidden flex items-center justify-center shrink-0">
                     {team.logo_url ? (
@@ -127,18 +127,18 @@ const SettingsFavoriteTeam = () => {
                         loading="lazy"
                       />
                     ) : (
-                      <Heart size={18} className="text-gray-400" />
+                      <Heart size={18} className="text-muted-foreground" />
                     )}
                   </div>
                   <div className="flex-1 text-left">
                     <p className="text-white font-medium">{team.name}</p>
                     {team.short_name && (
-                      <p className="text-gray-500 text-xs">{team.short_name}</p>
+                      <p className="text-muted-foreground text-xs">{team.short_name}</p>
                     )}
                   </div>
                   {selected && (
-                    <div className="w-7 h-7 rounded-full bg-[#f0b429] flex items-center justify-center shrink-0">
-                      <Check size={16} className="text-[#0b1c3d]" strokeWidth={3} />
+                    <div className="w-7 h-7 rounded-full s4-btn flex items-center justify-center shrink-0">
+                      <Check size={16} className="text-white" strokeWidth={3} />
                     </div>
                   )}
                 </button>
@@ -154,7 +154,7 @@ const SettingsFavoriteTeam = () => {
               setFavoriteId(null);
               toast.success("Favorite team cleared");
             }}
-            className="w-full text-sm text-gray-400 py-3 hover:text-white transition-colors"
+            className="w-full text-sm text-muted-foreground py-3 hover:text-white transition-colors"
           >
             Clear favorite
           </button>

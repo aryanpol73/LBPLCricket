@@ -55,62 +55,65 @@ export const getMatchPhase = (matchNo: number): string => {
   return "";
 };
 
+// Season 4 "Aurora Mix" phase colours:
+// League = royal blue · Round 2 = violet · Semi Finals = ruby · Grand Final = champagne gold
+
 // Get background color style based on match number (for MatchesSection)
 export const getMatchStyle = (matchNo: number): React.CSSProperties => {
-  // Match 1-18: Blue
+  // Match 1-18: Royal blue
   if (matchNo >= 1 && matchNo <= 18) {
     return {
-      background: "linear-gradient(135deg, #1e3a5f 0%, #2a5298 50%, #1e3a5f 100%)",
-      border: "2px solid #3b82f6",
+      background: "linear-gradient(135deg, #1B2A8F 0%, #2D55FF 100%)",
+      border: "1px solid rgba(127, 178, 255, 0.45)",
     };
   }
-  // Match 19-30: Purple
+  // Match 19-30: Violet
   if (matchNo >= 19 && matchNo <= 30) {
     return {
-      background: "linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #7c3aed 100%)",
-      border: "2px solid #a855f7",
+      background: "linear-gradient(135deg, #4B1F94 0%, #8A3FE0 100%)",
+      border: "1px solid rgba(220, 207, 255, 0.45)",
     };
   }
-  // Match 31-32: Orange (Semi Finals)
+  // Match 31-32: Ruby (Semi Finals)
   if (matchNo >= 31 && matchNo <= 32) {
     return {
-      background: "linear-gradient(135deg, #ea580c 0%, #f97316 50%, #ea580c 100%)",
-      border: "2px solid #f97316",
+      background: "linear-gradient(135deg, #8A1535 0%, #E0234E 100%)",
+      border: "1px solid rgba(255, 154, 174, 0.5)",
     };
   }
-  // Match 33: Yellow (Final)
+  // Match 33: Champagne gold (Final)
   if (matchNo === 33) {
     return {
-      background: "linear-gradient(135deg, #eab308 0%, #facc15 50%, #eab308 100%)",
-      border: "2px solid #facc15",
+      background: "linear-gradient(135deg, #F7D774 0%, #F5C542 55%, #C9962A 100%)",
+      border: "1px solid #F5C542",
     };
   }
   return {};
 };
 
-// Get Tailwind classes for timeline cards (original colors)
+// Get Tailwind classes for timeline cards
 export const getMatchTimelineClasses = (matchNo: number): string => {
-  // Match 1-18: Teal color (original)
+  // Match 1-18: Royal blue
   if (matchNo >= 1 && matchNo <= 18) {
-    return "bg-gradient-to-br from-[#00C8C8] to-[#00A5A5] border-[#00C8C8]/50 hover:shadow-[0_0_20px_rgba(0,200,200,0.4)]";
+    return "bg-gradient-to-br from-[#1B2A8F] to-[#2D55FF] border-[#7FB2FF]/40 hover:shadow-[0_0_24px_rgba(45,85,255,0.55)]";
   }
-  // Match 19-30: Dark blue (original)
+  // Match 19-30: Violet
   if (matchNo >= 19 && matchNo <= 30) {
-    return "bg-gradient-to-br from-[#1e3a5f] to-[#0f2744] border-[#2E73FF]/50 hover:shadow-[0_0_20px_rgba(46,115,255,0.4)]";
+    return "bg-gradient-to-br from-[#4B1F94] to-[#8A3FE0] border-[#DCCFFF]/40 hover:shadow-[0_0_24px_rgba(138,63,224,0.55)]";
   }
-  // Match 31-32: Orange (Semi Finals)
+  // Match 31-32: Ruby (Semi Finals)
   if (matchNo >= 31 && matchNo <= 32) {
-    return "bg-gradient-to-br from-[#e67e22] to-[#d35400] border-[#e67e22]/50 hover:shadow-[0_0_20px_rgba(230,126,34,0.4)]";
+    return "bg-gradient-to-br from-[#8A1535] to-[#E0234E] border-[#FF9AAE]/50 hover:shadow-[0_0_24px_rgba(224,35,78,0.55)]";
   }
-  // Match 33: Yellow/Gold (Final)
-  return "bg-gradient-to-br from-[#f1c40f] to-[#d4a837] border-[#F9C846]/50 hover:shadow-[0_0_20px_rgba(249,200,70,0.4)]";
+  // Match 33: Champagne gold (Final)
+  return "bg-gradient-to-br from-[#F7D774] via-[#F5C542] to-[#C9962A] border-[#F5C542]/60 hover:shadow-[0_0_24px_rgba(245,197,66,0.5)]";
 };
 
 // Get text colors based on match number
 export const getMatchTextColors = (matchNo: number): { text: string; subtext: string } => {
-  // Final match has dark background with yellow, needs dark text
+  // Final match has a light gold background, needs dark text
   if (matchNo === 33) {
-    return { text: "text-gray-900", subtext: "text-gray-700" };
+    return { text: "text-[#0D0B2A]", subtext: "text-[#0D0B2A]/75" };
   }
   return { text: "text-white", subtext: "text-white/80" };
 };

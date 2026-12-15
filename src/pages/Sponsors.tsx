@@ -12,35 +12,36 @@ interface Sponsor {
 }
 
 const tierStyles = {
+  // Season 4 "Aurora Mix" tiers
   "Titanium": {
-    gradient: "linear-gradient(180deg, #4CA1AF 0%, #2C3E50 100%)",
-    badgeColor: "#1A252F",
-    borderColor: "#4CA1AF",
+    gradient: "linear-gradient(160deg, #2D55FF 0%, #8A3FE0 55%, #E0234E 100%)",
+    badgeColor: "#1C1850",
+    borderColor: "#8A3FE0",
   },
   "Platinum": {
-    gradient: "linear-gradient(180deg, #DCE9F5 0%, #B8C7D9 100%)",
-    badgeColor: "#8FA8C0",
-    borderColor: "#B8C7D9",
+    gradient: "linear-gradient(180deg, #9DBEFF 0%, #4F74E0 100%)",
+    badgeColor: "#1B2A8F",
+    borderColor: "#7FB2FF",
   },
   "Gold": {
-    gradient: "linear-gradient(180deg, #F6C645 0%, #D9A12C 100%)",
-    badgeColor: "#B8841F",
-    borderColor: "#D9A12C",
+    gradient: "linear-gradient(180deg, #F7D774 0%, #C9962A 100%)",
+    badgeColor: "#8A6418",
+    borderColor: "#F5C542",
   },
   "Silver Plus": {
-    gradient: "linear-gradient(180deg, #B0B4B8 0%, #8F9AA0 100%)",
-    badgeColor: "#6B7278",
-    borderColor: "#8F9AA0",
+    gradient: "linear-gradient(180deg, #A48BEA 0%, #5B3FB8 100%)",
+    badgeColor: "#33236F",
+    borderColor: "#DCCFFF",
   },
   "Silver": {
-    gradient: "linear-gradient(180deg, #E0E0E0 0%, #CFCFCF 100%)",
-    badgeColor: "#A8A8A8",
-    borderColor: "#CFCFCF",
+    gradient: "linear-gradient(180deg, #3A3D93 0%, #1C1850 100%)",
+    badgeColor: "#2D55FF",
+    borderColor: "#5D63C9",
   },
   "Advertiser": {
-    gradient: "linear-gradient(180deg, #3BFFAB 0%, #00D56F 100%)",
-    badgeColor: "#009F52",
-    borderColor: "#00D56F",
+    gradient: "linear-gradient(180deg, #E0234E 0%, #7E1230 100%)",
+    badgeColor: "#5E0F24",
+    borderColor: "#FF9AAE",
   },
 };
 
@@ -84,11 +85,11 @@ const Sponsors = () => {
       <div className="container mx-auto px-4 py-8 pb-32 overflow-y-auto">
         {/* Premium Header */}
         <div className="flex items-center justify-center gap-3 mb-8">
-          <Heart className="text-[hsl(45,90%,55%)]" size={40} strokeWidth={2.5} fill="currentColor" />
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-gold bg-clip-text text-transparent">
+          <Heart className="text-s4-blush" size={40} strokeWidth={2.5} fill="currentColor" />
+          <h1 className="text-4xl md:text-5xl font-bold s4-heading">
             Season 3 Sponsors
           </h1>
-          <Heart className="text-[hsl(45,90%,55%)]" size={40} strokeWidth={2.5} fill="currentColor" />
+          <Heart className="text-s4-blush" size={40} strokeWidth={2.5} fill="currentColor" />
         </div>
 
         <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
@@ -104,8 +105,7 @@ const Sponsors = () => {
           return (
             <div key={tier} className="mb-12">
               <h2 
-                className="text-2xl md:text-3xl font-bold text-center mb-6"
-                style={{ color: tierStyles[tier].borderColor }}
+                className="text-2xl md:text-3xl font-bold text-center mb-6 text-white"
               >
                 {tier} Sponsors
               </h2>

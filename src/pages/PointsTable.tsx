@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Trophy, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -103,14 +104,14 @@ const PointsTable = () => {
 
   // Better table design with Pts column and Tie column
   const GroupTableV2 = ({ groupName, teams }: { groupName: string; teams: any[] }) => (
-    <Card className="bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-primary/50 overflow-hidden">
+    <Card className="overflow-hidden">
       {/* Group Header */}
       <div className="bg-gradient-to-r from-primary to-primary/80 px-4 py-3">
         <h3 className="text-lg font-bold text-white">{groupName}</h3>
       </div>
       
       {/* Table Header */}
-      <div className="grid grid-cols-9 gap-1 px-4 py-2 text-xs text-gray-400 border-b border-primary/20">
+      <div className="grid grid-cols-9 gap-1 px-4 py-2 text-xs text-muted-foreground border-b border-primary/20">
         <div>Rank</div>
         <div className="col-span-2">Team</div>
         <div className="text-center">P</div>
@@ -130,9 +131,9 @@ const PointsTable = () => {
           <div className="text-white font-semibold">{team.rank}</div>
           <div className="col-span-2 text-white font-medium truncate">{team.name}</div>
           <div className="text-center text-white">{team.p}</div>
-          <div className="text-center text-green-400 font-semibold">{team.w}</div>
-          <div className="text-center text-red-400 font-semibold">{team.l}</div>
-          <div className="text-center text-yellow-400 font-semibold">{team.t}</div>
+          <div className="text-center text-s4-mint font-semibold">{team.w}</div>
+          <div className="text-center text-s4-coral font-semibold">{team.l}</div>
+          <div className="text-center text-s4-lilac font-semibold">{team.t}</div>
           <div className="text-center text-white">{team.nrr}</div>
           <div className="text-center">
             <span className="inline-flex items-center justify-center w-7 h-7 bg-primary text-white text-xs font-bold rounded-full">
@@ -146,8 +147,21 @@ const PointsTable = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-muted-foreground">Loading...</div>
+      // Skeleton in the same layout as the loaded page, so nothing jumps when data arrives
+      <div className="min-h-screen bg-background" aria-busy="true">
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center gap-3 mb-8">
+            <Trophy className="text-s4-gold" size={32} />
+            <h1 className="text-4xl font-bold s4-heading">Points Table - Season 3</h1>
+          </div>
+          <Skeleton className="h-10 w-full max-w-md mx-auto rounded-full mb-6" />
+          <div className="grid gap-6 md:grid-cols-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-60 rounded-lg" />
+            ))}
+          </div>
+          <span className="sr-only">Loading...</span>
+        </div>
       </div>
     );
   }
@@ -156,8 +170,8 @@ const PointsTable = () => {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center gap-3 mb-8 animate-slide-in-left">
-          <Trophy className="text-secondary" size={32} />
-          <h1 className="text-4xl font-bold text-primary">Points Table - Season 3</h1>
+          <Trophy className="text-s4-gold" size={32} />
+          <h1 className="text-4xl font-bold s4-heading">Points Table - Season 3</h1>
         </div>
 
         {cricherosUrl ? (
@@ -183,9 +197,9 @@ const PointsTable = () => {
 
             <TabsContent value="info">
               <div className="grid gap-6 md:grid-cols-2">
-                <Card className="p-6 bg-card border border-border animate-fade-in-up" style={{ animationDelay: '0.3s', animationFillMode: 'both' }}>
-                  <h3 className="text-xl font-bold text-primary mb-4 flex items-center gap-2">
-                    <Trophy className="text-secondary" size={24} />
+                <Card className="p-6 animate-fade-in-up" style={{ animationDelay: '0.3s', animationFillMode: 'both' }}>
+                  <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <Trophy className="text-s4-gold" size={24} />
                     Round 1 Format
                   </h3>
                   <ul className="space-y-2 text-muted-foreground">
@@ -196,9 +210,9 @@ const PointsTable = () => {
                   </ul>
                 </Card>
 
-                <Card className="p-6 bg-card border border-border animate-fade-in-up" style={{ animationDelay: '0.4s', animationFillMode: 'both' }}>
-                  <h3 className="text-xl font-bold text-primary mb-4 flex items-center gap-2">
-                    <Trophy className="text-secondary" size={24} />
+                <Card className="p-6 animate-fade-in-up" style={{ animationDelay: '0.4s', animationFillMode: 'both' }}>
+                  <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <Trophy className="text-s4-gold" size={24} />
                     Round 2 Format
                   </h3>
                   <ul className="space-y-2 text-muted-foreground">
@@ -209,9 +223,9 @@ const PointsTable = () => {
                   </ul>
                 </Card>
 
-                <Card className="p-6 bg-card border border-border md:col-span-2 animate-fade-in-up" style={{ animationDelay: '0.5s', animationFillMode: 'both' }}>
-                  <h3 className="text-xl font-bold text-primary mb-4 flex items-center gap-2">
-                    <Trophy className="text-secondary" size={24} />
+                <Card className="p-6 md:col-span-2 animate-fade-in-up" style={{ animationDelay: '0.5s', animationFillMode: 'both' }}>
+                  <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <Trophy className="text-s4-gold" size={24} />
                     Points System
                   </h3>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

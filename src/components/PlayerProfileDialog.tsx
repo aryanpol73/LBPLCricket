@@ -41,8 +41,8 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
   }
 
   const StatItem = ({ label, value }: { label: string; value: string | number }) => (
-    <div className="flex flex-col items-center justify-center p-4 bg-gradient-to-br from-background/80 to-background/50 rounded-xl border border-border/50 hover:border-primary/50 transition-all duration-300 hover:scale-105 hover:shadow-lg">
-      <div className="text-2xl font-bold text-primary mb-1">{value}</div>
+    <div className="flex flex-col items-center justify-center p-4 bg-s4-raised/60 rounded-xl border border-border hover:border-secondary/50 transition-all duration-300 hover:scale-105 hover:shadow-lg">
+      <div className="font-score text-2xl font-bold text-white mb-1">{value}</div>
       <div className="text-xs text-muted-foreground text-center">{label}</div>
     </div>
   );
@@ -54,8 +54,8 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
           {/* Player Header Section */}
           <div className="flex items-start gap-6 pb-6 border-b border-border/50">
             {/* Player Photo Placeholder */}
-            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center flex-shrink-0 shadow-lg">
-              <User className="w-12 h-12 text-primary" />
+            <div className="w-24 h-24 rounded-2xl s4-foil-ring flex items-center justify-center flex-shrink-0 shadow-[0_8px_26px_-6px_rgba(138,63,224,0.7)]">
+              <User className="w-12 h-12 text-s4-sky" />
             </div>
 
             {/* Player Info */}
@@ -82,7 +82,7 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
                 {player.role && (
                   <Badge 
                     variant="outline" 
-                    className="text-sm px-3 py-1 bg-primary/10 border-primary/30 text-primary font-semibold"
+                    className="text-sm px-3 py-1 s4-tag font-semibold"
                   >
                     {player.role}
                   </Badge>
@@ -97,7 +97,7 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
           {/* Batting Stats */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <Trophy className="text-secondary w-5 h-5" />
+              <Trophy className="text-s4-gold w-5 h-5" />
               <h3 className="text-lg font-bold text-foreground">Batting Stats</h3>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -111,7 +111,7 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
           {/* Bowling Stats */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <Target className="text-secondary w-5 h-5" />
+              <Target className="text-s4-wicket w-5 h-5" />
               <h3 className="text-lg font-bold text-foreground">Bowling Stats</h3>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">

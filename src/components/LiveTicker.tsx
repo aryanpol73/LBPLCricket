@@ -25,16 +25,19 @@ export const LiveTicker = () => {
       setTickerMessage('🏆 Welcome to LBPL Season 3 — The Ultimate Cricket Showdown Begins!');
     }
   };
-  if (!tickerMessage) return null;
-  return <div className="bg-gradient-gold border-y border-secondary/20 overflow-hidden contain-paint">
+  // Keep the bar's height reserved while loading so the page doesn't jump
+  if (!tickerMessage) {
+    return <div className="h-[38px] bg-gradient-to-r from-s4-ruby via-[#B8205A] to-s4-ruby border-y border-white/10" aria-hidden="true" />;
+  }
+  return <div className="bg-gradient-to-r from-s4-ruby via-[#B8205A] to-s4-ruby border-y border-white/10 overflow-hidden contain-paint">
       <div className="animate-scroll-left whitespace-nowrap py-2 gpu-accelerated">
-        <span className="inline-block px-8 text-sm font-semibold text-[hsl(220,70%,15%)]">
+        <span className="inline-block px-8 text-sm font-semibold text-white">
           {tickerMessage}
         </span>
-        <span className="inline-block px-8 text-sm font-semibold text-[hsl(220,70%,15%)]">
+        <span className="inline-block px-8 text-sm font-semibold text-white">
           {tickerMessage}
         </span>
-        <span className="inline-block px-8 text-sm font-semibold text-[hsl(220,70%,15%)]">
+        <span className="inline-block px-8 text-sm font-semibold text-white">
           {tickerMessage}
         </span>
       </div>

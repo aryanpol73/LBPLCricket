@@ -81,7 +81,7 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
                 </div>
               )}
               <div>
-                <DialogTitle className="text-2xl text-primary">{team.name}</DialogTitle>
+                <DialogTitle className="text-2xl text-white">{team.name}</DialogTitle>
                 {team.home_city && (
                   <p className="text-sm text-muted-foreground mt-1">
                     📍 {team.home_city}
@@ -108,7 +108,7 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
             {/* Captains */}
             {captains.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-bold text-primary text-sm uppercase tracking-wide">
+                <h4 className="font-bold text-s4-sky text-sm uppercase tracking-wide">
                   {captains.length > 1 ? 'Captains' : 'Captain'}
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -116,10 +116,10 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
                     <div
                       key={player.id}
                       onClick={() => handlePlayerClick(player.id)}
-                      className="flex items-center justify-between p-3 bg-yellow-500/10 rounded-lg hover:bg-yellow-500/20 transition-all duration-300 border border-yellow-500/30 cursor-pointer"
+                      className="flex items-center justify-between p-3 bg-s4-violet/15 rounded-lg hover:bg-s4-violet/25 transition-all duration-300 border border-s4-violet/40 cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <Star className="text-yellow-500" size={16} fill="currentColor" />
+                        <Star className="text-s4-lilac" size={16} fill="currentColor" />
                         <span className="text-sm font-medium text-foreground">
                           {player.name}
                         </span>
@@ -133,7 +133,7 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
             {/* Vice-Captains */}
             {viceCaptains.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-bold text-primary text-sm uppercase tracking-wide">
+                <h4 className="font-bold text-s4-sky text-sm uppercase tracking-wide">
                   {viceCaptains.length > 1 ? 'Vice-Captains' : 'Vice-Captain'}
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -141,10 +141,10 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
                     <div
                       key={player.id}
                       onClick={() => handlePlayerClick(player.id)}
-                      className="flex items-center justify-between p-3 bg-orange-500/10 rounded-lg hover:bg-orange-500/20 transition-all duration-300 border border-orange-500/30 cursor-pointer"
+                      className="flex items-center justify-between p-3 bg-s4-royal/15 rounded-lg hover:bg-s4-royal/25 transition-all duration-300 border border-s4-sky/30 cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <Star className="text-orange-500" size={16} fill="currentColor" />
+                        <Star className="text-s4-sky" size={16} fill="currentColor" />
                         <span className="text-sm font-medium text-foreground">
                           {player.name}
                         </span>
@@ -158,7 +158,7 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
             {/* Other Players */}
             {otherPlayers.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-bold text-primary text-sm uppercase tracking-wide">
+                <h4 className="font-bold text-s4-sky text-sm uppercase tracking-wide">
                   Squad Members
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">

@@ -196,10 +196,10 @@
 
 @keyframes pulse-glow {
   0%, 100% {
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+    box-shadow: 0 0 20px rgba(224, 35, 78, 0.35);
   }
   50% {
-    box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+    box-shadow: 0 0 30px rgba(224, 35, 78, 0.6);
   }
 }
 
@@ -220,105 +220,207 @@
   animation: highlight-flash 1s ease-in-out;
 }
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
 All colors MUST be HSL.
 */
 
+/* ============================================
+   LBPL SEASON 4 — "AURORA MIX"
+   Dark only. Indigo ground, flat indigo cards with a thin
+   blue→violet→ruby edge. Colour roles:
+   blue = primary fills · violet = tags/blend · ruby = live
+   sky/lilac = secondary text · champagne = trophy & 1st only
+   mint = win · coral = loss · wicket orange = wickets
+   ============================================ */
+
 @layer base {
-  :root {
-    /* LBPL Professional Blue & Gold Theme */
-    --background: 0 0% 100%;
-    --foreground: 220 25% 15%;
+  :root,
+  .dark,
+  .light {
+    color-scheme: dark;
 
-    --card: 0 0% 100%;
-    --card-foreground: 220 25% 15%;
+    /* Aurora Mix palette (raw HSL channels) */
+    --s4-ground: 244 58% 10%;
+    --s4-card: 244 56% 14%;
+    --s4-raised: 244 54% 20%;
+    --s4-royal: 229 100% 59%;
+    --s4-violet: 268 72% 56%;
+    --s4-ruby: 346 75% 51%;
+    --s4-sky: 216 100% 75%;
+    --s4-lilac: 256 100% 91%;
+    --s4-blush: 348 100% 80%;
+    --s4-gold: 44 90% 61%;
+    --s4-mint: 154 69% 55%;
+    --s4-coral: 6 100% 71%;
+    --s4-wicket: 9 100% 62%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 15%;
+    --background: var(--s4-ground);
+    --foreground: 245 100% 98%;
 
-    /* Deep Professional Blue */
-    --primary: 220 85% 50%;
+    --card: var(--s4-card);
+    --card-foreground: 245 100% 98%;
+
+    --popover: 244 51% 16%;
+    --popover-foreground: 245 100% 98%;
+
+    /* Royal blue — primary fills (white text on top) */
+    --primary: var(--s4-royal);
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 220 85% 65%;
+    --primary-glow: var(--s4-violet);
 
-    /* Rich Gold */
-    --secondary: 45 95% 55%;
-    --secondary-foreground: 220 25% 15%;
-    --secondary-glow: 45 100% 65%;
+    /* Lilac — accent text, outlines and soft tints */
+    --secondary: var(--s4-lilac);
+    --secondary-foreground: var(--s4-ground);
+    --secondary-glow: var(--s4-violet);
 
-    --muted: 220 15% 95%;
-    --muted-foreground: 220 15% 40%;
+    --muted: var(--s4-raised);
+    --muted-foreground: 222 75% 84%;
 
-    --accent: 45 95% 55%;
-    --accent-foreground: 220 25% 15%;
+    /* Raised violet-indigo — hover surfaces */
+    --accent: 254 48% 26%;
+    --accent-foreground: var(--s4-lilac);
 
-    /* Success & Live States */
-    --success: 145 65% 45%;
-    --success-foreground: 0 0% 100%;
-    
-    --live: 0 85% 60%;
+    --success: var(--s4-mint);
+    --success-foreground: var(--s4-ground);
+
+    /* Ruby — live */
+    --live: var(--s4-ruby);
     --live-foreground: 0 0% 100%;
 
-    --destructive: 0 70% 55%;
+    --destructive: var(--s4-wicket);
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 20% 88%;
-    --input: 220 20% 92%;
-    --ring: 220 85% 50%;
+    --border: 248 45% 26%;
+    --input: 248 45% 22%;
+    --ring: var(--s4-violet);
 
-    --radius: 0.75rem;
+    --radius: 0.875rem;
+
+    /* Sidebar (shadcn) */
+    --sidebar-background: var(--s4-card);
+    --sidebar-foreground: 245 100% 98%;
+    --sidebar-primary: var(--s4-royal);
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 254 48% 26%;
+    --sidebar-accent-foreground: var(--s4-lilac);
+    --sidebar-border: 248 45% 26%;
+    --sidebar-ring: var(--s4-violet);
 
     /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(220 85% 50%), hsl(220 85% 35%));
-    --gradient-gold: linear-gradient(135deg, hsl(45 95% 55%), hsl(35 90% 50%));
-    --gradient-gold-soft: linear-gradient(135deg, hsl(45 70% 95%) 0%, hsl(40 80% 90%) 50%, hsl(45 70% 95%) 100%);
-    --gradient-gold-premium: linear-gradient(135deg, hsl(45 90% 88%) 0%, hsl(40 85% 85%) 50%, hsl(45 90% 90%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(220 15% 98%));
-    --gradient-team-card: linear-gradient(135deg, hsl(0 0% 100%), hsl(220 60% 96%));
-    
+    --gradient-aurora: linear-gradient(135deg, hsl(var(--s4-royal)), hsl(var(--s4-violet)) 50%, hsl(var(--s4-ruby)));
+    --gradient-aurora-edge: linear-gradient(135deg, hsl(var(--s4-royal) / 0.55), hsl(var(--s4-violet) / 0.4) 50%, hsl(var(--s4-ruby) / 0.45));
+    --gradient-foil: conic-gradient(from 200deg, #2D55FF, #8A3FE0, #E0234E, #FF9AAE, #7FB2FF, #2D55FF);
+    --gradient-hero:
+      radial-gradient(80% 70% at 0% 0%, rgba(45, 85, 255, 0.75), transparent 70%),
+      radial-gradient(75% 70% at 100% 20%, rgba(224, 35, 78, 0.6), transparent 70%),
+      radial-gradient(90% 80% at 45% 100%, rgba(138, 63, 224, 0.55), transparent 70%),
+      #0D0B2A;
+    /* Champagne gold — trophy, champion, 1st place only */
+    --gradient-gold: linear-gradient(135deg, hsl(44 95% 68%), hsl(var(--s4-gold)) 55%, hsl(38 80% 50%));
+    --gradient-gold-soft: linear-gradient(135deg, hsl(var(--s4-card)), hsl(var(--s4-raised)));
+    --gradient-gold-premium: linear-gradient(135deg, hsl(var(--s4-card)), hsl(var(--s4-raised)));
+    --gradient-card: linear-gradient(hsl(var(--s4-card)), hsl(var(--s4-card)));
+    --gradient-team-card: linear-gradient(hsl(var(--s4-card)), hsl(var(--s4-card)));
+
     /* Shadows */
-    --shadow-glow: 0 0 40px hsl(220 85% 50% / 0.3);
-    --shadow-gold: 0 4px 20px hsl(45 95% 55% / 0.3);
-    --shadow-gold-soft: 0 8px 32px -8px hsl(45 80% 50% / 0.2);
-    --shadow-card: 0 4px 15px hsl(220 15% 20% / 0.1);
-    --shadow-premium: 0 20px 60px -15px rgba(0, 0, 0, 0.3), 0 0 40px -10px hsl(45 90% 60% / 0.15);
-    
+    --shadow-glow: 0 8px 28px -6px hsl(var(--s4-violet) / 0.55);
+    --shadow-gold: 0 4px 20px hsl(var(--s4-gold) / 0.3);
+    --shadow-gold-soft: 0 8px 32px -8px hsl(var(--s4-violet) / 0.3);
+    --shadow-card: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+    --shadow-premium: 0 20px 50px -15px rgba(0, 0, 0, 0.6), 0 0 40px -12px hsl(var(--s4-violet) / 0.35);
+
     /* Animations */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
+}
 
-  .dark {
-    --background: 220 25% 8%;
-    --foreground: 220 15% 95%;
+/* ============================================
+   AURORA MIX COMPONENT CLASSES
+   ============================================ */
+@layer components {
+  /* Flat indigo content card with a thin blue→violet→ruby edge */
+  .s4-card {
+    background:
+      linear-gradient(hsl(var(--s4-card)), hsl(var(--s4-card))) padding-box,
+      var(--gradient-aurora-edge) border-box;
+    border: 1px solid transparent;
+  }
 
-    --card: 220 25% 12%;
-    --card-foreground: 220 15% 95%;
+  /* Aurora glow — hero and special banners only */
+  .s4-aurora {
+    background: var(--gradient-hero);
+  }
 
-    --popover: 220 25% 12%;
-    --popover-foreground: 220 15% 95%;
+  /* Primary action: blue → violet → ruby, white text */
+  .s4-btn {
+    background-image: var(--gradient-aurora);
+    background-size: 150% 100%;
+    background-position: 0% 50%;
+    color: #fff;
+    transition: background-position 0.5s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .s4-btn:hover {
+    background-position: 100% 50%;
+    box-shadow: var(--shadow-glow);
+  }
 
-    --primary: 220 85% 55%;
-    --primary-foreground: 0 0% 100%;
+  /* Holographic foil — player cards and the Live button only */
+  .s4-foil {
+    background-image: var(--gradient-foil);
+    color: #fff;
+    box-shadow: 0 8px 26px -4px rgba(138, 63, 224, 0.65);
+  }
+  .s4-foil-ring {
+    background:
+      linear-gradient(hsl(var(--s4-card)), hsl(var(--s4-card))) padding-box,
+      var(--gradient-foil) border-box;
+    border: 2px solid transparent;
+  }
 
-    --secondary: 45 95% 60%;
-    --secondary-foreground: 220 25% 8%;
+  /* Tag: lilac text on a soft violet pill */
+  .s4-tag {
+    color: hsl(var(--s4-lilac));
+    background-color: hsl(var(--s4-violet) / 0.18);
+    border: 1px solid hsl(var(--s4-violet) / 0.3);
+  }
 
-    --muted: 220 20% 18%;
-    --muted-foreground: 220 15% 60%;
+  /* Big headlines: crisp white with a soft violet glow (readable in sunlight) */
+  .s4-heading {
+    color: #fff;
+    text-shadow: 0 0 28px hsl(var(--s4-violet) / 0.45);
+  }
 
-    --accent: 45 95% 60%;
-    --accent-foreground: 220 25% 8%;
+  /* Score / numeric type */
+  .font-score {
+    font-family: "Chakra Petch", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
 
-    --destructive: 0 70% 55%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 220 20% 20%;
-    --input: 220 20% 18%;
-    --ring: 220 85% 55%;
-    
-    --gradient-hero: linear-gradient(135deg, hsl(220 85% 35%), hsl(220 85% 20%));
-    --gradient-card: linear-gradient(180deg, hsl(220 25% 12%), hsl(220 25% 10%));
-    --gradient-team-card: linear-gradient(135deg, hsl(220 30% 15%), hsl(220 40% 20%));
+/* Respect reduced motion: stop loops, show reveal content immediately */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal,
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale,
+  .reveal-blur,
+  .reveal-rotate,
+  .reveal-zoom-fade {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .animate-infinite-scroll {
+    animation: none !important;
   }
 }
 
@@ -329,9 +431,20 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     overflow-x: hidden;
     max-width: 100vw;
     position: relative;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: hsl(var(--s4-violet) / 0.45);
+    color: #fff;
   }
 
   /* Smooth scrolling with offset for fixed navbar */
@@ -608,7 +721,7 @@ html.tv-mode .hero-section {
 
 /* TV Bottom Navigation Styles */
 html.tv-mode .tv-bottom-nav {
-  background: linear-gradient(to top, hsl(220 60% 8% / 0.98), hsl(220 60% 8% / 0.95));
+  background: linear-gradient(to top, hsl(244 58% 10% / 0.98), hsl(244 58% 10% / 0.95));
 }
 
 html.tv-mode .tv-bottom-nav button {
@@ -642,12 +755,12 @@ html.tv-mode .tv-focusable {
 /* Enhanced focus ring for TV */
 html.tv-mode .tv-focusable:focus {
   outline: none;
-  box-shadow: 0 0 0 4px hsl(45 90% 55%);
+  box-shadow: 0 0 0 4px hsl(268 72% 56%);
   transform: scale(1.05);
   transition: all 0.2s ease-out;
 }
 
 html.tv-mode .tv-focusable:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 4px hsl(45 90% 55%);
+  box-shadow: 0 0 0 4px hsl(268 72% 56%);
 }
