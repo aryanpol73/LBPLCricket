@@ -20,6 +20,7 @@ const moreItems: NavItem[] = [
 
 export default function PwaBottomNav() {
   const [isPwa, setIsPwa] = useState(false);
+  const [isInstalledPwa, setIsInstalledPwa] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [hasCommunityAlerts, setHasCommunityAlerts] = useState(true); // Toggle this based on actual alerts
   const location = useLocation();
@@ -49,18 +50,22 @@ export default function PwaBottomNav() {
       const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
 
       setIsPwa(pwaOverride || isStandalone || isMobileViewport);
+      setIsInstalledPwa(pwaOverride || isStandalone);
     };
 
     checkPwaMode();
 
     const standaloneMq = window.matchMedia("(display-mode: standalone)");
+    const fullscreenMq = window.matchMedia("(display-mode: fullscreen)");
     const mobileMq = window.matchMedia("(max-width: 767px)");
     const handleChange = () => checkPwaMode();
     standaloneMq.addEventListener("change", handleChange);
+    fullscreenMq.addEventListener("change", handleChange);
     mobileMq.addEventListener("change", handleChange);
 
     return () => {
       standaloneMq.removeEventListener("change", handleChange);
+      fullscreenMq.removeEventListener("change", handleChange);
       mobileMq.removeEventListener("change", handleChange);
     };
   }, []);
@@ -270,7 +275,7 @@ export default function PwaBottomNav() {
         isActive={isActive}
         onItemClick={handleNavClick}
         triggerHaptic={triggerHaptic}
-        isPwa={isPwa}
+        isPwa={isInstalledPwa}
       />
     </>
   );

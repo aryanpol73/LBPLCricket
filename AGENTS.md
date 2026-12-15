@@ -4,3 +4,6 @@
 - `public/service-worker.js` is a self-removing replacement for the old worker; keep it so returning visitors migrate.
 - Queries that may return no row use `.maybeSingle()`, not `.single()`. Why: `.single()` logs a 406 error on every empty result.
 - zod is v4: read validation messages from `error.issues`, not `error.errors`.
+
+## Mobile navigation
+- Keep bottom-bar visibility separate from installed-app detection; pass only installed-app detection to MoreSheet so it never offers Settings to a browser that the Settings guards reject.
