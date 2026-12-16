@@ -1,16 +1,17 @@
+import { matchDayLabel, matchStartTime } from "@/season4/lib/matchSchedule";
 import { useEffect, useMemo, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronLeft, CircleDot, ExternalLink, Play, Save } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/season4/components/ui/button";
-import { getMatchPhase, getMatchTime } from "@/season4/lib/matchUtils";
+import { getMatchPhase } from "@/season4/lib/matchUtils";
 import { supabase } from "@/season4/data/client";
 import { toast } from "sonner";
 import { TeamLogo } from "@/season4/components/s4/TeamLogo";
 import { auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
 import { PlayerProfileDialog } from "@/season4/components/PlayerProfileDialog";
-import { SEASON, SEASON4_PREVIEW, matchDayLabel } from "@/season4/config/season";
+import { SEASON, SEASON4_PREVIEW } from "@/season4/config/season";
 import { cn } from "@/lib/utils";
 
 interface Player {
@@ -125,6 +126,7 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   const [savedScorerLink, setSavedScorerLink] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [matchDate, setMatchDate] = useState<string | null>(null);
   const [matchId, setMatchId] = useState<string | null>(null);
   const [scorecard, setScorecard] = useState<Scorecard | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -139,6 +141,7 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
     setTab("summary");
     setInnings("0");
     setLoaded(false);
+    setMatchDate(null);
     setTeamASquad([]);
     setTeamBSquad([]);
     let cancelled = false;
@@ -146,12 +149,13 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
     (async () => {
       const [{ data: sc }, { data: m }, { data: teams }] = await Promise.all([
         supabase.from("match_scorecards").select("*").eq("match_no", matchNo).maybeSingle(),
-        supabase.from("matches").select("id, scorer_link, cricheroes_match_id, video_highlight_url").eq("match_no", matchNo).maybeSingle(),
+        supabase.from("matches").select("id, match_date, scorer_link, cricheroes_match_id, video_highlight_url").eq("match_no", matchNo).maybeSingle(),
         supabase.from("teams").select("id, name, logo_url").in("name", [teamA, teamB]),
       ]);
       if (cancelled) return;
       setScorecard((sc as unknown as Scorecard) ?? null);
       setMatchId(m?.id ?? null);
+      setMatchDate(m?.match_date ?? null);
       setCricHeroesMatchId(m?.cricheroes_match_id ?? null);
       setVideoHighlightUrl(m?.video_highlight_url ?? null);
       setScorerLink(m?.scorer_link ?? "");
@@ -257,8 +261,8 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
     }
   };
 
-  const time = getMatchTime(matchNo);
-  const day = matchDayLabel(matchNo);
+  const time = matchStartTime(matchDate);
+  const day = matchDayLabel(matchDate);
   const phase = getMatchPhase(matchNo);
   const nameA = scorecard?.team_a_name ?? teamA;
   const nameB = scorecard?.team_b_name ?? teamB;

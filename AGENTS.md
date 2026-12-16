@@ -10,8 +10,9 @@
 
 ## Two seasons
 - `src/main.tsx` loads one season per page load: 2026 = Season 3, the original app in `src/`; 2027 = Season 4, in `src/season4/` with its own styles and Tailwind config.
-- Season 3 is finished: don't edit its pages, styles or database tables (`teams`, `players`, `matches`, `points_table`, `match_scorecards`). Do Season 4 work only in `src/season4/`. Owner-approved exception: the season switch (`src/components/SeasonChooser.tsx` and its triggers in `Index.tsx`, `Navigation.tsx`, `MoreSheet.tsx`). Why: the user requires Season 3 to stay exactly as it was.
+- Season 3 is finished: do not edit its code, pages, styles, database tables or data again; earlier approved exceptions are complete. Do Season 4 work only in `src/season4/`. Why: the user requires Season 3 to stay exactly as it is.
 - Season 4 data lives in its own `s4_*` tables and views. Season 4 pages keep asking for the Season 3 table names through `src/season4/data/client.ts`, which answers them from `s4_*` (mapping and join rewrites in `previewClient.ts`); admin screens use `s4_*` directly with the generated client. Why: the pages keep their design and can never read or write Season 3 rows.
 - Never add a foreign key, trigger or column that touches a Season 3 table; `s4_people.s3_player_id` is a plain id checked by a trigger. Why: a foreign key attaches system triggers to the Season 3 table.
 - Season 4 player totals are never stored: they come from `s4_player_match_stats` through views. Save a player's match figures only with an upsert on `match_id,person_id` (`STAT_ROW_KEY`), and store overs as legal balls (`src/season4/lib/overs.ts`). Why: a correction must replace the entry, never add to it.
 - Season 4 tests run with `bunx vitest run src/season4` and import from `vitest` explicitly (no config file or globals). Why: shared config outside `src/season4` stays as it was.
+- Season 4 display times and day grouping use `src/season4/lib/matchSchedule.ts` with saved `match_date` in Asia/Kolkata; fixed slots are for initial seed data only. Why: fixture corrections must appear consistently regardless of device timezone or match number.

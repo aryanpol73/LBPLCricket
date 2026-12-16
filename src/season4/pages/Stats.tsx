@@ -456,8 +456,7 @@ const Stats = () => {
           wickets_taken, bowling_average, economy_rate,
           catches, stumpings, matches_played,
           teams!inner(name)
-        `)
-        .limit(200);
+        `);
 
 
       // Process data

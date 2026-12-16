@@ -1,9 +1,10 @@
+import { groupMatchesByDay, matchStartTime } from "@/season4/lib/matchSchedule";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/season4/data/client";
 import { Navigation } from "@/season4/components/Navigation";
-import { getMatchTime, getMatchPhase, getMatchStyle } from "@/season4/lib/matchUtils";
+import { getMatchPhase, getMatchStyle } from "@/season4/lib/matchUtils";
 import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
 import { TeamLogo } from "@/season4/components/s4/TeamLogo";
 import { AuroraHeader, auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
@@ -36,45 +37,9 @@ interface MatchDay {
   matches: Match[];
 }
 
-const TZ = "Asia/Kolkata";
-
-const dayKey = (iso: string) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
-
-const dayLabel = (iso: string) => {
-  const d = new Date(iso);
-  const weekday = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(d);
-  const rest = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "numeric", month: "short" }).format(d);
-  return `${weekday} ${rest}`;
-};
-
-/**
- * Splits matches into match days by their date (India time), in match order.
- * A match whose stored date is earlier than the day before it (a data-entry slip)
- * stays with the day it is played in, so it never creates a stray extra tab.
- */
-const groupByDay = (matches: Match[]): MatchDay[] => {
-  const days: MatchDay[] = [];
-  for (const m of matches) {
-    const key = dayKey(m.match_date);
-    const current = days[days.length - 1];
-    if (!current || key > current.key) {
-      days.push({ key, label: dayLabel(m.match_date), matches: [m] });
-    } else {
-      current.matches.push(m);
-    }
-  }
-  return days;
-};
-
-/** Start time from the official schedule, else from the stored date. */
+const groupByDay = groupMatchesByDay;
 const startTime = (m: Match) => {
-  const scheduled = m.match_no ? getMatchTime(m.match_no) : "TBD";
-  const raw =
-    scheduled !== "TBD"
-      ? scheduled.split(" - ")[0]
-      : new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(new Date(m.match_date));
-  const [time, meridiem = ""] = raw.split(" ");
+  const [time, meridiem = ""] = matchStartTime(m.match_date).split(" ");
   return { time, meridiem };
 };
 

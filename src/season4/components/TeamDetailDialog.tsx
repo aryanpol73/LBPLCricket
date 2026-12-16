@@ -1,3 +1,4 @@
+import { groupMatchesByDay, matchStartTime } from "@/season4/lib/matchSchedule";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -8,7 +9,7 @@ import { TeamLogo } from "@/season4/components/s4/TeamLogo";
 import { auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
 import { supabase } from "@/season4/data/client";
 import { SEASON } from "@/season4/config/season";
-import { getMatchPhase, getMatchStyle, getMatchTime } from "@/season4/lib/matchUtils";
+import { getMatchPhase, getMatchStyle } from "@/season4/lib/matchUtils";
 import { cn } from "@/lib/utils";
 
 interface Player {
@@ -51,16 +52,6 @@ interface TeamLite {
   name: string;
   logo_url: string | null;
 }
-
-const TZ = "Asia/Kolkata";
-const dayKey = (iso: string) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
-const dayLabel = (iso: string) => {
-  const d = new Date(iso);
-  const weekday = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(d);
-  const rest = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "numeric", month: "short" }).format(d);
-  return `${weekday} ${rest}`;
-};
 
 /** Season 3 stage colours (league blue, Round 2 purple, semis orange, final gold), as on the Matches page. */
 const stageStyle = (matchNo: number | null): { style: CSSProperties; dark: boolean } => {
@@ -114,16 +105,7 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
     };
   }, [open, teamId]);
 
-  const days = useMemo(() => {
-    const out: { key: string; label: string; items: Match[] }[] = [];
-    for (const m of matches) {
-      const key = dayKey(m.match_date);
-      const last = out[out.length - 1];
-      if (!last || key > last.key) out.push({ key, label: dayLabel(m.match_date), items: [m] });
-      else last.items.push(m);
-    }
-    return out;
-  }, [matches]);
+  const days = useMemo(() => groupMatchesByDay(matches).map(d => ({ ...d, items: d.matches })), [matches]);
 
   if (!team) return null;
 
@@ -335,7 +317,7 @@ const TeamMatchCard = ({ match: m, teamId, opponent, onOpen }: { match: Match; t
   const live = m.status === "live";
   const done = m.status === "completed" && !!m.winner_id;
   const won = done && m.winner_id === teamId;
-  const time = m.match_no ? getMatchTime(m.match_no).split(" - ")[0] : "";
+  const time = matchStartTime(m.match_date);
   const phase = m.match_no ? getMatchPhase(m.match_no) : "";
   const meta = [m.match_no ? `Match ${m.match_no}` : null, phase || null].filter(Boolean).join(" · ");
 

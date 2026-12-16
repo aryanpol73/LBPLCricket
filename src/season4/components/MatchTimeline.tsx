@@ -1,12 +1,14 @@
+import { matchDayLabel, matchStartTime } from "@/season4/lib/matchSchedule";
 import { useState, useEffect } from "react";
 import { Card } from "@/season4/components/ui/card";
 import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
-import { TOTAL_MATCHES, getMatchTimelineClasses, getMatchPhase, getMatchTextColors, getMatchTime } from "@/season4/lib/matchUtils";
+import { TOTAL_MATCHES, getMatchTimelineClasses, getMatchPhase, getMatchTextColors } from "@/season4/lib/matchUtils";
 import { supabase } from "@/season4/data/client";
 
 interface Match {
   id: string;
   match_no: number | null;
+  match_date: string;
   team_a_id: string;
   team_b_id: string;
   group_name: string | null;
@@ -47,7 +49,7 @@ export const MatchTimeline = () => {
     // Load matches
     const { data: matchesData } = await supabase
       .from('matches')
-      .select('id, match_no, team_a_id, team_b_id, group_name, status')
+      .select('id, match_no, match_date, team_a_id, team_b_id, group_name, status')
       .order('match_no');
     
     if (matchesData) {
@@ -62,10 +64,11 @@ export const MatchTimeline = () => {
         teamA: teams[match.team_a_id] || 'TBD',
         teamB: teams[match.team_b_id] || 'TBD',
         group: match.group_name || '',
+        matchDate: match.match_date,
         status: match.status || 'upcoming'
       };
     }
-    return { teamA: 'TBD', teamB: 'TBD', group: '', status: 'upcoming' };
+    return { teamA: 'TBD', teamB: 'TBD', group: '', matchDate: null, status: 'upcoming' };
   };
 
   const handleMatchClick = (matchNo: number) => {
@@ -93,7 +96,7 @@ export const MatchTimeline = () => {
             const phase = getMatchPhase(matchNo);
             const colors = getMatchTextColors(matchNo);
             const matchData = getMatchData(matchNo);
-            const time = getMatchTime(matchNo);
+            const time = `${matchDayLabel(matchData.matchDate)} · ${matchStartTime(matchData.matchDate)}`;
             
             return (
               <Card 
@@ -112,7 +115,7 @@ export const MatchTimeline = () => {
                 {/* Match Info */}
                 <div className="flex items-center justify-between mb-2">
                   <span className={`font-bold text-sm ${colors.text}`}>Match {matchNo}</span>
-                  <span className={`text-xs ${colors.subtext}`}>{matchData.group ? `Group ${matchData.group}` : time}</span>
+                  <span className={`text-xs ${colors.subtext}`}>{matchData.group ? `Group ${matchData.group} · ${time}` : time}</span>
                 </div>
                 
                 {/* Team A */}

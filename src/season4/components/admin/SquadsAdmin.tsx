@@ -8,7 +8,7 @@ import { Button } from "@/season4/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, fieldClass, errorText, type S4Team } from "./adminUi";
 
-const ROLES = ["Batsman", "Bowler", "All-Rounder", "Wicket Keeper", "Captain", "Vice Captain"];
+const ROLES = ["Batsman", "Bowler", "All-Rounder", "Wicket Keeper", "Captain", "Vice-Captain"];
 
 type Member = { id: string; team_id: string; role: string | null; is_key_player: boolean; person: { id: string; full_name: string; s3_player_id: string | null } };
 type AddMode = "choose" | "season3" | "new" | "unassigned";

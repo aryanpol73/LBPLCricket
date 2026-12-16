@@ -1,3 +1,4 @@
+import { matchDayLabel, matchStartTime } from "@/season4/lib/matchSchedule";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
@@ -37,20 +38,6 @@ interface MatchDetailsDialogProps {
   getTeamName: (team: any, match: any) => string;
   formatMatchTime: (matchDate: string, matchNo: number) => string;
 }
-
-const MATCH_TIMES: Record<number, string> = {
-  1: "7:00 AM - 7:40 AM", 2: "7:50 AM - 8:30 AM", 3: "8:40 AM - 9:20 AM",
-  4: "9:30 AM - 10:10 AM", 5: "10:20 AM - 11:00 AM", 6: "11:10 AM - 11:50 AM",
-  7: "12:00 PM - 12:40 PM", 8: "12:50 PM - 1:30 PM", 9: "1:40 PM - 2:20 PM",
-  10: "2:30 PM - 3:10 PM", 11: "3:20 PM - 4:00 PM", 12: "4:10 PM - 4:50 PM",
-  13: "5:00 PM - 5:40 PM", 14: "5:50 PM - 6:30 PM", 15: "6:40 PM - 7:20 PM",
-  16: "7:30 PM - 8:10 PM", 17: "8:20 PM - 9:00 PM", 18: "9:10 PM - 9:50 PM",
-  19: "7:00 AM - 7:40 AM", 20: "7:50 AM - 8:30 AM", 21: "8:40 AM - 9:20 AM",
-  22: "9:30 AM - 10:10 AM", 23: "10:20 AM - 11:00 AM", 24: "11:10 AM - 11:50 AM",
-  25: "12:00 PM - 12:40 PM", 26: "12:50 PM - 1:30 PM", 27: "1:40 PM - 2:20 PM",
-  28: "2:30 PM - 3:10 PM", 29: "3:20 PM - 4:00 PM", 30: "4:10 PM - 4:50 PM",
-  31: "5:10 PM - 5:50 PM", 32: "6:00 PM - 6:40 PM", 33: "7:00 PM - 7:40 PM",
-};
 
 export const MatchDetailsDialog = ({ 
   match, 
@@ -276,7 +263,7 @@ export const MatchDetailsDialog = ({
 
   const teamAName = getTeamName(match.team_a, match);
   const teamBName = getTeamName(match.team_b, match);
-  const matchTime = MATCH_TIMES[match.match_no || 0] || "Time TBD";
+  const matchTime = matchStartTime(match.match_date);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -286,7 +273,7 @@ export const MatchDetailsDialog = ({
             Match {match.match_no || '-'} - {teamAName} vs {teamBName}
           </DialogTitle>
           <DialogDescription>
-            {formatMatchTime(match.match_date, match.match_no || 0)} • {matchTime} • Venue {match.venue || "TBD"}
+            {matchDayLabel(match.match_date)} • {matchTime} • Venue {match.venue || "TBD"}
           </DialogDescription>
         </DialogHeader>
 

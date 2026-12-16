@@ -29,4 +29,4 @@ Before: 2026-12-16 17:17 UTC. After: 2026-12-16 17:30 UTC. Checksum = md5 of eve
 
 Rows starting with ~ are the structure of the existing tables: columns, constraints, security rules, triggers and system foreign-key triggers.
 
-Only difference: `user_roles` gained the one admin row for aryanpol0305@gmail.com, added at the owner's request.
+Only difference: `user_roles` gained the one admin row for the owner’s chosen account, added at the owner's request.

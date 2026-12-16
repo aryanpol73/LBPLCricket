@@ -105,7 +105,6 @@ export const StatsPreview = () => {
         supabase
           .from('players')
           .select('id, name, runs_scored, batting_average, strike_rate, wickets_taken, bowling_average, economy_rate, catches, stumpings, matches_played, teams!inner(name)')
-          .limit(100)
       ]);
 
       const mapPlayerData = (data: any[]): Player[] => {
