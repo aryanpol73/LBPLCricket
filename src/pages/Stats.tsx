@@ -514,8 +514,7 @@ const Stats = () => {
           wickets_taken, bowling_average, economy_rate,
           catches, stumpings, matches_played,
           teams!inner(name)
-        `)
-        .limit(200);
+        `);
 
       // Fetch scorecards for fielding stats
       const { data: scorecards } = await supabase

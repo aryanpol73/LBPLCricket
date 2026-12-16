@@ -163,8 +163,7 @@ export const StatsPreview = () => {
           .limit(5),
         supabase
           .from('players')
-          .select('id, name, runs_scored, batting_average, strike_rate, wickets_taken, bowling_average, economy_rate, catches, stumpings, matches_played, teams!inner(name)')
-          .limit(100),
+          .select('id, name, runs_scored, batting_average, strike_rate, wickets_taken, bowling_average, economy_rate, catches, stumpings, matches_played, teams!inner(name)'),
         supabase
           .from('match_scorecards')
           .select('team_a_batting, team_b_batting')
