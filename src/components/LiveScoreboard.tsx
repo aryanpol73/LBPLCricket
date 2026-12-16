@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/season4/client";
+import { supabase } from "@/integrations/supabase/client";
 
 interface LiveScoreboardProps {
   title?: string;
@@ -44,7 +44,7 @@ export const LiveScoreboard = ({
   if (loading) {
     return (
       <section className={`container mx-auto px-4 mb-12 ${className}`}>
-        <Card className="p-4 shadow-card">
+        <Card className="p-4 bg-gradient-card shadow-card border-primary/20">
           <div className="text-muted-foreground text-center py-8">Loading scores...</div>
         </Card>
       </section>
@@ -57,12 +57,12 @@ export const LiveScoreboard = ({
 
   return (
     <section className={`container mx-auto px-4 mb-12 ${className}`}>
-      <Card className="p-4 shadow-card relative overflow-hidden">
+      <Card className="p-4 bg-gradient-card shadow-card border-primary/20 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-live/10 via-transparent to-live/10 animate-pulse-glow pointer-events-none" />
         <div className="relative">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-3 h-3 bg-live rounded-full animate-blink" />
-            <h2 className="text-2xl font-bold s4-heading">{title}</h2>
+            <h2 className="text-2xl font-bold text-primary">{title}</h2>
           </div>
           <div 
             className="w-full rounded-lg overflow-hidden border border-border shadow-inner"

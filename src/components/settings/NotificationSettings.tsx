@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Bell, MessageCircle, Megaphone, AlertTriangle, Play, Target, Trophy } from "lucide-react";
 import { useNotificationSettings } from "@/hooks/useNotificationSettings";
 import { Switch } from "@/components/ui/switch";
-import { FEATURES } from "@/config/features";
 
 const NotificationSettings = () => {
   const navigate = useNavigate();
@@ -22,8 +21,9 @@ const NotificationSettings = () => {
       navigate("/", { replace: true });
     }
 
-    // Season 4 "Aurora Mix" is dark only
-    setResolvedTheme("dark");
+    // Get current theme
+    const isDark = document.documentElement.classList.contains("dark");
+    setResolvedTheme(isDark ? "dark" : "light");
   }, [navigate]);
 
   const notifications = [
@@ -33,16 +33,12 @@ const NotificationSettings = () => {
       label: "Match Reminders",
       description: "Get notified before matches start",
     },
-    ...(FEATURES.community
-      ? [
-          {
-            key: "communityAlerts" as const,
-            icon: MessageCircle,
-            label: "Community Alerts",
-            description: "New posts and replies in community",
-          },
-        ]
-      : []),
+    {
+      key: "communityAlerts" as const,
+      icon: MessageCircle,
+      label: "Community Alerts",
+      description: "New posts and replies in community",
+    },
     {
       key: "generalAlerts" as const,
       icon: Megaphone,
@@ -61,14 +57,18 @@ const NotificationSettings = () => {
       className="min-h-screen"
       style={{
         background: resolvedTheme === "dark" 
-          ? "var(--s4-page-glow)" 
+          ? "linear-gradient(to bottom, #0b1c3d, #081428)" 
           : "linear-gradient(to bottom, #f8fafc, #e2e8f0)",
         animation: "slideInRight 0.3s ease-out forwards",
       }}
     >
       {/* Header */}
       <div 
-        className="sticky top-0 z-50 s4-aurora-bar"
+        className="sticky top-0 z-50 backdrop-blur-sm border-b"
+        style={{
+          backgroundColor: resolvedTheme === "dark" ? "rgba(11, 28, 61, 0.95)" : "rgba(248, 250, 252, 0.95)",
+          borderColor: resolvedTheme === "dark" ? "rgba(240, 180, 41, 0.2)" : "rgba(0, 0, 0, 0.1)",
+        }}
       >
         <div className="flex items-center gap-4 px-4 py-4">
           <button
@@ -90,14 +90,14 @@ const NotificationSettings = () => {
           <div 
             className="rounded-xl p-4 border flex items-start gap-3"
             style={{
-              backgroundColor: "rgba(224, 35, 78, 0.1)",
-              borderColor: "rgba(224, 35, 78, 0.3)",
+              backgroundColor: "rgba(239, 68, 68, 0.1)",
+              borderColor: "rgba(239, 68, 68, 0.3)",
             }}
           >
-            <AlertTriangle size={20} className="text-s4-coral flex-shrink-0 mt-0.5" />
+            <AlertTriangle size={20} className="text-red-500 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-s4-coral font-medium text-sm">Notifications Blocked</p>
-              <p className={`text-sm mt-1 ${resolvedTheme === "dark" ? "text-muted-foreground" : "text-gray-600"}`}>
+              <p className="text-red-500 font-medium text-sm">Notifications Blocked</p>
+              <p className={`text-sm mt-1 ${resolvedTheme === "dark" ? "text-gray-400" : "text-gray-600"}`}>
                 You've blocked notifications. Please enable them in your device settings to receive alerts.
               </p>
             </div>
@@ -107,7 +107,7 @@ const NotificationSettings = () => {
         <div>
           <h2 
             className="text-sm font-semibold uppercase tracking-wider mb-3 px-1"
-            style={{ color: "hsl(var(--s4-lilac))" }}
+            style={{ color: "#f0b429" }}
           >
             Push Notifications
           </h2>
@@ -133,15 +133,15 @@ const NotificationSettings = () => {
                 >
                   <div 
                     className="w-10 h-10 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: "rgba(138, 63, 224, 0.1)" }}
+                    style={{ backgroundColor: "rgba(240, 180, 41, 0.1)" }}
                   >
-                    <Icon size={20} style={{ color: "hsl(var(--s4-lilac))" }} />
+                    <Icon size={20} style={{ color: "#f0b429" }} />
                   </div>
                   <div className="flex-1">
                     <p className={`font-medium ${resolvedTheme === "dark" ? "text-white" : "text-gray-900"}`}>
                       {item.label}
                     </p>
-                    <p className={resolvedTheme === "dark" ? "text-muted-foreground" : "text-gray-600"} style={{ fontSize: "0.875rem" }}>
+                    <p className={resolvedTheme === "dark" ? "text-gray-400" : "text-gray-600"} style={{ fontSize: "0.875rem" }}>
                       {item.description}
                     </p>
                   </div>
@@ -161,7 +161,7 @@ const NotificationSettings = () => {
           <div style={{ animation: "slideInRight 0.25s ease-out forwards" }}>
             <h2
               className="text-sm font-semibold uppercase tracking-wider mb-3 px-1"
-              style={{ color: "hsl(var(--s4-lilac))" }}
+              style={{ color: "#f0b429" }}
             >
               Match Reminder Details
             </h2>
@@ -189,15 +189,15 @@ const NotificationSettings = () => {
                   >
                     <div
                       className="w-10 h-10 rounded-full flex items-center justify-center"
-                      style={{ backgroundColor: "rgba(138, 63, 224, 0.1)" }}
+                      style={{ backgroundColor: "rgba(240, 180, 41, 0.1)" }}
                     >
-                      <Icon size={20} style={{ color: "hsl(var(--s4-lilac))" }} />
+                      <Icon size={20} style={{ color: "#f0b429" }} />
                     </div>
                     <div className="flex-1">
                       <p className={`font-medium ${resolvedTheme === "dark" ? "text-white" : "text-gray-900"}`}>
                         {item.label}
                       </p>
-                      <p className={resolvedTheme === "dark" ? "text-muted-foreground" : "text-gray-600"} style={{ fontSize: "0.875rem" }}>
+                      <p className={resolvedTheme === "dark" ? "text-gray-400" : "text-gray-600"} style={{ fontSize: "0.875rem" }}>
                         {item.description}
                       </p>
                     </div>
@@ -221,12 +221,12 @@ const NotificationSettings = () => {
             borderColor: resolvedTheme === "dark" ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.1)",
           }}
         >
-          <p className={`text-sm ${resolvedTheme === "dark" ? "text-muted-foreground" : "text-gray-600"}`}>
+          <p className={`text-sm ${resolvedTheme === "dark" ? "text-gray-400" : "text-gray-600"}`}>
             Permission status: {" "}
             <span 
               className="font-medium"
               style={{ 
-                color: permission === "granted" ? "hsl(var(--s4-mint))" : permission === "denied" ? "hsl(var(--s4-coral))" : "hsl(var(--s4-lilac))" 
+                color: permission === "granted" ? "#22c55e" : permission === "denied" ? "#ef4444" : "#f0b429" 
               }}
             >
               {permission === "granted" ? "Allowed" : permission === "denied" ? "Blocked" : "Not set"}

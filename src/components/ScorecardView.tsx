@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, CircleDot } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { PlayerProfileDialog } from "./PlayerProfileDialog";
-import { supabase } from "@/integrations/season4/client";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
 interface BattingEntry {
@@ -105,21 +105,21 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
       onClick={onToggle}
       className={cn(
         "w-full flex items-center justify-between p-4 rounded-lg transition-all",
-        "bg-gradient-to-r from-s4-raised to-s4-card border",
-        isWinner ? "border-secondary/50" : "border-border/30",
-        "hover:border-secondary/70"
+        "bg-gradient-to-r from-[#1a2744] to-[#0F1B35] border",
+        isWinner ? "border-[#F9C846]/50" : "border-border/30",
+        "hover:border-[#F9C846]/70"
       )}
     >
       <div className="flex items-center gap-3">
         {isWinner && (
-          <span className="text-s4-mint text-xs font-semibold px-2 py-0.5 bg-s4-mint/15 rounded">
+          <span className="text-[#F9C846] text-xs font-semibold px-2 py-0.5 bg-[#F9C846]/10 rounded">
             WINNER
           </span>
         )}
         <span className="font-bold text-white text-lg">{teamName}</span>
       </div>
       <div className="flex items-center gap-3">
-        <span className="font-score text-2xl font-bold text-white">
+        <span className="text-2xl font-bold text-white">
           {runs}/{wickets}
           <span className="text-sm text-muted-foreground ml-1">({overs} Ov)</span>
         </span>
@@ -134,7 +134,7 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
 
   const BattingTable = ({ batting, extras }: { batting: BattingEntry[]; extras?: string }) => (
     <div className="mt-3 space-y-2">
-      <h4 className="text-sm font-semibold text-s4-lilac uppercase tracking-wide">Batting</h4>
+      <h4 className="text-sm font-semibold text-[#F9C846] uppercase tracking-wide">Batting</h4>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -142,8 +142,8 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
               <th className="text-left py-2 px-2">Batter</th>
               <th className="text-center py-2 px-1">R</th>
               <th className="text-center py-2 px-1">B</th>
-              <th className="text-center py-2 px-1 text-s4-sky">4s</th>
-              <th className="text-center py-2 px-1 text-s4-blush">6s</th>
+              <th className="text-center py-2 px-1">4s</th>
+              <th className="text-center py-2 px-1">6s</th>
               <th className="text-center py-2 px-1">SR</th>
             </tr>
           </thead>
@@ -152,11 +152,11 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
               const dismissalText = (batter.how_out ?? batter.dismissal ?? "").trim();
 
               return (
-                <tr key={idx} className="border-b border-border/20 hover:bg-s4-raised/50">
+                <tr key={idx} className="border-b border-border/20 hover:bg-[#1a2744]/50">
                   <td className="py-2 px-2">
                     <button
                       onClick={() => handlePlayerClick(batter.player_name, batter.player_id)}
-                      className="text-left hover:text-s4-lilac transition-colors"
+                      className="text-left hover:text-[#F9C846] transition-colors"
                     >
                       <span className="font-medium text-white">{batter.player_name}</span>
                       <p className="text-xs text-muted-foreground whitespace-normal break-words max-w-[220px]">
@@ -164,10 +164,10 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
                       </p>
                     </button>
                   </td>
-                  <td className="font-score text-center py-2 px-1 font-semibold text-white">{batter.runs}</td>
+                  <td className="text-center py-2 px-1 font-semibold text-white">{batter.runs}</td>
                   <td className="text-center py-2 px-1 text-muted-foreground">{batter.balls}</td>
-                  <td className={cn("font-score text-center py-2 px-1", batter.fours > 0 ? "font-semibold text-s4-sky" : "text-muted-foreground")}>{batter.fours}</td>
-                  <td className={cn("font-score text-center py-2 px-1", batter.sixes > 0 ? "font-semibold text-s4-blush" : "text-muted-foreground")}>{batter.sixes}</td>
+                  <td className="text-center py-2 px-1 text-muted-foreground">{batter.fours}</td>
+                  <td className="text-center py-2 px-1 text-muted-foreground">{batter.sixes}</td>
                   <td className="text-center py-2 px-1 text-muted-foreground">{(batter.strike_rate ?? 0).toFixed(2)}</td>
                 </tr>
               );
@@ -185,7 +185,7 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
 
   const BowlingTable = ({ bowling }: { bowling: BowlingEntry[] }) => (
     <div className="mt-4 space-y-2">
-      <h4 className="text-sm font-semibold text-s4-sky uppercase tracking-wide">Bowling</h4>
+      <h4 className="text-sm font-semibold text-[#2E73FF] uppercase tracking-wide">Bowling</h4>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -194,17 +194,17 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
               <th className="text-center py-2 px-1">O</th>
               <th className="text-center py-2 px-1">M</th>
               <th className="text-center py-2 px-1">R</th>
-              <th className="text-center py-2 px-1 text-s4-wicket">W</th>
+              <th className="text-center py-2 px-1">W</th>
               <th className="text-center py-2 px-1">Eco</th>
             </tr>
           </thead>
           <tbody>
             {bowling.map((bowler, idx) => (
-              <tr key={idx} className="border-b border-border/20 hover:bg-s4-raised/50">
+              <tr key={idx} className="border-b border-border/20 hover:bg-[#1a2744]/50">
                 <td className="py-2 px-2">
                   <button
                     onClick={() => handlePlayerClick(bowler.player_name, bowler.player_id)}
-                    className="text-left font-medium text-white hover:text-s4-sky transition-colors"
+                    className="text-left font-medium text-white hover:text-[#2E73FF] transition-colors"
                   >
                     {bowler.player_name}
                   </button>
@@ -212,16 +212,7 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
                 <td className="text-center py-2 px-1 text-muted-foreground">{bowler.overs}</td>
                 <td className="text-center py-2 px-1 text-muted-foreground">{bowler.maidens}</td>
                 <td className="text-center py-2 px-1 text-muted-foreground">{bowler.runs}</td>
-                <td className="font-score text-center py-2 px-1 font-semibold">
-                  {bowler.wickets > 0 ? (
-                    <span className="inline-flex items-center gap-1 text-s4-wicket" aria-label={`${bowler.wickets} wickets`}>
-                      <CircleDot className="h-3 w-3" aria-hidden="true" />
-                      {bowler.wickets}
-                    </span>
-                  ) : (
-                    <span className="text-white">{bowler.wickets}</span>
-                  )}
-                </td>
+                <td className="text-center py-2 px-1 font-semibold text-white">{bowler.wickets}</td>
                 <td className="text-center py-2 px-1 text-muted-foreground">{(bowler.economy ?? 0).toFixed(2)}</td>
               </tr>
             ))}
@@ -234,8 +225,8 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
   return (
     <div className="space-y-4">
       {/* Result Banner */}
-      <div className="bg-gradient-to-r from-s4-violet/20 to-s4-violet/5 border border-secondary/30 rounded-lg p-3 text-center">
-        <p className="text-s4-lilac font-semibold">{scorecard.result_text}</p>
+      <div className="bg-gradient-to-r from-[#F9C846]/20 to-[#F9C846]/5 border border-[#F9C846]/30 rounded-lg p-3 text-center">
+        <p className="text-[#F9C846] font-semibold">{scorecard.result_text}</p>
         {scorecard.toss_text && (
           <p className="text-xs text-muted-foreground mt-1">{scorecard.toss_text}</p>
         )}
@@ -253,7 +244,7 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
           isWinner={scorecard.winner_name === scorecard.team_a_name}
         />
         {expandedTeam === 'a' && (
-          <div className="bg-s4-card/80 border border-t-0 border-border/30 rounded-b-lg p-4 -mt-1">
+          <div className="bg-[#0F1B35]/80 border border-t-0 border-border/30 rounded-b-lg p-4 -mt-1">
             <BattingTable batting={scorecard.team_a_batting} extras={scorecard.team_a_extras} />
             <BowlingTable bowling={scorecard.team_b_bowling} />
           </div>
@@ -272,7 +263,7 @@ export const ScorecardView = ({ scorecard }: ScorecardViewProps) => {
           isWinner={scorecard.winner_name === scorecard.team_b_name}
         />
         {expandedTeam === 'b' && (
-          <div className="bg-s4-card/80 border border-t-0 border-border/30 rounded-b-lg p-4 -mt-1">
+          <div className="bg-[#0F1B35]/80 border border-t-0 border-border/30 rounded-b-lg p-4 -mt-1">
             <BattingTable batting={scorecard.team_b_batting} extras={scorecard.team_b_extras} />
             <BowlingTable bowling={scorecard.team_a_bowling} />
           </div>

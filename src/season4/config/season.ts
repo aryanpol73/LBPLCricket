@@ -2,9 +2,9 @@
  * Which season the app shows, chosen with the 2026 / 2027 switch in the top bar.
  *
  *   2027 = Season 4 (default). While SEASON4_LOCAL_DATA is true, the app shows the Season 4
- *          teams and "TBD vs TBD" fixture slots from src/integrations/season4/data.ts and
+ *          teams and "TBD vs TBD" fixture slots from src/season4/data/data.ts and
  *          hides every Season 3 result, points row, stat, scorecard and gallery photo.
- *   2026 = Season 3, read from the live database exactly as before.
+ *   2026 = Season 3: the original pages, styles and database client in src/. See src/main.tsx.
  *
  * The database has no season field yet, so while Season 4 is shown, changes to the season
  * tables are refused: they would change Season 3. Everything else works as normal.

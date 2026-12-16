@@ -8,10 +8,10 @@ export const LeaderboardSnapshot = () => {
 
   return (
     <div className="container mx-auto px-4 mb-12">
-      <Card className="p-6 shadow-card">
+      <Card className="p-6 bg-gradient-card shadow-card">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <Trophy className="text-s4-gold" size={24} />
+            <Trophy className="text-secondary" size={24} />
             <h2 className="text-2xl font-bold text-foreground">Top Teams</h2>
           </div>
           <Button 
@@ -24,7 +24,7 @@ export const LeaderboardSnapshot = () => {
         </div>
 
         <div className="text-center py-8">
-          <Trophy className="mx-auto mb-4 text-s4-gold" size={48} />
+          <Trophy className="mx-auto mb-4 text-secondary" size={48} />
           <p className="text-muted-foreground">
             Rankings will be available once the tournament starts
           </p>

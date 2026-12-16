@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Home, Calendar, Users, Menu, Trophy, Image, BarChart3, Award } from "lucide-react";
-import { FEATURES } from "@/config/features";
 import MoreSheet from "./MoreSheet";
 
 interface NavItem {
@@ -11,21 +10,13 @@ interface NavItem {
   hasNotification?: boolean;
 }
 
-// Season 4 (no Community): the main tabs are Home, Matches, Points Table and Stats.
-// With Community on, it takes a main tab and Points Table / Stats move to More.
-const moreItems: NavItem[] = FEATURES.community
-  ? [
-      { label: "Points Table", icon: Trophy, path: "/points-table" },
-      { label: "Results", icon: Award, path: "/results" },
-      { label: "Teams", icon: Users, path: "/teams" },
-      { label: "Stats", icon: BarChart3, path: "/stats" },
-      { label: "Gallery", icon: Image, path: "/gallery" },
-    ]
-  : [
-      { label: "Results", icon: Award, path: "/results" },
-      { label: "Teams", icon: Users, path: "/teams" },
-      { label: "Gallery", icon: Image, path: "/gallery" },
-    ];
+const moreItems: NavItem[] = [
+  { label: "Points Table", icon: Trophy, path: "/points-table" },
+  { label: "Results", icon: Award, path: "/results" },
+  { label: "Teams", icon: Users, path: "/teams" },
+  { label: "Stats", icon: BarChart3, path: "/stats" },
+  { label: "Gallery", icon: Image, path: "/gallery" },
+];
 
 export default function PwaBottomNav() {
   const [isPwa, setIsPwa] = useState(false);
@@ -43,12 +34,7 @@ export default function PwaBottomNav() {
   const navItems: NavItem[] = [
     { label: "Home", icon: Home, path: "/" },
     { label: "Matches", icon: Calendar, path: "/matches" },
-    ...(FEATURES.community
-      ? [{ label: "Community", icon: Users, path: "/community", hasNotification: hasCommunityAlerts }]
-      : [
-          { label: "Points Table", icon: Trophy, path: "/points-table" },
-          { label: "Stats", icon: BarChart3, path: "/stats" },
-        ]),
+    { label: "Community", icon: Users, path: "/community", hasNotification: hasCommunityAlerts },
   ];
 
   useEffect(() => {
@@ -169,14 +155,14 @@ export default function PwaBottomNav() {
         className="fixed bottom-0 left-0 right-0 z-50"
       >
         {/* Upper shadow gradient */}
-        <div className="absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-s4-ground/80 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-[#050d18]/80 to-transparent pointer-events-none" />
 
         {/* Main nav bar — modern glass + subtle gold top border */}
         <div
-          className="relative flex items-stretch justify-around px-2 pt-2 pb-1.5 border-t border-secondary/15"
+          className="relative flex items-stretch justify-around px-2 pt-2 pb-1.5 border-t border-[#f0b429]/15"
           style={{
             background:
-              "linear-gradient(180deg, rgba(13, 11, 42, 0.92) 0%, rgba(13, 11, 42, 0.96) 100%)",
+              "linear-gradient(180deg, rgba(11,28,61,0.92) 0%, rgba(8,20,40,0.96) 100%)",
             backdropFilter: "blur(16px)",
             WebkitBackdropFilter: "blur(16px)",
             boxShadow: "0 -8px 32px rgba(0, 0, 0, 0.5)",
@@ -198,7 +184,7 @@ export default function PwaBottomNav() {
                 <span
                   className={`absolute top-1 h-9 w-12 rounded-full transition-all duration-300 ${
                     active
-                      ? "bg-s4-raised scale-100 opacity-100 shadow-[0_0_0_1px_hsl(var(--s4-lilac)/0.4),0_0_16px_-3px_hsl(var(--s4-violet)/0.8)]"
+                      ? "bg-[#f0b429]/15 scale-100 opacity-100"
                       : "bg-transparent scale-75 opacity-0"
                   }`}
                 />
@@ -206,24 +192,24 @@ export default function PwaBottomNav() {
                   <Icon
                     size={22}
                     className={`transition-colors duration-200 ${
-                      active ? "text-s4-lilac" : "text-muted-foreground group-hover:text-s4-lilac/80"
+                      active ? "text-[#f0b429]" : "text-gray-400 group-hover:text-gray-200"
                     }`}
                     strokeWidth={active ? 2.5 : 2}
                   />
                   {item.hasNotification && (
-                    <span className="absolute -top-1 -right-1.5 w-2 h-2 bg-s4-ruby rounded-full ring-2 ring-s4-card animate-pulse" />
+                    <span className="absolute -top-1 -right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-[#0b1c3d] animate-pulse" />
                   )}
                 </div>
                 <span
                   className={`relative z-10 text-[10px] mt-0.5 font-medium transition-colors duration-200 ${
-                    active ? "text-s4-lilac" : "text-muted-foreground group-hover:text-s4-lilac/80"
+                    active ? "text-[#f0b429]" : "text-gray-400 group-hover:text-gray-200"
                   }`}
                 >
                   {item.label}
                 </span>
                 {/* Active indicator dot */}
                 <span
-                  className={`absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-gradient-aurora transition-all duration-300 ${
+                  className={`absolute -bottom-0.5 h-1 w-1 rounded-full bg-[#f0b429] transition-all duration-300 ${
                     active ? "opacity-100 scale-100" : "opacity-0 scale-0"
                   }`}
                 />
@@ -240,26 +226,26 @@ export default function PwaBottomNav() {
             <span
               className={`absolute top-1 h-9 w-12 rounded-full transition-all duration-300 ${
                 isMoreActive || moreOpen
-                  ? "bg-s4-raised scale-100 opacity-100 shadow-[0_0_0_1px_hsl(var(--s4-lilac)/0.4),0_0_16px_-3px_hsl(var(--s4-violet)/0.8)]"
+                  ? "bg-[#f0b429]/15 scale-100 opacity-100"
                   : "bg-transparent scale-75 opacity-0"
               }`}
             />
             <Menu
               size={22}
               className={`relative z-10 transition-colors duration-200 ${
-                isMoreActive || moreOpen ? "text-s4-lilac" : "text-muted-foreground group-hover:text-s4-lilac/80"
+                isMoreActive || moreOpen ? "text-[#f0b429]" : "text-gray-400 group-hover:text-gray-200"
               }`}
               strokeWidth={isMoreActive || moreOpen ? 2.5 : 2}
             />
             <span
               className={`relative z-10 text-[10px] mt-0.5 font-medium transition-colors duration-200 ${
-                isMoreActive || moreOpen ? "text-s4-lilac" : "text-muted-foreground group-hover:text-s4-lilac/80"
+                isMoreActive || moreOpen ? "text-[#f0b429]" : "text-gray-400 group-hover:text-gray-200"
               }`}
             >
               More
             </span>
             <span
-              className={`absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-gradient-aurora transition-all duration-300 ${
+              className={`absolute -bottom-0.5 h-1 w-1 rounded-full bg-[#f0b429] transition-all duration-300 ${
                 isMoreActive || moreOpen ? "opacity-100 scale-100" : "opacity-0 scale-0"
               }`}
             />
@@ -270,13 +256,13 @@ export default function PwaBottomNav() {
         <div
           className="py-1.5 border-t border-border/20"
           style={{
-            background: "linear-gradient(to bottom, #0D0B2A, #0D0B2A)",
+            background: "linear-gradient(to bottom, #081220, #050d18)",
             paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
         >
           <p className="text-center text-[11px] text-muted-foreground font-medium tracking-wide">
             Designed & Developed by{" "}
-            <span className="text-s4-lilac font-semibold">Aryan Pol</span>
+            <span className="text-[#F9C846] font-semibold">Aryan Pol</span>
           </p>
         </div>
       </nav>

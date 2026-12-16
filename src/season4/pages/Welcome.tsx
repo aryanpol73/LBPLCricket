@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import season4Logo from "@/assets/lbpl-season4-logo.webp";
-import { ACTIVE_YEAR, setSeasonYear } from "@/config/season";
+import season4Logo from "@/season4/assets/lbpl-season4-logo.webp";
+import { ACTIVE_YEAR, setSeasonYear } from "@/season4/config/season";
 
 /**
  * Season 4 "Halo Stage" welcome screen.

@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Check } from "lucide-react";
-import season4Logo from "@/assets/lbpl-season4-logo.webp";
+import season4Logo from "@/season4/assets/lbpl-season4-logo.webp";
 import season3Logo from "@/assets/lbpl-logo-new.jpg";
-import { ACTIVE_YEAR, setSeasonYear, type SeasonYear } from "@/config/season";
+import { ACTIVE_YEAR, setSeasonYear, type SeasonYear } from "@/season4/config/season";
 import { cn } from "@/lib/utils";
 
 const OPTIONS: { year: SeasonYear; season: string; city: string; logo: string }[] = [

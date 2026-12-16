@@ -9,7 +9,7 @@ const Footer = () => {
         <div className="container mx-auto px-4">
           <p className="text-center text-sm text-muted-foreground font-medium tracking-wide">
             Designed & Developed by{" "}
-            <span className="text-s4-lilac font-semibold">Aryan Pol</span>
+            <span className="text-[#F9C846] font-semibold">Aryan Pol</span>
             <span className="ml-2 text-xs text-muted-foreground/70">v{APP_VERSION}</span>
           </p>
         </div>

@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- this wraps the untyped query-builder chain of supabase-js */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { season4MatchRows, season4PlayerRows, season4TeamRows } from "./data";
+import { season4MatchRows, season4PlayerRows, season4TeamRows } from "@/season4/data/data";
 
 /**
- * Season 4 preview layer over the Supabase client (see src/config/season.ts).
+ * Season 4 preview layer over the Supabase client (see src/season4/config/season.ts).
  *
  * - Season tables (teams, players, matches, points, scorecards, gallery, CricHeroes links)
  *   are answered locally: Season 4 teams and TBD fixtures, and nothing from Season 3.
@@ -18,7 +18,7 @@ const READ_ONLY_ERROR = {
   message: "Season 4 details can't be saved yet. To edit Season 3, switch the season to 2026.",
   code: "S4_PREVIEW_READ_ONLY",
   details: "",
-  hint: "Season 4 needs a season field in the database first. See src/config/season.ts.",
+  hint: "Season 4 needs a season field in the database first. See src/season4/config/season.ts.",
 };
 
 const refused = () => Promise.resolve({ data: null, error: READ_ONLY_ERROR, count: null, status: 403, statusText: "Forbidden" });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/season4/client";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Table,
   TableBody,
@@ -146,7 +146,7 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
   if (!rows.length) {
     return (
       <div className={cn("text-center py-8", className)}>
-        <Trophy className="mx-auto mb-3 text-s4-gold" size={40} />
+        <Trophy className="mx-auto mb-3 text-secondary" size={40} />
         <p className="text-muted-foreground text-lg">
           Results will be available once matches are completed
         </p>
@@ -154,13 +154,12 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
     );
   }
 
-  // Phase navigation config: Season 3 stage colours (league blue, Round 2 purple, semis orange, final gold),
-  // the same ones the Matches page and the home Match Timeline use
+  // Phase navigation config
   const phaseNav = [
-    { key: "League Phase", label: "League Phase", color: "bg-[#2a5298] hover:bg-[#2a5298]/90 text-white" },
-    { key: "Knockouts", label: "Knockouts", color: "bg-[#7c3aed] hover:bg-[#7c3aed]/90 text-white" },
-    { key: "Semi-Finals", label: "Semi-Finals", color: "bg-[#ea580c] hover:bg-[#ea580c]/90 text-white" },
-    { key: "Grand Final", label: "Grand Final", color: "bg-[#facc15] hover:bg-[#facc15]/90 text-[#0D0B2A]" },
+    { key: "League Phase", label: "League Phase", color: "bg-teal-600 hover:bg-teal-500" },
+    { key: "Knockouts", label: "Knockouts", color: "bg-purple-600 hover:bg-purple-500" },
+    { key: "Semi-Finals", label: "Semi-Finals", color: "bg-orange-500 hover:bg-orange-400" },
+    { key: "Grand Final", label: "Grand Final", color: "bg-yellow-500 hover:bg-yellow-400 text-black" },
   ];
 
   const scrollToPhase = (phaseKey: string) => {
@@ -177,7 +176,7 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
     <div className={cn("space-y-6", className)}>
       {/* Phase Quick Navigation Bar */}
       {grouped && (
-        <div className="flex flex-wrap justify-center gap-2 p-4 bg-s4-ground/80 rounded-xl border border-border sticky top-16 z-10 backdrop-blur-md">
+        <div className="flex flex-wrap justify-center gap-2 p-4 bg-card/30 rounded-xl border border-border/30 sticky top-16 z-10 backdrop-blur-sm">
           {phaseNav.map((phase) => (
             <button
               key={phase.key}
@@ -185,9 +184,9 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
               disabled={!availablePhases.has(phase.key)}
               className={cn(
                 "px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200",
-                "disabled:opacity-40 disabled:cursor-not-allowed text-white",
-                availablePhases.has(phase.key) ? phase.color : "bg-s4-raised text-muted-foreground",
-                "shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95"
+                "disabled:opacity-40 disabled:cursor-not-allowed",
+                availablePhases.has(phase.key) ? phase.color : "bg-gray-600",
+                "text-white shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95"
               )}
             >
               {phase.label}
@@ -204,15 +203,15 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
         >
           {group.title && (
             <div className="flex items-center gap-2">
-              <Trophy className="text-s4-gold" size={18} />
-              <h3 className="text-xl font-bold text-white">{group.title}</h3>
+              <Trophy className="text-secondary" size={18} />
+              <h3 className="text-xl font-bold text-primary">{group.title}</h3>
             </div>
           )}
 
-          <div className="s4-card rounded-2xl overflow-hidden">
+          <div className="rounded-2xl border border-border/40 bg-card/20 overflow-hidden">
             <Table className="min-w-[980px]">
-              <TableHeader className="bg-s4-raised">
-                <TableRow className="hover:bg-s4-raised">
+              <TableHeader className="bg-primary/15">
+                <TableRow className="hover:bg-primary/15">
                   <TableHead className="text-foreground">Round No.</TableHead>
                   <TableHead className="text-foreground">Match No.</TableHead>
                   <TableHead className="text-foreground">Teams</TableHead>
@@ -229,13 +228,13 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
                   const getRowColorClass = (phase: string) => {
                     switch (phase) {
                       case "Knockouts":
-                        return "bg-[#7c3aed]/15 hover:bg-[#7c3aed]/25";
+                        return "bg-purple-500/20 hover:bg-purple-500/30";
                       case "Semi-Finals":
-                        return "bg-[#ea580c]/15 hover:bg-[#ea580c]/25";
+                        return "bg-orange-500/25 hover:bg-orange-500/35";
                       case "Grand Final":
-                        return "bg-[#facc15]/15 hover:bg-[#facc15]/25";
+                        return "bg-yellow-500/25 hover:bg-yellow-500/35";
                       default:
-                        return "hover:bg-s4-raised/60"; // League Phase
+                        return "bg-teal-500/15 hover:bg-teal-500/25"; // League Phase
                     }
                   };
 
@@ -243,13 +242,13 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
                   const getPhaseBadgeClass = (phase: string) => {
                     switch (phase) {
                       case "Knockouts":
-                        return "bg-s4-violet text-white border-transparent";
+                        return "bg-purple-600 text-white border-purple-500";
                       case "Semi-Finals":
-                        return "bg-s4-ruby text-white border-transparent";
+                        return "bg-orange-500 text-white border-orange-400";
                       case "Grand Final":
-                        return "bg-gradient-gold text-[#0D0B2A] border-transparent";
+                        return "bg-yellow-500 text-black border-yellow-400";
                       default:
-                        return "bg-s4-royal text-white border-transparent"; // League Phase
+                        return "bg-teal-600 text-white border-teal-500"; // League Phase
                     }
                   };
 
@@ -278,7 +277,7 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
 
                       <TableCell>
                         {r.winner ? (
-                          <Badge className="gap-1 border-s4-mint/30 bg-s4-mint/15 text-s4-mint hover:bg-s4-mint/20">
+                          <Badge variant="secondary" className="gap-1">
                             <Trophy size={14} />
                             <span>{r.winner}</span>
                           </Badge>

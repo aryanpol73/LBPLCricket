@@ -1,5 +1,5 @@
-import { SEASON } from "@/config/season";
-import { getMatchPhase, getMatchTime } from "@/lib/matchUtils";
+import { SEASON } from "@/season4/config/season";
+import { getMatchPhase, getMatchTime } from "@/season4/lib/matchUtils";
 
 /**
  * Season 4 teams: the 18 teams on the official "Jersey colour allocation" poster, in poster order.

@@ -140,12 +140,12 @@ const SettingsHome = () => {
     <div
       className="min-h-screen"
       style={{
-        background: "var(--s4-page-glow)",
+        background: "linear-gradient(to bottom, #0b1c3d, #081428)",
         animation: "slideInRight 0.3s ease-out forwards",
       }}
     >
       {/* Header */}
-      <div className="sticky top-0 z-50 s4-aurora-bar">
+      <div className="sticky top-0 z-50 bg-[#0b1c3d]/95 backdrop-blur-sm border-b border-[#f0b429]/20">
         <div className="flex items-center gap-4 px-4 py-4">
           <button
             onClick={() => navigate(-1)}
@@ -161,7 +161,7 @@ const SettingsHome = () => {
       <div className="px-4 py-6 space-y-6 pb-24">
         {sections.map((section) => (
           <div key={section.title}>
-            <h2 className="text-sm font-semibold text-s4-lilac uppercase tracking-wider mb-3 px-1">
+            <h2 className="text-sm font-semibold text-[#f0b429] uppercase tracking-wider mb-3 px-1">
               {section.title}
             </h2>
             <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10">
@@ -183,16 +183,16 @@ const SettingsHome = () => {
                       index !== section.items.length - 1 ? "border-b border-white/10" : ""
                     } ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}
                   >
-                    <div className="w-10 h-10 rounded-full bg-s4-violet/15 flex items-center justify-center">
-                      <Icon size={20} className="text-s4-lilac" />
+                    <div className="w-10 h-10 rounded-full bg-[#f0b429]/10 flex items-center justify-center">
+                      <Icon size={20} className="text-[#f0b429]" />
                     </div>
                     <div className="flex-1 text-left">
                       <p className="text-white font-medium">{item.label}</p>
-                      <p className="text-muted-foreground text-sm">{item.description}</p>
+                      <p className="text-gray-400 text-sm">{item.description}</p>
                     </div>
-                    {(item.path || item.action) && <ChevronRight size={20} className="text-muted-foreground" />}
+                    {(item.path || item.action) && <ChevronRight size={20} className="text-gray-500" />}
                     {isDisabled && (
-                      <span className="text-xs text-muted-foreground bg-white/10 px-2 py-1 rounded">
+                      <span className="text-xs text-gray-500 bg-white/10 px-2 py-1 rounded">
                         Coming Soon
                       </span>
                     )}
@@ -202,7 +202,7 @@ const SettingsHome = () => {
             </div>
           </div>
         ))}
-        <p className="text-center text-xs text-muted-foreground pt-4">
+        <p className="text-center text-xs text-gray-500 pt-4">
           LBPL Cricket · v1.1.2
         </p>
       </div>
@@ -211,32 +211,32 @@ const SettingsHome = () => {
       {showPinInstructions && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div 
-            className="bg-s4-card border border-secondary/30 rounded-2xl p-6 max-w-sm w-full"
+            className="bg-[#0b1c3d] border border-[#f0b429]/30 rounded-2xl p-6 max-w-sm w-full"
             style={{ animation: "slideInRight 0.2s ease-out" }}
           >
             <h3 className="text-lg font-bold text-white mb-2">Pin Live Widget</h3>
-            <p className="text-muted-foreground text-sm mb-4">
+            <p className="text-gray-400 text-sm mb-4">
               Add the live score widget to your home screen for quick access:
             </p>
             
-            <div className="space-y-3 text-sm text-s4-lilac/80 mb-6">
+            <div className="space-y-3 text-sm text-gray-300 mb-6">
               <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-s4-violet/20 text-s4-lilac flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                <span className="w-6 h-6 rounded-full bg-[#f0b429]/20 text-[#f0b429] flex items-center justify-center text-xs font-bold shrink-0">1</span>
                 <p>Copy the widget URL below</p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-s4-violet/20 text-s4-lilac flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                <span className="w-6 h-6 rounded-full bg-[#f0b429]/20 text-[#f0b429] flex items-center justify-center text-xs font-bold shrink-0">2</span>
                 <p>Open URL in your browser (Safari/Chrome)</p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-s4-violet/20 text-s4-lilac flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                <span className="w-6 h-6 rounded-full bg-[#f0b429]/20 text-[#f0b429] flex items-center justify-center text-xs font-bold shrink-0">3</span>
                 <p>Tap <strong>Share</strong> → <strong>Add to Home Screen</strong></p>
               </div>
             </div>
 
             <button
               onClick={copyWidgetUrl}
-              className="w-full flex items-center justify-center gap-2 s4-btn text-white font-semibold py-3 rounded-xl mb-3  transition-colors"
+              className="w-full flex items-center justify-center gap-2 bg-[#f0b429] text-[#0b1c3d] font-semibold py-3 rounded-xl mb-3 hover:bg-[#f0b429]/90 transition-colors"
             >
               <ExternalLink size={18} />
               Copy Widget URL
@@ -244,7 +244,7 @@ const SettingsHome = () => {
 
             <button
               onClick={() => setShowPinInstructions(false)}
-              className="w-full text-muted-foreground py-2 hover:text-white transition-colors"
+              className="w-full text-gray-400 py-2 hover:text-white transition-colors"
             >
               Close
             </button>

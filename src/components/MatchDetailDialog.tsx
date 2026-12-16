@@ -1,66 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ChevronLeft, CircleDot, ExternalLink, Play, Save } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { getMatchPhase, getMatchTime } from "@/lib/matchUtils";
-import { supabase } from "@/integrations/season4/client";
+import { getMatchTime } from "@/lib/matchUtils";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { TeamLogo } from "@/components/s4/TeamLogo";
-import { auroraSwitchList, auroraSwitchTrigger } from "@/components/s4/AuroraHeader";
-import { PlayerProfileDialog } from "./PlayerProfileDialog";
-import { SEASON, SEASON4_PREVIEW, matchDayLabel } from "@/config/season";
-import { cn } from "@/lib/utils";
+import { Save, ExternalLink, Play } from "lucide-react";
+import { ScorecardView } from "./ScorecardView";
 
 interface Player {
   id: string;
   name: string;
   role: string | null;
   team_id: string | null;
-}
-
-interface BattingEntry {
-  player_name: string;
-  player_id?: string;
-  runs: number;
-  balls: number;
-  fours: number;
-  sixes: number;
-  strike_rate?: number | null;
-  dismissal?: string | null;
-  how_out?: string | null;
-}
-
-interface BowlingEntry {
-  player_name: string;
-  player_id?: string;
-  overs: string;
-  maidens: number;
-  runs: number;
-  wickets: number;
-  economy: number;
-}
-
-interface Scorecard {
-  match_no: number;
-  team_a_name: string;
-  team_a_runs: number;
-  team_a_wickets: number;
-  team_a_overs: string;
-  team_a_extras?: string | null;
-  team_b_name: string;
-  team_b_runs: number;
-  team_b_wickets: number;
-  team_b_overs: string;
-  team_b_extras?: string | null;
-  winner_name: string;
-  result_text: string;
-  toss_text?: string | null;
-  team_a_batting: BattingEntry[] | null;
-  team_a_bowling: BowlingEntry[] | null;
-  team_b_batting: BattingEntry[] | null;
-  team_b_bowling: BowlingEntry[] | null;
 }
 
 interface MatchDetailDialogProps {
@@ -71,546 +24,345 @@ interface MatchDetailDialogProps {
   teamB?: string;
 }
 
-interface Innings {
-  team: string;
-  runs: number;
-  wickets: number;
-  overs: string;
-  extras?: string | null;
-  batting: BattingEntry[];
-  bowling: BowlingEntry[];
-}
-
-// CricHeroes embed URL - uses live-matches view as individual match embeds are not supported
-const CRICHEROES_LIVE_EMBED = "https://cricheroes.com/tournament-embed/1/1735717/lbpl-season-3/matches/live-matches";
-const generateMatchScorecardLink = (cricHeroesMatchId: string) =>
-  `https://cricheroes.com/scorecard/${cricHeroesMatchId}/lbpl-season-3`;
-
-/** "Sarvesh Saraf (c & wk)" -> { name: "Sarvesh Saraf", captain: true, keeper: true } */
-const parseName = (raw: string) => {
-  const roles = (raw.match(/\(([^)]*)\)/)?.[1] ?? "").toLowerCase();
-  const name = raw.replace(/\(.*?\)/g, "").replace(/[†*]/g, "").replace(/\s+/g, " ").trim();
-  return { name, captain: /\bc\b/.test(roles), keeper: /wk/.test(roles) || raw.includes("†") };
-};
-const norm = (s: string) => parseName(s).name.toLowerCase();
-
-/**
- * Bowling lists are not stored on the same side in every Season 3 scorecard. The bowlers for
- * an innings are the list that shares no players with the batting side.
- */
-const bowlersFor = (batting: BattingEntry[], a: BowlingEntry[], b: BowlingEntry[]) => {
-  const bat = new Set(batting.map((x) => norm(x.player_name)));
-  const overlap = (list: BowlingEntry[]) => list.filter((x) => bat.has(norm(x.player_name))).length;
-  return overlap(a) <= overlap(b) ? a : b;
-};
-
-const youTubeEmbed = (url: string) => {
-  const id = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\s]+)/)?.[1];
-  return id ? `https://www.youtube.com/embed/${id}` : url;
-};
-
-/**
- * Match page: opens full screen with a big Back button. The aurora header shows both crests,
- * scores and the result. Tabs: Summary (top performers, live link, highlights), Scorecard (one
- * innings at a time, slim batting and bowling tables) and Squads. Every player name opens the
- * full-screen player page.
- */
-export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", teamB = "TBD" }: MatchDetailDialogProps) => {
-  const [tab, setTab] = useState("summary");
-  const [innings, setInnings] = useState("0");
+export const MatchDetailDialog = ({
+  matchNo,
+  open,
+  onOpenChange,
+  teamA = "TBD",
+  teamB = "TBD",
+}: MatchDetailDialogProps) => {
+  const [activeTab, setActiveTab] = useState("score");
   const [teamASquad, setTeamASquad] = useState<Player[]>([]);
   const [teamBSquad, setTeamBSquad] = useState<Player[]>([]);
-  const [logos, setLogos] = useState<Record<string, string | null>>({});
+  const [loading, setLoading] = useState(false);
   const [scorerLink, setScorerLink] = useState("");
   const [savedScorerLink, setSavedScorerLink] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [matchId, setMatchId] = useState<string | null>(null);
-  const [scorecard, setScorecard] = useState<Scorecard | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [scorecardData, setScorecardData] = useState<any | null>(null);
   const [videoHighlightUrl, setVideoHighlightUrl] = useState<string | null>(null);
-  const [cricHeroesMatchId, setCricHeroesMatchId] = useState<string | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [selectedPlayer, setSelectedPlayer] = useState<any | null>(null);
-  const [playerOpen, setPlayerOpen] = useState(false);
 
   useEffect(() => {
-    if (!open || !matchNo) return;
-    setTab("summary");
-    setInnings("0");
-    setLoaded(false);
-    setTeamASquad([]);
-    setTeamBSquad([]);
-    let cancelled = false;
-
-    (async () => {
-      const [{ data: sc }, { data: m }, { data: teams }] = await Promise.all([
-        supabase.from("match_scorecards").select("*").eq("match_no", matchNo).maybeSingle(),
-        supabase.from("matches").select("id, scorer_link, cricheroes_match_id, video_highlight_url").eq("match_no", matchNo).maybeSingle(),
-        supabase.from("teams").select("id, name, logo_url").in("name", [teamA, teamB]),
-      ]);
-      if (cancelled) return;
-      setScorecard((sc as unknown as Scorecard) ?? null);
-      setMatchId(m?.id ?? null);
-      setCricHeroesMatchId(m?.cricheroes_match_id ?? null);
-      setVideoHighlightUrl(m?.video_highlight_url ?? null);
-      setScorerLink(m?.scorer_link ?? "");
-      // Season 4 preview: no fallback to the Season 3 CricHeroes page
-      setSavedScorerLink(m?.scorer_link || (SEASON4_PREVIEW ? "" : m ? CRICHEROES_LIVE_EMBED : ""));
-      const map: Record<string, string | null> = {};
-      for (const t of teams ?? []) map[t.name] = t.logo_url;
-      setLogos(map);
-      setLoaded(true);
-
-      const ids = Object.fromEntries((teams ?? []).map((t) => [t.name, t.id]));
-      const squad = async (id?: string) =>
-        id ? ((await supabase.from("players").select("id, name, role, team_id").eq("team_id", id).order("role")).data ?? []) : [];
-      const [sa, sb] = await Promise.all([squad(ids[teamA]), squad(ids[teamB])]);
-      if (!cancelled) {
-        setTeamASquad(sa as Player[]);
-        setTeamBSquad(sb as Player[]);
+    if (open && matchNo) {
+      loadMatchData();
+      checkAdminStatus();
+      if (teamA !== 'TBD' && teamB !== 'TBD') {
+        loadSquads();
       }
-    })();
-
-    (async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user || cancelled) return;
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
-      if (!cancelled) setIsAdmin(!!data);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
+    }
   }, [open, matchNo, teamA, teamB]);
 
-  const inningsList = useMemo<Innings[]>(() => {
-    if (!scorecard) return [];
-    const aBowl = scorecard.team_a_bowling ?? [];
-    const bBowl = scorecard.team_b_bowling ?? [];
-    const aBat = scorecard.team_a_batting ?? [];
-    const bBat = scorecard.team_b_batting ?? [];
-    return [
-      { team: scorecard.team_a_name, runs: scorecard.team_a_runs, wickets: scorecard.team_a_wickets, overs: scorecard.team_a_overs, extras: scorecard.team_a_extras, batting: aBat, bowling: bowlersFor(aBat, aBowl, bBowl) },
-      { team: scorecard.team_b_name, runs: scorecard.team_b_runs, wickets: scorecard.team_b_wickets, overs: scorecard.team_b_overs, extras: scorecard.team_b_extras, batting: bBat, bowling: bowlersFor(bBat, aBowl, bBowl) },
-    ];
-  }, [scorecard]);
-
-  const performers = useMemo(() => {
-    const bats = inningsList.flatMap((i) => i.batting.map((b) => ({ ...b, team: i.team })));
-    const bowls = inningsList.flatMap((i) =>
-      i.bowling.map((b) => ({ ...b, team: inningsList.find((x) => x.team !== i.team)?.team ?? "" })),
-    );
-    return {
-      bat: [...bats].sort((x, y) => y.runs - x.runs || x.balls - y.balls).slice(0, 2),
-      bowl: [...bowls].filter((b) => b.wickets > 0).sort((x, y) => y.wickets - x.wickets || x.runs - y.runs).slice(0, 2),
-    };
-  }, [inningsList]);
-
-  if (!matchNo) return null;
-
-  /** Scorecard names are often shorter than squad names ("Madhur Saoji" vs "Madhur Vinod Saoji"). */
-  const findInSquads = (rawName: string) => {
-    const want = parseName(rawName).name.toLowerCase().split(" ");
-    const all = [...teamASquad, ...teamBSquad];
-    const exact = all.find((p) => p.name.toLowerCase().replace(/\s+/g, " ").trim() === want.join(" "));
-    if (exact) return exact;
-    const hits = all.filter((p) => {
-      const have = p.name.toLowerCase().split(/\s+/).filter(Boolean);
-      return have[0] === want[0] && have[have.length - 1] === want[want.length - 1];
-    });
-    return hits.length === 1 ? hits[0] : undefined;
+  const checkAdminStatus = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .eq('role', 'admin')
+        .maybeSingle();
+      setIsAdmin(!!data);
+    }
   };
 
-  const openPlayer = async (rawName: string, playerId?: string) => {
-    let data = null;
-    if (!playerId) playerId = findInSquads(rawName)?.id;
-    if (playerId) {
-      data = (await supabase.from("players").select("*, teams(name, logo_url)").eq("id", playerId).maybeSingle()).data;
-    }
-    if (!data) {
-      const name = parseName(rawName).name;
-      data = (await supabase.from("players").select("*, teams(name, logo_url)").ilike("name", name).limit(1).maybeSingle()).data;
-      if (!data) {
-        data = (await supabase.from("players").select("*, teams(name, logo_url)").ilike("name", `%${name}%`).limit(1).maybeSingle()).data;
-      }
-    }
-    if (data) {
-      setSelectedPlayer(data);
-      setPlayerOpen(true);
+  // CricHeroes embed URL - uses live-matches view as individual match embeds are not supported
+  const CRICHEROES_LIVE_EMBED = "https://cricheroes.com/tournament-embed/1/1735717/lbpl-season-3/matches/live-matches";
+  
+  // Generate direct link to specific match scorecard (opens in browser, not embed)
+  const generateMatchScorecardLink = (cricHeroesMatchId: string) => {
+    return `https://cricheroes.com/scorecard/${cricHeroesMatchId}/lbpl-season-3`;
+  };
+  
+  const [cricHeroesMatchId, setCricHeroesMatchId] = useState<string | null>(null);
+
+  const loadMatchData = async () => {
+    // First check for scorecard data
+    const { data: scorecardResult } = await supabase
+      .from('match_scorecards')
+      .select('*')
+      .eq('match_no', matchNo)
+      .maybeSingle();
+    
+    if (scorecardResult) {
+      setScorecardData(scorecardResult);
     } else {
-      toast("No profile for this player yet");
+      setScorecardData(null);
     }
+
+    const { data } = await supabase
+      .from('matches')
+      .select('id, scorer_link, cricheroes_match_id, video_highlight_url')
+      .eq('match_no', matchNo)
+      .maybeSingle();
+    
+    if (data) {
+      setMatchId(data.id);
+      setCricHeroesMatchId(data.cricheroes_match_id);
+      setVideoHighlightUrl(data.video_highlight_url);
+      // Use manually set scorer_link if available, otherwise use live-matches embed
+      const effectiveLink = data.scorer_link || CRICHEROES_LIVE_EMBED;
+      setScorerLink(data.scorer_link || "");
+      setSavedScorerLink(effectiveLink);
+    }
+  };
+
+  // Convert YouTube URL to embed URL
+  const getYouTubeEmbedUrl = (url: string) => {
+    const videoIdMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\s]+)/);
+    if (videoIdMatch && videoIdMatch[1]) {
+      return `https://www.youtube.com/embed/${videoIdMatch[1]}`;
+    }
+    return url;
   };
 
   const saveScorerLink = async () => {
     if (!matchId) return;
+    
     setIsSaving(true);
-    const { error } = await supabase.from("matches").update({ scorer_link: scorerLink }).eq("id", matchId);
+    const { error } = await supabase
+      .from('matches')
+      .update({ scorer_link: scorerLink })
+      .eq('id', matchId);
+    
     setIsSaving(false);
-    if (error) toast.error("Failed to save match link");
-    else {
+    
+    if (error) {
+      toast.error("Failed to save match link");
+    } else {
       setSavedScorerLink(scorerLink);
       toast.success("Match link saved successfully");
     }
   };
 
+  const loadSquads = async () => {
+    setLoading(true);
+    
+    const { data: teamsData } = await supabase
+      .from('teams')
+      .select('id, name')
+      .in('name', [teamA, teamB]);
+    
+    if (teamsData && teamsData.length > 0) {
+      const teamAData = teamsData.find(t => t.name === teamA);
+      const teamBData = teamsData.find(t => t.name === teamB);
+      
+      if (teamAData) {
+        const { data: playersA } = await supabase
+          .from('players')
+          .select('id, name, role, team_id')
+          .eq('team_id', teamAData.id)
+          .order('role');
+        if (playersA) setTeamASquad(playersA);
+      }
+      
+      if (teamBData) {
+        const { data: playersB } = await supabase
+          .from('players')
+          .select('id, name, role, team_id')
+          .eq('team_id', teamBData.id)
+          .order('role');
+        if (playersB) setTeamBSquad(playersB);
+      }
+    }
+    
+    setLoading(false);
+  };
+
+  if (!matchNo) return null;
+
   const time = getMatchTime(matchNo);
-  const day = matchDayLabel(matchNo);
-  const phase = getMatchPhase(matchNo);
-  const nameA = scorecard?.team_a_name ?? teamA;
-  const nameB = scorecard?.team_b_name ?? teamB;
-  const winner = scorecard?.winner_name;
-  const shortName = (n: string) => n.split(/\s+/)[0];
+  const day = matchNo <= 18 ? "Jan 3, 2026" : "Jan 4, 2026";
+
+  const getCaptain = (squad: Player[]) => squad.find(p => p.role === 'Captain');
+  const getViceCaptain = (squad: Player[]) => squad.find(p => p.role === 'Vice-Captain');
+  const getSquadMembers = (squad: Player[]) => squad.filter(p => p.role !== 'Captain' && p.role !== 'Vice-Captain');
+
+  const renderSquadSection = (squad: Player[], teamName: string) => {
+    const captain = getCaptain(squad);
+    const viceCaptain = getViceCaptain(squad);
+    const members = getSquadMembers(squad);
+
+    return (
+      <div className="space-y-3">
+        <h3 className="text-xl font-bold text-white">{teamName}</h3>
+        
+        {/* All players in one scrollable container */}
+        <div 
+          className="space-y-2 max-h-[280px] overflow-y-auto scrollbar-hide scroll-smooth-ios"
+          style={{ touchAction: 'pan-y' }}
+        >
+          {/* Captain */}
+          {captain && (
+            <div className="bg-gradient-to-r from-[#3d3520] to-[#2a2515] rounded-lg p-3 flex items-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
+              <span className="text-white font-medium">{captain.name}</span>
+              <span className="text-xs text-yellow-500 ml-auto">(C)</span>
+            </div>
+          )}
+
+          {/* Vice-Captain */}
+          {viceCaptain && (
+            <div className="bg-gradient-to-r from-[#3d3520] to-[#2a2515] rounded-lg p-3 flex items-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-orange-500"></span>
+              <span className="text-white font-medium">{viceCaptain.name}</span>
+              <span className="text-xs text-orange-500 ml-auto">(VC)</span>
+            </div>
+          )}
+
+          {/* Squad Members */}
+          {members.length > 0 ? (
+            members.map((player) => (
+              <div key={player.id} className="bg-[#1a2744] rounded-lg p-3 border border-border/30">
+                <span className="text-white/80">{player.name}</span>
+              </div>
+            ))
+          ) : (
+            !captain && !viceCaptain && (
+              <div className="bg-[#1a2744] rounded-lg p-3 border border-border/30">
+                <span className="text-white/80">No squad data</span>
+              </div>
+            )
+          )}
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <>
-      <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Content
-            aria-describedby={undefined}
-            onOpenAutoFocus={(e) => e.preventDefault()}
-            className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-s4-ground text-white s4-page-glow data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom-8 data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-300"
-          >
-            <div className="mx-auto max-w-3xl pb-[calc(env(safe-area-inset-bottom)+32px)]">
-              <div className="sticky top-0 z-10 s4-aurora-bar flex items-center justify-between gap-3 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+14px)]">
-                <DialogPrimitive.Close className="inline-flex h-12 shrink-0 items-center gap-1 rounded-full border border-white/25 bg-[#0D0B2A]/60 pl-3 pr-5 text-base font-bold backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                  <ChevronLeft size={22} aria-hidden="true" />
-                  Back
-                </DialogPrimitive.Close>
-                <span className="truncate rounded-full bg-[#0D0B2A]/50 px-3 py-1 text-sm font-semibold text-s4-sky backdrop-blur-md">
-                  {day} · {time.split(" - ")[0]}
-                </span>
-              </div>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-border/50">
+        <DialogHeader className="space-y-1">
+          <DialogTitle className="text-2xl font-bold text-white">
+            Match {matchNo} - {teamA} vs {teamB}
+          </DialogTitle>
+          <p className="text-muted-foreground text-sm">
+            {day} • {time} • Pune
+          </p>
+        </DialogHeader>
 
-              {/* Crests and scores */}
-              <header className="px-3 pb-4">
-                <DialogPrimitive.Title className="text-center text-sm font-semibold text-s4-lilac">
-                  Match {matchNo}
-                  {phase ? ` · ${phase}` : ""} · {SEASON.city}
-                </DialogPrimitive.Title>
-                <div className="mt-3 flex items-start justify-between gap-1 text-center">
-                  <TeamSide name={nameA} logo={logos[nameA]} score={scorecard ? `${scorecard.team_a_runs}/${scorecard.team_a_wickets}` : null} overs={scorecard?.team_a_overs} dim={!!winner && winner !== nameA} />
-                  <span className="mt-7 font-display text-lg font-extrabold text-s4-lilac/60">VS</span>
-                  <TeamSide name={nameB} logo={logos[nameB]} score={scorecard ? `${scorecard.team_b_runs}/${scorecard.team_b_wickets}` : null} overs={scorecard?.team_b_overs} dim={!!winner && winner !== nameB} />
+        {/* Tabs for Score, Squad, and Highlights */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mt-4">
+          <TabsList className="grid w-full grid-cols-3 bg-[#1a2744]">
+            <TabsTrigger 
+              value="score"
+              className="data-[state=active]:bg-[#2a3f5f] data-[state=active]:text-white"
+            >
+              Score
+            </TabsTrigger>
+            <TabsTrigger 
+              value="squad"
+              className="data-[state=active]:bg-[#2a3f5f] data-[state=active]:text-white"
+            >
+              Squad
+            </TabsTrigger>
+            <TabsTrigger 
+              value="highlights"
+              className="data-[state=active]:bg-[#2a3f5f] data-[state=active]:text-white"
+            >
+              Highlights
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Score Tab Content */}
+          <TabsContent value="score" className="mt-6 space-y-4">
+            {isAdmin && !scorecardData && (
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Paste CricHeroes match URL here..."
+                  value={scorerLink}
+                  onChange={(e) => setScorerLink(e.target.value)}
+                  className="flex-1 bg-[#1a2744] border-border/30"
+                />
+                <Button 
+                  onClick={saveScorerLink} 
+                  disabled={isSaving || scorerLink === savedScorerLink}
+                  className="bg-secondary hover:bg-secondary/80"
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {isSaving ? "Saving..." : "Save"}
+                </Button>
+              </div>
+            )}
+            
+            {scorecardData ? (
+              <ScorecardView scorecard={scorecardData} />
+            ) : savedScorerLink ? (
+              <div className="space-y-4">
+                <div className="w-full h-[60vh] rounded-lg overflow-hidden border border-[#F9C846]/30">
+                  <iframe
+                    src={savedScorerLink}
+                    className="w-full h-full border-0"
+                    title={`Match ${matchNo} Details`}
+                    allow="fullscreen"
+                  />
                 </div>
-                {scorecard?.result_text && (
-                  <div className="mx-1 mt-4 rounded-[18px] border border-s4-gold/40 bg-[linear-gradient(110deg,rgba(245,197,66,0.18),rgba(245,197,66,0.06))] px-4 py-3 text-center">
-                    <p className="text-lg font-extrabold leading-snug text-s4-gold">🏆 {scorecard.result_text}</p>
-                    {scorecard.toss_text && <p className="mt-1 text-[13px] text-s4-lilac">{scorecard.toss_text}</p>}
+                {cricHeroesMatchId && (
+                  <div className="text-center">
+                    <a 
+                      href={generateMatchScorecardLink(cricHeroesMatchId)} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-[#F9C846] underline"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      Open Match {matchNo} Scorecard in Browser
+                    </a>
                   </div>
                 )}
-              </header>
+              </div>
+            ) : (
+              <div className="bg-[#1a2744] rounded-lg p-8 border border-border/30 text-center">
+                <p className="text-muted-foreground">
+                  {isAdmin 
+                    ? "Paste a CricHeroes match URL above and save to display match details" 
+                    : "Match details will be available once the match starts on CricHeroes"}
+                </p>
+              </div>
+            )}
+          </TabsContent>
 
-              <Tabs value={tab} onValueChange={setTab} className="px-4">
-                <TabsList className={auroraSwitchList}>
-                  <TabsTrigger value="summary" className={auroraSwitchTrigger}>
-                    Summary
-                  </TabsTrigger>
-                  <TabsTrigger value="scorecard" className={auroraSwitchTrigger}>
-                    Scorecard
-                  </TabsTrigger>
-                  <TabsTrigger value="squads" className={auroraSwitchTrigger}>
-                    Squads
-                  </TabsTrigger>
-                </TabsList>
+          {/* Squad Tab Content */}
+          <TabsContent value="squad" className="mt-6">
+            {teamA === 'TBD' || teamB === 'TBD' ? (
+              <div className="text-center py-8 text-muted-foreground">
+                Squad information will be available once teams are finalized
+              </div>
+            ) : loading ? (
+              <div className="text-center py-8 text-muted-foreground">Loading squads...</div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {renderSquadSection(teamASquad, teamA)}
+                {renderSquadSection(teamBSquad, teamB)}
+              </div>
+            )}
+          </TabsContent>
 
-                {/* Summary */}
-                <TabsContent value="summary" className="mt-2">
-                  {!loaded ? (
-                    <Skeleton />
-                  ) : scorecard ? (
-                    <>
-                      <SectionLabel>Top performers</SectionLabel>
-                      <ul>
-                        {performers.bat.map((b, i) => (
-                          <PerfRow key={`b${i}`} icon="🏏" name={parseName(b.player_name).name} team={b.team} value={`${b.runs}`} sub={`(${b.balls})`} highlight={i === 0} onOpen={() => openPlayer(b.player_name, b.player_id)} />
-                        ))}
-                        {performers.bowl.map((b, i) => (
-                          <PerfRow key={`w${i}`} icon="🎯" name={parseName(b.player_name).name} team={b.team} value={`${b.wickets}/${b.runs}`} sub={`(${b.overs} ov)`} onOpen={() => openPlayer(b.player_name, b.player_id)} />
-                        ))}
-                      </ul>
-                      <button
-                        type="button"
-                        onClick={() => setTab("scorecard")}
-                        className="mt-5 flex h-14 w-full items-center justify-center rounded-full bg-[linear-gradient(110deg,#2D55FF,#8A3FE0_55%,#E0234E)] text-[17px] font-extrabold shadow-[0_10px_30px_-12px_rgba(224,35,78,0.8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                      >
-                        See full scorecard
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      {isAdmin && (
-                        <div className="mt-4 flex gap-2">
-                          <Input placeholder="Paste CricHeroes match URL here..." value={scorerLink} onChange={(e) => setScorerLink(e.target.value)} className="h-12 flex-1 bg-s4-raised" />
-                          <Button onClick={saveScorerLink} disabled={isSaving || scorerLink === savedScorerLink} className="h-12">
-                            <Save className="mr-2 h-4 w-4" />
-                            {isSaving ? "Saving..." : "Save"}
-                          </Button>
-                        </div>
-                      )}
-                      {savedScorerLink ? (
-                        <div className="mt-4 space-y-3">
-                          <div className="h-[60vh] w-full overflow-hidden rounded-2xl border border-white/15">
-                            <iframe src={savedScorerLink} className="h-full w-full border-0" title={`Match ${matchNo} live score`} allow="fullscreen" />
-                          </div>
-                          {cricHeroesMatchId && (
-                            <a href={generateMatchScorecardLink(cricHeroesMatchId)} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 text-base font-semibold text-s4-sky underline">
-                              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                              Open Match {matchNo} on CricHeroes
-                            </a>
-                          )}
-                        </div>
-                      ) : (
-                        <EmptyCard icon="🏏" title="Scores coming soon" text="The score will show here once this match starts." />
-                      )}
-                    </>
-                  )}
-
-                  {loaded && videoHighlightUrl && (
-                    <>
-                      <SectionLabel>Highlights</SectionLabel>
-                      <div className="aspect-video w-full overflow-hidden rounded-2xl border border-white/15">
-                        <iframe
-                          src={youTubeEmbed(videoHighlightUrl)}
-                          className="h-full w-full border-0"
-                          title={`Match ${matchNo} highlights`}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                      </div>
-                    </>
-                  )}
-                  {loaded && scorecard && !videoHighlightUrl && (
-                    <p className="mt-5 flex items-center justify-center gap-2 text-[15px] text-s4-lilac/70">
-                      <Play className="h-4 w-4" aria-hidden="true" /> Video highlights will be added after the match
-                    </p>
-                  )}
-                </TabsContent>
-
-                {/* Scorecard */}
-                <TabsContent value="scorecard" className="mt-3">
-                  {!loaded ? (
-                    <Skeleton />
-                  ) : !scorecard ? (
-                    <EmptyCard icon="📋" title="Scorecard coming soon" text="The full scorecard will show here after the match." />
-                  ) : (
-                    <Tabs value={innings} onValueChange={setInnings}>
-                      <TabsList className={cn(auroraSwitchList, "bg-transparent")}>
-                        {inningsList.map((inn, i) => (
-                          <TabsTrigger key={inn.team} value={String(i)} className={auroraSwitchTrigger}>
-                            {shortName(inn.team)}
-                          </TabsTrigger>
-                        ))}
-                      </TabsList>
-                      {inningsList.map((inn, i) => (
-                        <TabsContent key={inn.team} value={String(i)} className="mt-2">
-                          <InningsView innings={inn} onPlayer={openPlayer} />
-                        </TabsContent>
-                      ))}
-                    </Tabs>
-                  )}
-                </TabsContent>
-
-                {/* Squads */}
-                <TabsContent value="squads" className="mt-2">
-                  {teamA === "TBD" || teamB === "TBD" ? (
-                    <EmptyCard icon="👥" title="Squads coming soon" text="Squads will show here once both teams for this match are known." />
-                  ) : (
-                    <>
-                      <SquadList title={teamA} squad={teamASquad} onPlayer={(p) => openPlayer(p.name, p.id)} />
-                      <SquadList title={teamB} squad={teamBSquad} onPlayer={(p) => openPlayer(p.name, p.id)} />
-                    </>
-                  )}
-                </TabsContent>
-              </Tabs>
-            </div>
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
-
-      <PlayerProfileDialog player={selectedPlayer} open={playerOpen} onOpenChange={setPlayerOpen} />
-    </>
+          {/* Highlights Tab Content */}
+          <TabsContent value="highlights" className="mt-6">
+            {videoHighlightUrl ? (
+              <div className="space-y-4">
+                <div className="w-full aspect-video rounded-lg overflow-hidden border border-[#F9C846]/30">
+                  <iframe
+                    src={getYouTubeEmbedUrl(videoHighlightUrl)}
+                    className="w-full h-full border-0"
+                    title={`Match ${matchNo} Highlights`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="bg-[#1a2744] rounded-lg p-8 border border-border/30 text-center">
+                <Play className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">
+                  Highlights will be available after the match is completed
+                </p>
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
   );
 };
-
-const TeamSide = ({ name, logo, score, overs, dim }: { name: string; logo?: string | null; score: string | null; overs?: string; dim: boolean }) => (
-  <div className={cn("flex w-[44%] flex-col items-center", dim && "opacity-70")}>
-    <span className="rounded-full bg-[linear-gradient(135deg,#2D55FF,#8A3FE0,#E0234E)] p-[3px]">
-      <TeamLogo name={name} src={logo} size={68} className="ring-0" />
-    </span>
-    <span className="mt-2 text-[15px] font-extrabold leading-tight">{name}</span>
-    {score && <span className="mt-1 font-score text-[30px] font-bold leading-none">{score}</span>}
-    {score && overs && <span className="mt-1 text-[13px] text-s4-lilac">{overs} overs</span>}
-  </div>
-);
-
-const InningsView = ({ innings: inn, onPlayer }: { innings: Innings; onPlayer: (name: string, id?: string) => void }) => (
-  <div>
-    <div className="flex items-baseline justify-between px-1 pb-1 pt-3">
-      <span className="text-base font-bold">{inn.team}</span>
-      <span className="font-score text-xl font-bold">
-        {inn.runs}/{inn.wickets} <span className="text-sm font-medium text-s4-lilac/70">({inn.overs} ov)</span>
-      </span>
-    </div>
-
-    <table className="w-full">
-      <thead>
-        <tr className="text-xs font-bold text-s4-sky">
-          <th className="py-2 pl-1 text-left">Batter</th>
-          <th className="w-10 py-2 text-right">R</th>
-          <th className="w-9 py-2 text-right">B</th>
-          <th className="w-8 py-2 text-right">4s</th>
-          <th className="w-8 py-2 pr-1 text-right">6s</th>
-        </tr>
-      </thead>
-      <tbody>
-        {inn.batting.map((b, i) => {
-          const p = parseName(b.player_name);
-          const how = (b.how_out ?? b.dismissal ?? "").trim();
-          const notOut = how.toLowerCase().includes("not out");
-          return (
-            <tr key={i} className="border-t border-white/10 align-top">
-              <td className="py-2.5 pl-1">
-                <button type="button" onClick={() => onPlayer(b.player_name, b.player_id)} className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                  <span className="text-[15px] font-bold underline-offset-4 hover:underline">{p.name}</span>
-                  {p.captain && <Tag className="bg-s4-gold/20 text-s4-gold">C</Tag>}
-                  {p.keeper && <Tag className="bg-s4-sky/20 text-s4-sky">WK</Tag>}
-                  <span className={cn("mt-0.5 block text-xs leading-snug", notOut ? "text-[#3DDC97]" : "text-s4-lilac/55")}>{how || "—"}</span>
-                </button>
-              </td>
-              <td className="py-2.5 text-right font-score text-lg font-bold">
-                {b.runs}
-                {notOut ? "*" : ""}
-              </td>
-              <td className="py-2.5 text-right text-[15px] text-s4-lilac/80">{b.balls}</td>
-              <td className="py-2.5 text-right text-[15px] text-s4-lilac/80">{b.fours}</td>
-              <td className="py-2.5 pr-1 text-right text-[15px] text-s4-lilac/80">{b.sixes}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-    {inn.extras && (
-      <div className="flex justify-between border-t border-white/10 px-1 py-3 text-[15px]">
-        <span className="text-s4-lilac/70">Extras</span>
-        <span className="font-semibold">{inn.extras}</span>
-      </div>
-    )}
-    <div className="flex justify-between border-t border-white/10 px-1 py-3">
-      <span className="font-extrabold">Total</span>
-      <span className="font-score text-lg font-bold">
-        {inn.runs}/{inn.wickets} <span className="text-sm font-medium text-s4-lilac/70">({inn.overs} ov)</span>
-      </span>
-    </div>
-
-    {inn.bowling.length > 0 && (
-      <table className="mt-4 w-full">
-        <thead>
-          <tr className="text-xs font-bold text-s4-sky">
-            <th className="py-2 pl-1 text-left">Bowler</th>
-            <th className="w-9 py-2 text-right">O</th>
-            <th className="w-9 py-2 text-right">R</th>
-            <th className="w-9 py-2 text-right">W</th>
-            <th className="w-12 py-2 pr-1 text-right">Econ</th>
-          </tr>
-        </thead>
-        <tbody>
-          {inn.bowling.map((w, i) => (
-            <tr key={i} className="border-t border-white/10">
-              <td className="py-3 pl-1">
-                <button type="button" onClick={() => onPlayer(w.player_name, w.player_id)} className="text-left text-[15px] font-bold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                  {parseName(w.player_name).name}
-                </button>
-              </td>
-              <td className="py-3 text-right text-[15px] text-s4-lilac/80">{w.overs}</td>
-              <td className="py-3 text-right text-[15px] text-s4-lilac/80">{w.runs}</td>
-              <td className="py-3 text-right font-score text-lg font-bold">
-                {w.wickets > 0 ? (
-                  <span className="inline-flex items-center gap-1 text-s4-wicket" aria-label={`${w.wickets} wickets`}>
-                    <CircleDot className="h-3 w-3" aria-hidden="true" />
-                    {w.wickets}
-                  </span>
-                ) : (
-                  0
-                )}
-              </td>
-              <td className="py-3 pr-1 text-right text-[15px] text-s4-lilac/80">{Number(w.economy ?? 0).toFixed(1)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    )}
-    <p className="px-1 pt-4 text-center text-[13px] text-s4-lilac/60">Tap a name to see that player's stats</p>
-  </div>
-);
-
-const Tag = ({ children, className }: { children: React.ReactNode; className: string }) => (
-  <span className={cn("ml-1.5 inline-block rounded-md px-1.5 py-px align-middle text-[11px] font-extrabold", className)}>{children}</span>
-);
-
-const PerfRow = ({ icon, name, team, value, sub, highlight, onOpen }: { icon: string; name: string; team: string; value: string; sub: string; highlight?: boolean; onOpen: () => void }) => (
-  <li>
-    <button type="button" onClick={onOpen} className="flex min-h-[64px] w-full items-center gap-3 border-b border-white/10 px-1 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-      <span className="text-xl" aria-hidden="true">
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[17px] font-bold leading-snug">{name}</span>
-        <span className="block text-[13px] text-s4-lilac/65">{team}</span>
-      </span>
-      <span className="shrink-0 text-right">
-        <span className={cn("font-score text-xl font-bold", highlight && "text-s4-sky")}>{value}</span>{" "}
-        <span className="text-[14px] text-s4-lilac/60">{sub}</span>
-      </span>
-    </button>
-  </li>
-);
-
-const SquadList = ({ title, squad, onPlayer }: { title: string; squad: Player[]; onPlayer: (p: Player) => void }) => {
-  const order = (p: Player) => (p.role === "Captain" ? 0 : p.role === "Vice-Captain" ? 1 : 2);
-  const sorted = [...squad].sort((a, b) => order(a) - order(b));
-  return (
-    <section>
-      <SectionLabel>{title}</SectionLabel>
-      {sorted.length === 0 ? (
-        <p className="px-1 py-2 text-base text-s4-lilac/70">Squad to be announced</p>
-      ) : (
-        <ul>
-          {sorted.map((p) => (
-            <li key={p.id}>
-              <button type="button" onClick={() => onPlayer(p)} className="flex min-h-[56px] w-full items-center justify-between border-b border-white/10 px-1 py-3 text-left text-[17px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                {p.name}
-                {p.role === "Captain" && <Tag className="bg-s4-gold/20 text-s4-gold">C</Tag>}
-                {p.role === "Vice-Captain" && <Tag className="bg-s4-violet/25 text-s4-lilac">VC</Tag>}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-};
-
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <h3 className="px-1 pb-1 pt-5 font-display text-[13px] font-bold uppercase tracking-[0.12em] text-s4-sky">{children}</h3>
-);
-
-const EmptyCard = ({ icon, title, text }: { icon: string; title: string; text: string }) => (
-  <div className="mt-5 rounded-[22px] border border-transparent px-6 py-8 text-center [background:linear-gradient(#131038,#131038)_padding-box,linear-gradient(120deg,rgba(45,85,255,0.7),rgba(138,63,224,0.5),rgba(224,35,78,0.7))_border-box]">
-    <div className="text-[44px]" aria-hidden="true">
-      {icon}
-    </div>
-    <p className="mt-2 font-display text-[22px] font-extrabold">{title}</p>
-    <p className="mt-2 text-base leading-relaxed text-s4-lilac">{text}</p>
-  </div>
-);
-
-const Skeleton = () => (
-  <div className="mt-4 space-y-3" aria-hidden="true">
-    <div className="h-16 animate-pulse rounded-2xl bg-s4-card" />
-    <div className="h-16 animate-pulse rounded-2xl bg-s4-card" />
-  </div>
-);

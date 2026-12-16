@@ -21,12 +21,12 @@ const SettingsDeveloper = () => {
     <div
       className="min-h-screen"
       style={{
-        background: "var(--s4-page-glow)",
+        background: "linear-gradient(to bottom, #0b1c3d, #081428)",
         animation: "slideInRight 0.3s ease-out forwards",
       }}
     >
       {/* Header */}
-      <div className="sticky top-0 z-50 s4-aurora-bar">
+      <div className="sticky top-0 z-50 bg-[#0b1c3d]/95 backdrop-blur-sm border-b border-[#f0b429]/20">
         <div className="flex items-center gap-4 px-4 py-4">
           <button
             onClick={() => navigate(-1)}
@@ -43,21 +43,21 @@ const SettingsDeveloper = () => {
         <div className="bg-white/5 rounded-xl p-6 border border-white/10">
           {/* Developer Profile */}
           <div className="text-center mb-6">
-            <div className="w-24 h-24 mx-auto s4-foil rounded-full flex items-center justify-center mb-4">
+            <div className="w-24 h-24 mx-auto bg-gradient-to-br from-[#f0b429] to-amber-600 rounded-full flex items-center justify-center mb-4">
               <Code size={40} className="text-white" />
             </div>
             <h2 className="text-2xl font-bold text-white">Aryan Pol</h2>
-            <p className="text-s4-lilac font-medium mt-1">AI Product Developer</p>
+            <p className="text-[#f0b429] font-medium mt-1">AI Product Developer</p>
           </div>
 
           {/* Info Cards */}
           <div className="space-y-4">
             {/* About Me Card */}
             <div className="flex items-start gap-4 p-4 bg-white/5 rounded-lg">
-              <User size={20} className="text-s4-lilac mt-0.5 flex-shrink-0" />
+              <User size={20} className="text-[#f0b429] mt-0.5 flex-shrink-0" />
               <div className="flex-1">
                 <p className="text-white font-medium mb-1">About Me</p>
-                <p className="text-s4-lilac/80 text-sm">
+                <p className="text-gray-300 text-sm">
                   I enjoy building apps and exploring AI whenever I can, and I like turning small ideas into real projects.
                 </p>
               </div>
@@ -65,10 +65,10 @@ const SettingsDeveloper = () => {
 
             {/* Project Purpose Card */}
             <div className="flex items-start gap-4 p-4 bg-white/5 rounded-lg">
-              <Lightbulb size={20} className="text-s4-lilac mt-0.5 flex-shrink-0" />
+              <Lightbulb size={20} className="text-[#f0b429] mt-0.5 flex-shrink-0" />
               <div className="flex-1">
                 <p className="text-white font-medium mb-1">Project Purpose</p>
-                <p className="text-s4-lilac/80 text-sm">
+                <p className="text-gray-300 text-sm">
                   The LBPL Official App was created to bring league updates, teams, fixtures, results, and community features into one smooth platform.
                 </p>
               </div>
@@ -76,10 +76,10 @@ const SettingsDeveloper = () => {
 
             {/* Tech Stack Card */}
             <div className="flex items-start gap-4 p-4 bg-white/5 rounded-lg">
-              <Layers size={20} className="text-s4-lilac mt-0.5 flex-shrink-0" />
+              <Layers size={20} className="text-[#f0b429] mt-0.5 flex-shrink-0" />
               <div className="flex-1">
                 <p className="text-white font-medium mb-1">Tech Stack</p>
-                <p className="text-s4-lilac/80 text-sm">
+                <p className="text-gray-300 text-sm">
                   TypeScript • React • PWA • Supabase • TailwindCSS • AI APIs • Node.js • Figma
                 </p>
               </div>
@@ -88,7 +88,7 @@ const SettingsDeveloper = () => {
 
           {/* Contact */}
           <div className="mt-6 pt-6 border-t border-white/10 text-center space-y-3">
-            <p className="text-sm text-s4-lilac/80">📧 Contact: aryan.pol737@gmail.com</p>
+            <p className="text-sm text-gray-300">📧 Contact: aryan.pol737@gmail.com</p>
             <a
               href="https://www.linkedin.com/in/aryanpol0305"
               target="_blank"
@@ -104,8 +104,8 @@ const SettingsDeveloper = () => {
 
           {/* App Version */}
           <div className="mt-4 text-center">
-            <p className="text-sm text-muted-foreground">LBPL Official App</p>
-            <p className="text-xs text-muted-foreground mt-1">Version 1.0.0</p>
+            <p className="text-sm text-gray-400">LBPL Official App</p>
+            <p className="text-xs text-gray-500 mt-1">Version 1.0.0</p>
           </div>
         </div>
       </div>

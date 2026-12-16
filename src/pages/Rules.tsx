@@ -9,7 +9,7 @@ const Rules = () => {
       
 
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-4xl font-bold s4-heading mb-8">Rules & Format</h1>
+        <h1 className="text-4xl font-bold text-primary mb-8">Rules & Format</h1>
 
         {/* Tournament Format */}
         <section className="mb-12">
@@ -19,11 +19,11 @@ const Rules = () => {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card className="p-6 shadow-card hover:shadow-glow transition-all">
+            <Card className="p-6 bg-gradient-card shadow-card hover:shadow-glow transition-all">
               <div className="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center">
                 <Badge className="text-2xl font-bold bg-primary">1</Badge>
               </div>
-              <h3 className="text-xl font-bold text-white mb-3 text-center">League 1</h3>
+              <h3 className="text-xl font-bold text-primary mb-3 text-center">League 1</h3>
               <ul className="space-y-2 text-sm text-foreground">
                 <li>• 18 Teams divided into 6 groups</li>
                 <li>• 3 teams per group</li>
@@ -32,11 +32,11 @@ const Rules = () => {
               </ul>
             </Card>
 
-            <Card className="p-6 shadow-card hover:shadow-glow transition-all">
+            <Card className="p-6 bg-gradient-card shadow-card hover:shadow-glow transition-all">
               <div className="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center">
                 <Badge className="text-2xl font-bold bg-primary">2</Badge>
               </div>
-              <h3 className="text-xl font-bold text-white mb-3 text-center">League 2</h3>
+              <h3 className="text-xl font-bold text-primary mb-3 text-center">League 2</h3>
               <ul className="space-y-2 text-sm text-foreground">
                 <li>• Top 12 teams compete</li>
                 <li>• 4 groups of 3 teams</li>
@@ -45,7 +45,7 @@ const Rules = () => {
               </ul>
             </Card>
 
-            <Card className="p-6 shadow-card hover:shadow-glow transition-all">
+            <Card className="p-6 bg-gradient-card shadow-card hover:shadow-glow transition-all">
               <div className="w-16 h-16 mx-auto mb-4 bg-secondary/10 rounded-full flex items-center justify-center">
                 <Badge className="text-2xl font-bold bg-secondary">SF</Badge>
               </div>
@@ -60,10 +60,10 @@ const Rules = () => {
 
             <Card className="p-6 bg-gradient-gold shadow-gold hover:shadow-glow transition-all">
               <div className="w-16 h-16 mx-auto mb-4 bg-white rounded-full flex items-center justify-center">
-                <Trophy className="text-s4-gold" size={32} />
+                <Trophy className="text-secondary" size={32} />
               </div>
-              <h3 className="text-xl font-bold text-[#0D0B2A] mb-3 text-center">Grand Final</h3>
-              <ul className="space-y-2 text-sm text-[#0D0B2A]">
+              <h3 className="text-xl font-bold text-primary mb-3 text-center">Grand Final</h3>
+              <ul className="space-y-2 text-sm text-foreground">
                 <li>• 2 teams battle</li>
                 <li>• Winner takes all</li>
                 <li>• Champion crowned</li>
@@ -80,7 +80,7 @@ const Rules = () => {
             Team Composition
           </h2>
 
-          <Card className="p-6 shadow-card">
+          <Card className="p-6 bg-gradient-card shadow-card">
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 text-foreground">
               <li className="flex items-start gap-3">
                 <Badge className="mt-1">✓</Badge>
@@ -102,8 +102,8 @@ const Rules = () => {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="p-6 shadow-card">
-              <h3 className="text-lg font-bold text-s4-sky mb-4">General Rules</h3>
+            <Card className="p-6 bg-gradient-card shadow-card">
+              <h3 className="text-lg font-bold text-primary mb-4">General Rules</h3>
               <ul className="space-y-2 text-sm text-foreground">
                 <li>• 10 overs per innings (can be reduced to 8 overs)</li>
                 <li>• No Last Man Batting allowed</li>
@@ -113,8 +113,8 @@ const Rules = () => {
               </ul>
             </Card>
 
-            <Card className="p-6 shadow-card">
-              <h3 className="text-lg font-bold text-s4-sky mb-4">Batting Rules</h3>
+            <Card className="p-6 bg-gradient-card shadow-card">
+              <h3 className="text-lg font-bold text-primary mb-4">Batting Rules</h3>
               <ul className="space-y-2 text-sm text-foreground">
                 <li>• Plastic/Wooden bats permitted</li>
                 <li>• No LBW (Leg Before Wicket)</li>
@@ -125,8 +125,8 @@ const Rules = () => {
               </ul>
             </Card>
 
-            <Card className="p-6 shadow-card">
-              <h3 className="text-lg font-bold text-s4-sky mb-4">Bowling Rules</h3>
+            <Card className="p-6 bg-gradient-card shadow-card">
+              <h3 className="text-lg font-bold text-primary mb-4">Bowling Rules</h3>
               <ul className="space-y-2 text-sm text-foreground">
                 <li>• New ball for each innings</li>
                 <li>• Bowling from one end only</li>
@@ -137,8 +137,8 @@ const Rules = () => {
               </ul>
             </Card>
 
-            <Card className="p-6 shadow-card">
-              <h3 className="text-lg font-bold text-s4-sky mb-4">Scoring</h3>
+            <Card className="p-6 bg-gradient-card shadow-card">
+              <h3 className="text-lg font-bold text-primary mb-4">Scoring</h3>
               <ul className="space-y-2 text-sm text-foreground">
                 <li>• Standard cricket scoring applies</li>
                 <li>• 6 runs for clearing boundary</li>
@@ -157,18 +157,18 @@ const Rules = () => {
             Ground Specifications
           </h2>
 
-          <Card className="p-6 shadow-card">
+          <Card className="p-6 bg-gradient-card shadow-card">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
               <div>
-                <p className="text-3xl font-bold text-s4-sky mb-2">145 ft</p>
+                <p className="text-3xl font-bold text-primary mb-2">145 ft</p>
                 <p className="text-sm text-muted-foreground">Length (Long End)</p>
               </div>
               <div>
-                <p className="text-3xl font-bold text-s4-sky mb-2">120 ft</p>
+                <p className="text-3xl font-bold text-primary mb-2">120 ft</p>
                 <p className="text-sm text-muted-foreground">Width (Short End)</p>
               </div>
               <div>
-                <p className="text-3xl font-bold text-s4-sky mb-2">35 ft</p>
+                <p className="text-3xl font-bold text-primary mb-2">35 ft</p>
                 <p className="text-sm text-muted-foreground">Top Net Height</p>
               </div>
             </div>

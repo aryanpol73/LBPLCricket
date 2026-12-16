@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '@/integrations/season4/client';
-import { ACTIVE_YEAR, SEASON } from "@/config/season";
+import { supabase } from '@/integrations/supabase/client';
 export const LiveTicker = () => {
   const [tickerMessage, setTickerMessage] = useState<string>('');
   useEffect(() => {
@@ -23,22 +22,19 @@ export const LiveTicker = () => {
     if (liveMatch) {
       setTickerMessage(`🔴 LIVE NOW: ${liveMatch.team_a?.name} vs ${liveMatch.team_b?.name} • ${liveMatch.venue || 'LBPL Stadium'}`);
     } else {
-      setTickerMessage(ACTIVE_YEAR === 2026 ? `🏆 LBPL ${SEASON.label} archive — ${SEASON.city}, ${SEASON.datesLabel}` : `🏆 Welcome to LBPL ${SEASON.label} — ${SEASON.city}, ${SEASON.datesLabel}. Fixtures coming soon!`);
+      setTickerMessage('🏆 Welcome to LBPL Season 3 — The Ultimate Cricket Showdown Begins!');
     }
   };
-  // Keep the bar's height reserved while loading so the page doesn't jump
-  if (!tickerMessage) {
-    return <div className="h-[38px] bg-gradient-to-r from-s4-ruby via-[#B8205A] to-s4-ruby border-y border-white/10" aria-hidden="true" />;
-  }
-  return <div className="bg-gradient-to-r from-s4-ruby via-[#B8205A] to-s4-ruby border-y border-white/10 overflow-hidden contain-paint">
+  if (!tickerMessage) return null;
+  return <div className="bg-gradient-gold border-y border-secondary/20 overflow-hidden contain-paint">
       <div className="animate-scroll-left whitespace-nowrap py-2 gpu-accelerated">
-        <span className="inline-block px-8 text-sm font-semibold text-white">
+        <span className="inline-block px-8 text-sm font-semibold text-[hsl(220,70%,15%)]">
           {tickerMessage}
         </span>
-        <span className="inline-block px-8 text-sm font-semibold text-white">
+        <span className="inline-block px-8 text-sm font-semibold text-[hsl(220,70%,15%)]">
           {tickerMessage}
         </span>
-        <span className="inline-block px-8 text-sm font-semibold text-white">
+        <span className="inline-block px-8 text-sm font-semibold text-[hsl(220,70%,15%)]">
           {tickerMessage}
         </span>
       </div>

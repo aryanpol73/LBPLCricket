@@ -1,0 +1,164 @@
+import { useState, useEffect } from "react";
+import { Card } from "@/season4/components/ui/card";
+import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
+import { TOTAL_MATCHES, getMatchTimelineClasses, getMatchPhase, getMatchTextColors, getMatchTime } from "@/season4/lib/matchUtils";
+import { supabase } from "@/season4/data/client";
+
+interface Match {
+  id: string;
+  match_no: number | null;
+  team_a_id: string;
+  team_b_id: string;
+  group_name: string | null;
+  status: string | null;
+}
+
+interface Team {
+  id: string;
+  name: string;
+}
+
+export const MatchTimeline = () => {
+  const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [matches, setMatches] = useState<Match[]>([]);
+  const [teams, setTeams] = useState<Record<string, string>>({});
+  const [selectedTeamA, setSelectedTeamA] = useState<string>('TBD');
+  const [selectedTeamB, setSelectedTeamB] = useState<string>('TBD');
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    // Load teams
+    const { data: teamsData } = await supabase
+      .from('teams')
+      .select('id, name');
+    
+    if (teamsData) {
+      const teamMap: Record<string, string> = {};
+      teamsData.forEach((team: Team) => {
+        teamMap[team.id] = team.name;
+      });
+      setTeams(teamMap);
+    }
+
+    // Load matches
+    const { data: matchesData } = await supabase
+      .from('matches')
+      .select('id, match_no, team_a_id, team_b_id, group_name, status')
+      .order('match_no');
+    
+    if (matchesData) {
+      setMatches(matchesData);
+    }
+  };
+
+  const getMatchData = (matchNo: number) => {
+    const match = matches.find(m => m.match_no === matchNo);
+    if (match) {
+      return {
+        teamA: teams[match.team_a_id] || 'TBD',
+        teamB: teams[match.team_b_id] || 'TBD',
+        group: match.group_name || '',
+        status: match.status || 'upcoming'
+      };
+    }
+    return { teamA: 'TBD', teamB: 'TBD', group: '', status: 'upcoming' };
+  };
+
+  const handleMatchClick = (matchNo: number) => {
+    const matchData = getMatchData(matchNo);
+    setSelectedTeamA(matchData.teamA);
+    setSelectedTeamB(matchData.teamB);
+    setSelectedMatch(matchNo);
+    setDialogOpen(true);
+  };
+
+  return (
+    <section id="matchTimeline" className="container mx-auto px-4 py-8">
+      <h2 className="text-3xl font-bold mb-6 text-center s4-heading">Match Timeline</h2>
+      
+      <div className="relative">
+        <div 
+          className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory"
+          style={{ 
+            scrollbarWidth: 'thin',
+            scrollbarColor: '#8A3FE0 #0D0B2A'
+          }}
+        >
+          {Array.from({ length: TOTAL_MATCHES }, (_, index) => {
+            const matchNo = index + 1;
+            const phase = getMatchPhase(matchNo);
+            const colors = getMatchTextColors(matchNo);
+            const matchData = getMatchData(matchNo);
+            const time = getMatchTime(matchNo);
+            
+            return (
+              <Card 
+                key={matchNo}
+                onClick={() => handleMatchClick(matchNo)}
+                className={`flex-shrink-0 w-[280px] md:w-[300px] p-4 cursor-pointer transition-all duration-300 hover:scale-105 snap-start border-2 ${getMatchTimelineClasses(matchNo)}`}
+              >
+                {/* Status Badge */}
+                <div className="flex items-center justify-between mb-3">
+                  <span className="px-2 py-1 text-xs font-bold rounded bg-black/40 text-white">
+                    {matchData.status === 'completed' ? 'Completed' : matchData.status === 'live' ? 'LIVE' : 'Upcoming'}
+                  </span>
+                  <span className={`text-xs ${colors.subtext}`}>{phase}</span>
+                </div>
+                
+                {/* Match Info */}
+                <div className="flex items-center justify-between mb-2">
+                  <span className={`font-bold text-sm ${colors.text}`}>Match {matchNo}</span>
+                  <span className={`text-xs ${colors.subtext}`}>{matchData.group ? `Group ${matchData.group}` : time}</span>
+                </div>
+                
+                {/* Team A */}
+                <p className={`font-semibold text-sm truncate ${colors.text}`}>{matchData.teamA}</p>
+                
+                {/* VS Divider */}
+                <div className="flex items-center gap-2 my-2">
+                  <div className="flex-1 h-px bg-white/30"></div>
+                  <span className={`font-bold text-xs ${matchNo === 33 ? "text-[#0D0B2A]" : "text-s4-lilac"}`}>VS</span>
+                  <div className="flex-1 h-px bg-white/30"></div>
+                </div>
+                
+                {/* Team B */}
+                <p className={`font-semibold text-sm truncate ${colors.text}`}>{matchData.teamB}</p>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Match Details Dialog */}
+      <MatchDetailDialog
+        matchNo={selectedMatch}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        teamA={selectedTeamA}
+        teamB={selectedTeamB}
+      />
+
+      {/* Custom scrollbar styles */}
+      <style>{`
+        #matchTimeline .overflow-x-auto::-webkit-scrollbar {
+          height: 8px;
+        }
+        #matchTimeline .overflow-x-auto::-webkit-scrollbar-track {
+          background: #0D0B2A;
+          border-radius: 4px;
+        }
+        #matchTimeline .overflow-x-auto::-webkit-scrollbar-thumb {
+          background: linear-gradient(90deg, #2D55FF, #8A3FE0, #E0234E);
+          border-radius: 4px;
+        }
+        #matchTimeline .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+          background: #8A3FE0;
+        }
+      `}</style>
+    </section>
+  );
+};

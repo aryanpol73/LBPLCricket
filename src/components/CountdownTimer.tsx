@@ -92,9 +92,9 @@ export const CountdownTimer = ({ targetDate, matchNo, matchLabel }: CountdownTim
   }, [countdownTarget]);
 
   return (
-    <Card className="p-4 shadow-card">
+    <Card className="p-4 bg-gradient-card shadow-card">
       <div className="flex items-center gap-2 mb-3">
-        <Clock className="text-s4-sky" size={20} />
+        <Clock className="text-[hsl(45,90%,55%)]" size={20} />
         <h3 className="font-bold text-foreground text-base">{matchLabel}</h3>
       </div>
 
@@ -106,8 +106,8 @@ export const CountdownTimer = ({ targetDate, matchNo, matchLabel }: CountdownTim
           { label: "Secs", value: timeLeft.seconds },
         ].map((item) => (
           <div key={item.label} className="text-center">
-            <div className="bg-gradient-to-br from-s4-royal to-s4-violet text-white rounded-lg p-2 md:p-3 mb-1 shadow-glow">
-              <p className="font-score text-xl md:text-2xl font-bold">{String(item.value).padStart(2, "0")}</p>
+            <div className="bg-gradient-hero text-white rounded-lg p-2 md:p-3 mb-1 shadow-glow">
+              <p className="text-xl md:text-2xl font-bold">{String(item.value).padStart(2, "0")}</p>
             </div>
             <p className="text-[10px] md:text-xs text-muted-foreground font-medium">{item.label}</p>
           </div>
