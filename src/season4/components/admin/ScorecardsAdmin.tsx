@@ -141,8 +141,20 @@ export const ScorecardsAdmin = ({ teams }: { teams: S4Team[] }) => {
     if (!match || !result) return null;
     const i = result[s];
     const teamId = teamIdOf(s);
-    const typedRuns = i.runs.trim() === "" ? null : wholeNumber(i.runs);
-    const expected = battersTotal(teamId) + (wholeNumber(i.extras) ?? 0);
+    // The typed totals are checked against the player rows, so a later correction can't go unnoticed
+    const own = (stats.data ?? []).filter((x) => x.team_id === teamId);
+    const other = (stats.data ?? []).filter((x) => x.team_id !== teamId);
+    const typed = (t: string) => (t.trim() === "" ? null : wholeNumber(t));
+    const warnings: string[] = [];
+    if (own.some((x) => x.batted)) {
+      const runs = battersTotal(teamId) + (wholeNumber(i.extras) ?? 0);
+      const outs = own.filter((x) => x.is_out).length;
+      if (typed(i.runs) !== null && typed(i.runs) !== runs) warnings.push(`Batters' runs + extras come to ${runs}, but the total says ${typed(i.runs)}.`);
+      if (typed(i.wickets) !== null && typed(i.wickets) !== outs) warnings.push(`${outs} batters are marked out, but wickets says ${typed(i.wickets)}.`);
+    }
+    const bowled = other.reduce((n, x) => n + x.bowl_balls, 0);
+    const typedBalls = i.overs.trim() === "" ? null : oversToBalls(i.overs);
+    if (bowled > 0 && typedBalls !== null && typedBalls !== bowled) warnings.push(`The bowlers' overs come to ${ballsToOvers(bowled)}, but overs says ${i.overs.trim()}.`);
     return (
       <fieldset className="rounded-lg border border-border p-3">
         <legend className="px-1 text-sm font-medium">{teamName(teamId)} innings</legend>
@@ -152,9 +164,7 @@ export const ScorecardsAdmin = ({ teams }: { teams: S4Team[] }) => {
           <Field label="Overs" htmlFor={`sc-${s}-ov`}><input id={`sc-${s}-ov`} inputMode="decimal" className={fieldClass} value={i.overs} onChange={setInnings(s, "overs")} placeholder="9.4" /></Field>
           <Field label="Extras" htmlFor={`sc-${s}-ex`}><input id={`sc-${s}-ex`} inputMode="numeric" className={fieldClass} value={i.extras} onChange={setInnings(s, "extras")} /></Field>
         </div>
-        {typedRuns !== null && (stats.data ?? []).some((x) => x.team_id === teamId && x.batted) && typedRuns !== expected ? (
-          <p className="mt-2 text-xs text-s4-blush">Batters' runs + extras come to {expected}, but the total says {typedRuns}.</p>
-        ) : null}
+        {warnings.map((w) => <p key={w} className="mt-2 text-xs text-s4-blush">{w}</p>)}
       </fieldset>
     );
   };

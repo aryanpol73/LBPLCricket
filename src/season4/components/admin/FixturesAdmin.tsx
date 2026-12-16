@@ -34,7 +34,7 @@ export const FixturesAdmin = ({ teams }: { teams: S4Team[] }) => {
 
   const open = async (m: NonNullable<typeof matches.data>[number]) => {
     const { count } = await supabase.from("s4_player_match_stats").select("id", { count: "exact", head: true }).eq("match_id", m.id);
-    setForm({ id: m.id, match_no: m.match_no, team_a_id: m.team_a_id ?? "", team_b_id: m.team_b_id ?? "", when: toIstInput(m.match_date), group_name: m.group_name ?? "", status: m.status, venue: m.venue ?? "", youtube_stream_url: m.youtube_stream_url ?? "", video_highlight_url: m.video_highlight_url ?? "", hasStats: (count ?? 0) > 0 });
+    setForm({ id: m.id, match_no: m.match_no, team_a_id: m.team_a_id ?? "", team_b_id: m.team_b_id ?? "", when: toIstInput(m.match_date), group_name: m.group_name ?? "", status: m.status, venue: m.venue ?? "", youtube_stream_url: m.youtube_stream_url ?? "", video_highlight_url: m.video_highlight_url ?? "", hasStats: (count ?? 0) > 0 || !!m.winner_id || !!m.player_of_match_id });
   };
 
   const save = useMutation({
@@ -84,7 +84,7 @@ export const FixturesAdmin = ({ teams }: { teams: S4Team[] }) => {
           </DialogHeader>
           {form ? (
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(form); }}>
-              {form.hasStats ? <p className="text-xs text-muted-foreground">This match has a scorecard, so its teams can't be changed here.</p> : null}
+              {form.hasStats ? <p className="text-xs text-muted-foreground">This match has a scorecard, winner or player of the match, so its teams can't be changed. Clear those in Scorecards first.</p> : null}
               <Field label="Team A" htmlFor="fx-a">
                 <select id="fx-a" className={fieldClass} value={form.team_a_id} onChange={set("team_a_id")} disabled={form.hasStats}>
                   <option value="">TBD</option>

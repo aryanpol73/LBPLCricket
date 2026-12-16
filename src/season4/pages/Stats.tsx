@@ -420,67 +420,6 @@ const Stats = () => {
     loadStats();
   }, []);
 
-  const parseFieldingFromScorecards = (scorecards: any[]) => {
-    const fieldingMap: Record<string, { catches: number; stumpings: number; runOuts: number }> = {};
-
-    scorecards.forEach(scorecard => {
-      const allBatting = [...(scorecard.team_a_batting || []), ...(scorecard.team_b_batting || [])];
-      
-      allBatting.forEach((batter: any) => {
-        const dismissal = batter.dismissal || batter.how_out || '';
-        
-        // Parse catches: "c PlayerName b BowlerName" or "c&b PlayerName"
-        const catchMatch = dismissal.match(/^c\s+([^b]+?)\s+b\s+/i);
-        const catchAndBowledMatch = dismissal.match(/^c&b\s+(.+)/i);
-        const stumpedMatch = dismissal.match(/^st\s+†?([^\sb]+)/i) || dismissal.match(/stumped\s+(.+)/i);
-        const runOutMatch = dismissal.match(/run out\s+([^/]+)/i);
-        
-        if (catchMatch) {
-          const fielderName = catchMatch[1].replace(/†/g, '').trim();
-          if (fielderName && fielderName.length > 1) {
-            if (!fieldingMap[fielderName]) fieldingMap[fielderName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[fielderName].catches++;
-          }
-        }
-        
-        if (catchAndBowledMatch) {
-          const fielderName = catchAndBowledMatch[1].trim();
-          if (fielderName && fielderName.length > 1) {
-            if (!fieldingMap[fielderName]) fieldingMap[fielderName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[fielderName].catches++;
-          }
-        }
-        
-        if (stumpedMatch) {
-          const keeperName = stumpedMatch[1].replace(/†/g, '').trim();
-          if (keeperName && keeperName.length > 1) {
-            if (!fieldingMap[keeperName]) fieldingMap[keeperName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[keeperName].stumpings++;
-          }
-        }
-        
-        if (runOutMatch) {
-          const fielderName = runOutMatch[1].replace(/†/g, '').trim();
-          if (fielderName && fielderName.length > 1) {
-            if (!fieldingMap[fielderName]) fieldingMap[fielderName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[fielderName].runOuts++;
-          }
-        }
-      });
-    });
-
-    return Object.entries(fieldingMap)
-      .map(([name, stats]) => ({
-        name,
-        catches: stats.catches,
-        stumpings: stats.stumpings,
-        runOuts: stats.runOuts,
-        total: stats.catches + stats.stumpings + stats.runOuts
-      }))
-      .filter(s => s.total > 0)
-      .sort((a, b) => b.total - a.total);
-  };
-
   const loadStats = async () => {
     try {
       // Fetch batting leaders
@@ -520,10 +459,6 @@ const Stats = () => {
         `)
         .limit(200);
 
-      // Fetch scorecards for fielding stats
-      const { data: scorecards } = await supabase
-        .from('match_scorecards')
-        .select('team_a_batting, team_b_batting');
 
       // Process data
       const mapPlayerData = (data: any[]): Player[] => {
