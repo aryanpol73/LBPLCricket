@@ -7,3 +7,7 @@
 
 ## Mobile navigation
 - Keep bottom-bar visibility separate from installed-app detection; pass only installed-app detection to MoreSheet so it never offers Settings to a browser that the Settings guards reject.
+
+## Two seasons
+- `src/main.tsx` loads one season per page load: 2026 = Season 3, the original app in `src/`; 2027 = Season 4, in `src/season4/` with its own styles and Tailwind config.
+- Season 3 is finished: don't edit its pages, styles or database tables. Do Season 4 work only in `src/season4/`. Why: the tables have no season field, so Season 4 rows would show up in Season 3.

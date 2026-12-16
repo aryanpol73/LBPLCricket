@@ -6,6 +6,8 @@ ORIGIN = "http://localhost:8080"
 
 async def check(browser, mode):
     context = await browser.new_context(viewport={"width": 390, "height": 844})
+    # Season 3 pages (2026)
+    await context.add_init_script("localStorage.setItem('lbpl_season_year', '2026');")
     if mode != "browser":
         await context.add_init_script("""mode => {
             const original = window.matchMedia.bind(window);
