@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
 import { Smartphone, Monitor, Apple } from "lucide-react";
 
 interface PwaStats {
@@ -70,25 +70,25 @@ export const PwaStatsCard = () => {
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="text-center p-4 bg-primary/10 rounded-lg">
-            <p className="text-3xl font-bold text-primary">{stats.total}</p>
+            <p className="text-3xl font-bold text-s4-sky">{stats.total}</p>
             <p className="text-sm text-muted-foreground">Total Installs</p>
           </div>
-          <div className="text-center p-4 bg-green-500/10 rounded-lg">
-            <div className="flex items-center justify-center gap-1 text-2xl font-bold text-green-500">
+          <div className="text-center p-4 bg-s4-mint/10 rounded-lg">
+            <div className="flex items-center justify-center gap-1 text-2xl font-bold text-s4-mint">
               <Smartphone className="w-5 h-5" />
               {stats.android}
             </div>
             <p className="text-sm text-muted-foreground">Android</p>
           </div>
-          <div className="text-center p-4 bg-blue-500/10 rounded-lg">
-            <div className="flex items-center justify-center gap-1 text-2xl font-bold text-blue-500">
+          <div className="text-center p-4 bg-s4-royal/15 rounded-lg">
+            <div className="flex items-center justify-center gap-1 text-2xl font-bold text-s4-sky">
               <Apple className="w-5 h-5" />
               {stats.ios}
             </div>
             <p className="text-sm text-muted-foreground">iOS</p>
           </div>
-          <div className="text-center p-4 bg-orange-500/10 rounded-lg">
-            <div className="flex items-center justify-center gap-1 text-2xl font-bold text-orange-500">
+          <div className="text-center p-4 bg-s4-ruby/15 rounded-lg">
+            <div className="flex items-center justify-center gap-1 text-2xl font-bold text-s4-blush">
               <Monitor className="w-5 h-5" />
               {stats.desktop}
             </div>

@@ -1,12 +1,16 @@
-import { useState, useEffect } from "react";
-import { Menu, X, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import lbplLogo from "@/assets/lbpl-logo-new.jpg";
+import season4Logo from "@/assets/lbpl-season4-logo.webp";
+import season3Logo from "@/assets/lbpl-logo-new.jpg";
+import { ACTIVE_YEAR, SEASON } from "@/config/season";
 
-const navLinks = [
+const lbplLogo = ACTIVE_YEAR === 2026 ? season3Logo : season4Logo;
+import { FEATURES } from "@/config/features";
+
+const allNavLinks = [
   { href: "#home", label: "Home" },
   { href: "#pointsTable", label: "Points Table" },
   { href: "#results", label: "Match Results" },
@@ -18,16 +22,12 @@ const navLinks = [
   { href: "#gallery", label: "Gallery" },
 ];
 
+const navLinks = allNavLinks.filter((l) => FEATURES.community || l.href !== "#community");
+
 export const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const handleNavClick = (href: string) => {
     setIsOpen(false);
@@ -61,7 +61,7 @@ export const Navigation = () => {
 
   return (
     <nav 
-      className="fixed top-0 left-0 right-0 z-50 bg-[image:var(--gradient-hero)] shadow-lg backdrop-blur-sm border-b border-secondary/20"
+      className="fixed top-0 left-0 right-0 z-50 bg-s4-ground/85 shadow-lg backdrop-blur-md after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-aurora after:opacity-70"
       style={{ 
         WebkitTransform: 'translateZ(0)',
         transform: 'translateZ(0)',
@@ -86,7 +86,7 @@ export const Navigation = () => {
               </SheetTrigger>
               <SheetContent 
                 side="left" 
-                className="w-72 bg-[image:var(--gradient-hero)] border-r border-secondary/30"
+                className="w-72 border-r border-secondary/20 s4-page-glow"
               >
                 <div className="flex flex-col h-full">
                   <div className="flex flex-col gap-2 mt-8 flex-1">
@@ -94,7 +94,7 @@ export const Navigation = () => {
                       <button
                         key={link.href}
                         onClick={() => handleNavClick(link.href)}
-                        className="px-4 py-3 rounded-lg font-medium text-white hover:bg-secondary/20 hover:text-secondary transition-all duration-300 text-left"
+                        className="px-4 py-3 rounded-lg font-medium text-white hover:bg-s4-raised hover:text-secondary transition-all duration-300 text-left"
                       >
                         {link.label}
                       </button>
@@ -116,39 +116,28 @@ export const Navigation = () => {
             >
               <img 
                 src={lbplLogo} 
-                alt="LBPL Logo" 
-                width={40}
-                height={40}
-                className="w-10 h-10 rounded-full object-cover border-2 border-secondary/50"
+                alt={`LBPL ${SEASON.label} logo`}
+                width={59}
+                height={45}
+                className="h-11 w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
               />
               <div className="flex flex-col items-center text-center">
                 <span className="text-lg md:text-xl font-bold text-white group-hover:text-secondary transition-colors leading-tight">
                   LBPL
                 </span>
                 <span className="text-xs text-secondary font-medium leading-tight">
-                  Season 3 • 2026
+                  {SEASON.label} • {SEASON.year}
                 </span>
               </div>
             </button>
           </div>
 
-          {/* Right Side - Dark Mode Toggle */}
+          {/* Right Side - season switch (2026 = Season 3, 2027 = Season 4) and the official tag */}
           <div className="flex items-center gap-2">
-            {mounted && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="text-white hover:bg-white/10 rounded-full w-10 h-10"
-                aria-label="Toggle theme"
-              >
-                {theme === "dark" ? (
-                  <Sun className="h-5 w-5" />
-                ) : (
-                  <Moon className="h-5 w-5" />
-                )}
-              </Button>
-            )}
+            <span className="s4-tag hidden md:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
+              <span className="h-1.5 w-1.5 rounded-full bg-gradient-aurora" aria-hidden="true" />
+              Official App
+            </span>
           </div>
         </div>
       </div>

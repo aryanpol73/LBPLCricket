@@ -3,7 +3,8 @@ import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
+import { SEASON } from "@/config/season";
 const Gallery = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [allGalleryImages, setAllGalleryImages] = useState<any[]>([]);
@@ -18,20 +19,20 @@ const Gallery = () => {
     });
     setAllGalleryImages(data || []);
   };
-  return <div className="min-h-screen bg-background">
+  return <div className="min-h-screen s4-page-glow">
       
       
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-10">
-          <h1 className="text-foreground mb-4 font-serif text-4xl font-semibold text-center">Full Gallery</h1>
+          <h1 className="mb-3 text-center text-3xl font-extrabold text-white md:text-4xl">Gallery</h1>
           <p className="text-lg text-muted-foreground">
-            Browse all the memorable moments from LBPL Season 3
+            Moments from LBPL {SEASON.label}, {SEASON.city} {SEASON.year}
           </p>
         </div>
 
         {/* Gallery Coming Soon */}
         <div className="flex flex-col items-center justify-center py-20">
-          <p className="text-2xl font-semibold text-muted-foreground">Gallery Coming Soon...</p>
+          <p className="rounded-2xl bg-s4-card px-6 py-8 text-center text-xl font-semibold text-s4-lilac">Photos are coming soon</p>
         </div>
       </div>
 

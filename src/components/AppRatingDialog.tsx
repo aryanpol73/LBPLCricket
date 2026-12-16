@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Star, X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
 import { toast } from "sonner";
 
 interface AppRatingDialogProps {
@@ -70,19 +70,19 @@ const AppRatingDialog = ({ open, onClose }: AppRatingDialogProps) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
       <div
-        className="bg-[#0b1c3d] border border-[#f0b429]/30 rounded-2xl p-6 max-w-sm w-full"
+        className="bg-s4-card border border-secondary/30 rounded-2xl p-6 max-w-sm w-full"
         style={{ animation: "slideInUp 0.3s ease-out" }}
       >
         {submitted ? (
           // Thank you message
           <div className="text-center py-8">
-            <div className="w-16 h-16 mx-auto bg-[#f0b429]/20 rounded-full flex items-center justify-center mb-4">
+            <div className="w-16 h-16 mx-auto bg-s4-violet/20 rounded-full flex items-center justify-center mb-4">
               <span className="text-3xl">❤️</span>
             </div>
             <h3 className="text-xl font-bold text-white mb-2">
               Thanks for rating LBPL App ❤️
             </h3>
-            <p className="text-gray-400 text-sm">
+            <p className="text-muted-foreground text-sm">
               Your feedback helps us improve!
             </p>
           </div>
@@ -97,7 +97,7 @@ const AppRatingDialog = ({ open, onClose }: AppRatingDialogProps) => {
                 onClick={onClose}
                 className="p-2 rounded-full hover:bg-white/10 transition-colors"
               >
-                <X size={20} className="text-gray-400" />
+                <X size={20} className="text-muted-foreground" />
               </button>
             </div>
 
@@ -115,8 +115,8 @@ const AppRatingDialog = ({ open, onClose }: AppRatingDialogProps) => {
                     size={36}
                     className={`transition-colors ${
                       star <= (hoveredRating || rating)
-                        ? "fill-[#f0b429] text-[#f0b429]"
-                        : "text-gray-500"
+                        ? "fill-s4-lilac text-s4-lilac"
+                        : "text-muted-foreground"
                     }`}
                   />
                 </button>
@@ -124,7 +124,7 @@ const AppRatingDialog = ({ open, onClose }: AppRatingDialogProps) => {
             </div>
 
             {/* Rating text */}
-            <p className="text-center text-gray-400 text-sm mb-4">
+            <p className="text-center text-muted-foreground text-sm mb-4">
               {rating === 0 && "Tap a star to rate"}
               {rating === 1 && "Poor 😞"}
               {rating === 2 && "Fair 😐"}
@@ -142,9 +142,9 @@ const AppRatingDialog = ({ open, onClose }: AppRatingDialogProps) => {
                   placeholder="Any feedback? (optional)"
                   maxLength={500}
                   rows={3}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-[#f0b429]/50 resize-none"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-secondary/50 resize-none"
                 />
-                <p className="text-right text-xs text-gray-500 mt-1">
+                <p className="text-right text-xs text-muted-foreground mt-1">
                   {feedback.length}/500
                 </p>
               </div>
@@ -154,10 +154,10 @@ const AppRatingDialog = ({ open, onClose }: AppRatingDialogProps) => {
             <button
               onClick={handleSubmit}
               disabled={loading || rating === 0}
-              className="w-full bg-[#f0b429] text-[#0b1c3d] font-semibold py-3 rounded-xl hover:bg-[#f0b429]/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full s4-btn text-white font-semibold py-3 rounded-xl  transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (
-                <div className="w-5 h-5 border-2 border-[#0b1c3d]/30 border-t-[#0b1c3d] rounded-full animate-spin" />
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
                 "Submit Rating"
               )}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
 import { Loader2 } from "lucide-react";
 
 interface WinProbabilityBarProps {
@@ -82,14 +82,14 @@ export const WinProbabilityBar = ({
     <div className="mt-4 space-y-2">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>Win Probability</span>
-        <span className="text-secondary">AI Estimated</span>
+        <span className="s4-tag rounded-full px-2 py-0.5">AI Estimated</span>
       </div>
       
       {/* Probability Bar */}
       <div className="relative h-6 rounded-full overflow-hidden bg-muted border border-border">
         {/* Team A */}
         <div 
-          className="absolute left-0 top-0 h-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500"
+          className="absolute left-0 top-0 h-full bg-gradient-to-r from-s4-royal to-s4-violet transition-all duration-500"
           style={{ width: `${teamAProb}%` }}
         >
           <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs font-bold text-primary-foreground">
@@ -99,10 +99,10 @@ export const WinProbabilityBar = ({
         
         {/* Team B */}
         <div 
-          className="absolute right-0 top-0 h-full bg-gradient-to-l from-secondary to-secondary/70 transition-all duration-500"
+          className="absolute right-0 top-0 h-full bg-[#4A5170] transition-all duration-500"
           style={{ width: `${teamBProb}%` }}
         >
-          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary-foreground">
+          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-white">
             {teamBProb}%
           </span>
         </div>
@@ -110,8 +110,8 @@ export const WinProbabilityBar = ({
 
       {/* Team Labels */}
       <div className="flex justify-between text-xs">
-        <span className="text-primary font-medium truncate max-w-[40%]">{teamAName}</span>
-        <span className="text-secondary font-medium truncate max-w-[40%] text-right">{teamBName}</span>
+        <span className="text-s4-sky font-medium truncate max-w-[40%]">{teamAName}</span>
+        <span className="text-s4-lilac font-medium truncate max-w-[40%] text-right">{teamBName}</span>
       </div>
 
       {/* Analysis */}

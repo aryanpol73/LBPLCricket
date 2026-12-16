@@ -1,5 +1,7 @@
 import { useRef, useCallback, useEffect } from "react";
-import { Settings } from "lucide-react";
+import { Settings, CalendarDays, ChevronDown } from "lucide-react";
+import { SeasonPicker } from "@/components/s4/SeasonSwitch";
+import { SEASON } from "@/config/season";
 
 interface NavItem {
   label: string;
@@ -108,9 +110,9 @@ export default function MoreSheet({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="absolute bottom-0 left-0 right-0 rounded-t-2xl border-t border-[#f0b429]/20"
+        className="absolute bottom-0 left-0 right-0 rounded-t-2xl border-t border-secondary/20"
         style={{
-          background: "linear-gradient(to bottom, #0b1c3d, #081428)",
+          background: "var(--s4-page-glow)",
           paddingBottom: "calc(80px + env(safe-area-inset-bottom, 0px))",
           animation: "springUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
           willChange: "transform",
@@ -118,7 +120,26 @@ export default function MoreSheet({
       >
         {/* Drag handle */}
         <div className="flex justify-center pt-3 pb-2">
-          <div className="w-10 h-1 bg-gray-500/50 rounded-full" />
+          <div className="w-10 h-1 bg-s4-lilac/40 rounded-full" />
+        </div>
+
+        {/* Season (2026 = Season 3, 2027 = Season 4) */}
+        <div className="px-4 pt-2">
+          <SeasonPicker>
+            <button
+              type="button"
+              className="flex min-h-[68px] w-full items-center gap-3.5 rounded-[18px] border-2 border-transparent px-4 py-3 text-left text-white [background:linear-gradient(#131038,#131038)_padding-box,linear-gradient(110deg,#2D55FF,#8A3FE0,#E0234E)_border-box] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <CalendarDays size={26} className="text-s4-lilac" aria-hidden="true" />
+              <span className="flex-1">
+                <span className="block font-display text-lg font-extrabold">Season</span>
+                <span className="block text-sm text-s4-sky">
+                  {SEASON.label} · {SEASON.year} · tap to change
+                </span>
+              </span>
+              <ChevronDown size={20} className="text-s4-lilac" aria-hidden="true" />
+            </button>
+          </SeasonPicker>
         </div>
 
         {/* Grid of items */}
@@ -133,20 +154,20 @@ export default function MoreSheet({
                 onClick={() => onItemClick(item.path)}
                 className={`flex flex-col items-center justify-center p-4 rounded-xl transition-all duration-200 active:scale-95 ${
                   active
-                    ? "bg-[#f0b429]/10 scale-105"
+                    ? "bg-s4-violet/15 scale-105"
                     : "bg-white/5 hover:bg-white/10"
                 }`}
               >
                 <Icon
                   size={24}
                   className={`transition-colors duration-200 ${
-                    active ? "text-[#f0b429]" : "text-gray-300"
+                    active ? "text-s4-lilac" : "text-s4-lilac/80"
                   }`}
                   strokeWidth={active ? 2.5 : 2}
                 />
                 <span
                   className={`text-xs mt-2 font-medium transition-colors duration-200 ${
-                    active ? "text-[#f0b429]" : "text-gray-300"
+                    active ? "text-s4-lilac" : "text-s4-lilac/80"
                   }`}
                 >
                   {item.label}

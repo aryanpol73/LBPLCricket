@@ -6,7 +6,7 @@ import { Shield, Plus, Edit, Trash2, Save, Upload, Image as ImageIcon } from "lu
 import { PwaStatsCard } from "@/components/admin/PwaStatsCard";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -346,7 +346,7 @@ const Admin = () => {
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center gap-3">
           <Shield className="text-secondary" size={32} />
-          <h1 className="text-4xl font-bold text-primary">Admin Panel</h1>
+          <h1 className="text-4xl font-bold s4-heading">Admin Panel</h1>
         </div>
 
         {/* PWA Stats Card at the top */}

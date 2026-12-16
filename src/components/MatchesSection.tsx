@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "react-router-dom";
 import { MatchDetailDialog } from "@/components/MatchDetailDialog";
 import { getMatchTime, getMatchPhase, getMatchStyle, getMatchTextColors } from "@/lib/matchUtils";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
 
 interface Match {
   id: string;
@@ -129,7 +129,7 @@ export const MatchesSection = ({ limit }: MatchesSectionProps) => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h2 className="text-4xl md:text-5xl font-bold text-primary mb-8 text-center">Match Fixtures</h2>
+      <h2 className="text-4xl md:text-5xl font-bold s4-heading mb-8 text-center">Match Fixtures</h2>
 
       <Tabs defaultValue="day1" className="w-full">
         <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">

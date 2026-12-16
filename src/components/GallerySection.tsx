@@ -6,7 +6,7 @@ import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carouse
 import { Link } from "react-router-dom";
 import Autoplay from "embla-carousel-autoplay";
 import { X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
 
 export const GallerySection = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);

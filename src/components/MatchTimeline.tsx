@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { MatchDetailDialog } from "@/components/MatchDetailDialog";
 import { TOTAL_MATCHES, getMatchTimelineClasses, getMatchPhase, getMatchTextColors, getMatchTime } from "@/lib/matchUtils";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
 
 interface Match {
   id: string;
@@ -78,14 +78,14 @@ export const MatchTimeline = () => {
 
   return (
     <section id="matchTimeline" className="container mx-auto px-4 py-8">
-      <h2 className="text-3xl font-bold mb-6 text-center text-primary">Match Timeline</h2>
+      <h2 className="text-3xl font-bold mb-6 text-center s4-heading">Match Timeline</h2>
       
       <div className="relative">
         <div 
           className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory"
           style={{ 
             scrollbarWidth: 'thin',
-            scrollbarColor: '#00C8C8 #0A1325'
+            scrollbarColor: '#8A3FE0 #0D0B2A'
           }}
         >
           {Array.from({ length: TOTAL_MATCHES }, (_, index) => {
@@ -121,7 +121,7 @@ export const MatchTimeline = () => {
                 {/* VS Divider */}
                 <div className="flex items-center gap-2 my-2">
                   <div className="flex-1 h-px bg-white/30"></div>
-                  <span className="text-secondary font-bold text-xs">VS</span>
+                  <span className={`font-bold text-xs ${matchNo === 33 ? "text-[#0D0B2A]" : "text-s4-lilac"}`}>VS</span>
                   <div className="flex-1 h-px bg-white/30"></div>
                 </div>
                 
@@ -148,15 +148,15 @@ export const MatchTimeline = () => {
           height: 8px;
         }
         #matchTimeline .overflow-x-auto::-webkit-scrollbar-track {
-          background: #0A1325;
+          background: #0D0B2A;
           border-radius: 4px;
         }
         #matchTimeline .overflow-x-auto::-webkit-scrollbar-thumb {
-          background: #00C8C8;
+          background: linear-gradient(90deg, #2D55FF, #8A3FE0, #E0234E);
           border-radius: 4px;
         }
         #matchTimeline .overflow-x-auto::-webkit-scrollbar-thumb:hover {
-          background: #00A5A5;
+          background: #8A3FE0;
         }
       `}</style>
     </section>

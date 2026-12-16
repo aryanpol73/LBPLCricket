@@ -4,6 +4,8 @@ import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
+import { SEASON, SEASON4_PREVIEW } from "@/config/season";
+import { SEASON4_SPONSORS } from "@/config/sponsors";
 interface Sponsor {
   name: string;
   firmName?: string;
@@ -13,40 +15,42 @@ interface Sponsor {
 }
 
 const tierStyles = {
+  // Season 4 "Aurora Mix" tiers
   "Titanium": {
-    gradient: "linear-gradient(180deg, #4CA1AF 0%, #2C3E50 100%)",
-    badgeColor: "#1A252F",
-    borderColor: "#4CA1AF",
+    gradient: "linear-gradient(160deg, #2D55FF 0%, #8A3FE0 55%, #E0234E 100%)",
+    badgeColor: "#1C1850",
+    borderColor: "#8A3FE0",
   },
   "Platinum": {
-    gradient: "linear-gradient(180deg, #DCE9F5 0%, #B8C7D9 100%)",
-    badgeColor: "#8FA8C0",
-    borderColor: "#B8C7D9",
+    gradient: "linear-gradient(180deg, #9DBEFF 0%, #4F74E0 100%)",
+    badgeColor: "#1B2A8F",
+    borderColor: "#7FB2FF",
   },
   "Gold": {
-    gradient: "linear-gradient(180deg, #F6C645 0%, #D9A12C 100%)",
-    badgeColor: "#B8841F",
-    borderColor: "#D9A12C",
+    gradient: "linear-gradient(180deg, #F7D774 0%, #C9962A 100%)",
+    badgeColor: "#8A6418",
+    borderColor: "#F5C542",
   },
   "Silver Plus": {
-    gradient: "linear-gradient(180deg, #B0B4B8 0%, #8F9AA0 100%)",
-    badgeColor: "#6B7278",
-    borderColor: "#8F9AA0",
+    gradient: "linear-gradient(180deg, #A48BEA 0%, #5B3FB8 100%)",
+    badgeColor: "#33236F",
+    borderColor: "#DCCFFF",
   },
   "Silver": {
-    gradient: "linear-gradient(180deg, #E0E0E0 0%, #CFCFCF 100%)",
-    badgeColor: "#A8A8A8",
-    borderColor: "#CFCFCF",
+    gradient: "linear-gradient(180deg, #3A3D93 0%, #1C1850 100%)",
+    badgeColor: "#2D55FF",
+    borderColor: "#5D63C9",
   },
   "Advertiser": {
-    gradient: "linear-gradient(180deg, #3BFFAB 0%, #00D56F 100%)",
-    badgeColor: "#009F52",
-    borderColor: "#00D56F",
+    gradient: "linear-gradient(180deg, #E0234E 0%, #7E1230 100%)",
+    badgeColor: "#5E0F24",
+    borderColor: "#FF9AAE",
   },
 };
 
 export const SponsorsSection = () => {
-  const sponsors: Sponsor[] = [
+  // Season 3 sponsors, kept for reference. Season 4 sponsors go in SEASON4_SPONSORS below.
+  const season3Sponsors: Sponsor[] = [
     { name: "Govind Mahajan", city: "Chikhli", tier: "Titanium", amount: "₹61,000" },
     { name: "Dr. Devesh Minase & Ajinkya Saoji", firmName: "Boli Bhishi Group", city: "Mumbai + Dongaon", tier: "Platinum", amount: "₹51,000" },
     { name: "Abhijit (Jitu) Saoji & Vishwajit Saoji", firmName: "Saoji Group of Companies", city: "Nagpur", tier: "Gold", amount: "₹41,000" },
@@ -72,17 +76,26 @@ export const SponsorsSection = () => {
     { name: "Adv. Abhishek Kulkarni", city: "Mumbai", tier: "Advertiser", amount: "₹11,000" },
   ];
 
+  const sponsors: Sponsor[] = SEASON4_PREVIEW ? SEASON4_SPONSORS : season3Sponsors;
+
   // Duplicate sponsors for seamless infinite scroll
   const duplicatedSponsors = [...sponsors, ...sponsors];
 
   return (
     <div className="bg-muted/30 py-12 overflow-hidden">
       <div className="container mx-auto px-4">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-8 bg-gradient-gold bg-clip-text text-transparent">
-          Season 3 Sponsors
+        <h2 className="text-3xl md:text-4xl font-bold text-center mb-8 s4-heading">
+          {SEASON.label} Sponsors
         </h2>
+
+        {sponsors.length === 0 && (
+          <p className="mx-auto mb-8 max-w-md rounded-2xl bg-s4-card px-6 py-6 text-center text-lg text-s4-lilac">
+            {SEASON.label} sponsors will be announced soon.
+          </p>
+        )}
         
         {/* Infinite Scroll Container - GPU optimized */}
+        {sponsors.length > 0 && (
         <div className="relative w-full overflow-hidden mb-8 mx-auto contain-paint">
           <div 
             className="flex gap-4 animate-infinite-scroll pl-4"
@@ -206,6 +219,7 @@ export const SponsorsSection = () => {
             })}
           </div>
         </div>
+        )}
 
         {/* View More Button */}
         <div className="flex justify-center mb-6">
@@ -218,7 +232,7 @@ export const SponsorsSection = () => {
         </div>
 
         <p className="text-center text-sm text-muted-foreground">
-          Powered by LBPL Pune Cricket Team
+          LBPL {SEASON.label} · {SEASON.city} {SEASON.year}
         </p>
       </div>
     </div>

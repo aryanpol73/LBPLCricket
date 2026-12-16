@@ -1,14 +1,12 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Sun, Moon, Monitor, Check } from "lucide-react";
+import { ArrowLeft, Sun, Moon, Check } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 
 type Theme = "light" | "dark" | "system";
 
 const themes: { value: Theme; label: string; icon: typeof Sun; description: string }[] = [
-  { value: "light", label: "Light", icon: Sun, description: "Light background with dark text" },
-  { value: "dark", label: "Dark", icon: Moon, description: "Dark background with light text" },
-  { value: "system", label: "System", icon: Monitor, description: "Follows your device settings" },
+  { value: "dark", label: "Aurora Dark", icon: Moon, description: "Season 4 theme, tuned for bright sunlight" },
 ];
 
 const AppearanceSettings = () => {
@@ -33,18 +31,14 @@ const AppearanceSettings = () => {
       className="min-h-screen"
       style={{
         background: resolvedTheme === "dark" 
-          ? "linear-gradient(to bottom, #0b1c3d, #081428)" 
+          ? "var(--s4-page-glow)" 
           : "linear-gradient(to bottom, #f8fafc, #e2e8f0)",
         animation: "slideInRight 0.3s ease-out forwards",
       }}
     >
       {/* Header */}
       <div 
-        className="sticky top-0 z-50 backdrop-blur-sm border-b"
-        style={{
-          backgroundColor: resolvedTheme === "dark" ? "rgba(11, 28, 61, 0.95)" : "rgba(248, 250, 252, 0.95)",
-          borderColor: resolvedTheme === "dark" ? "rgba(240, 180, 41, 0.2)" : "rgba(0, 0, 0, 0.1)",
-        }}
+        className="sticky top-0 z-50 s4-aurora-bar"
       >
         <div className="flex items-center gap-4 px-4 py-4">
           <button
@@ -64,7 +58,7 @@ const AppearanceSettings = () => {
         <div>
           <h2 
             className="text-sm font-semibold uppercase tracking-wider mb-3 px-1"
-            style={{ color: "#f0b429" }}
+            style={{ color: "hsl(var(--s4-lilac))" }}
           >
             Theme
           </h2>
@@ -88,26 +82,26 @@ const AppearanceSettings = () => {
                   style={{
                     borderColor: resolvedTheme === "dark" ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.1)",
                     backgroundColor: isActive 
-                      ? resolvedTheme === "dark" ? "rgba(240, 180, 41, 0.1)" : "rgba(240, 180, 41, 0.1)"
+                      ? resolvedTheme === "dark" ? "rgba(138, 63, 224, 0.1)" : "rgba(138, 63, 224, 0.1)"
                       : "transparent",
                   }}
                 >
                   <div 
                     className="w-10 h-10 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: "rgba(240, 180, 41, 0.1)" }}
+                    style={{ backgroundColor: "rgba(138, 63, 224, 0.1)" }}
                   >
-                    <Icon size={20} style={{ color: "#f0b429" }} />
+                    <Icon size={20} style={{ color: "hsl(var(--s4-lilac))" }} />
                   </div>
                   <div className="flex-1 text-left">
                     <p className={`font-medium ${resolvedTheme === "dark" ? "text-white" : "text-gray-900"}`}>
                       {t.label}
                     </p>
-                    <p className={resolvedTheme === "dark" ? "text-gray-400" : "text-gray-600"} style={{ fontSize: "0.875rem" }}>
+                    <p className={resolvedTheme === "dark" ? "text-muted-foreground" : "text-gray-600"} style={{ fontSize: "0.875rem" }}>
                       {t.description}
                     </p>
                   </div>
                   {isActive && (
-                    <Check size={20} style={{ color: "#f0b429" }} />
+                    <Check size={20} style={{ color: "hsl(var(--s4-lilac))" }} />
                   )}
                 </button>
               );
@@ -123,8 +117,8 @@ const AppearanceSettings = () => {
             borderColor: resolvedTheme === "dark" ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.1)",
           }}
         >
-          <p className={`text-sm ${resolvedTheme === "dark" ? "text-gray-400" : "text-gray-600"}`}>
-            Currently using: <span style={{ color: "#f0b429" }} className="font-medium">{resolvedTheme === "dark" ? "Dark" : "Light"} theme</span>
+          <p className={`text-sm ${resolvedTheme === "dark" ? "text-muted-foreground" : "text-gray-600"}`}>
+            Currently using: <span style={{ color: "hsl(var(--s4-lilac))" }} className="font-medium">{resolvedTheme === "dark" ? "Dark" : "Light"} theme</span>
             {theme === "system" && " (System)"}
           </p>
         </div>

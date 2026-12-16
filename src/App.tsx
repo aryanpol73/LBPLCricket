@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
 import { ScrollToTop } from "@/components/ScrollToTop";
@@ -14,6 +14,8 @@ import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import AppRatingDialog from "@/components/AppRatingDialog";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import Index from "./pages/Index";
+import Welcome from "./pages/Welcome";
+import { shouldShowWelcomeOnOpen, useLastActive } from "./hooks/useLastActive";
 import Matches from "./pages/Matches";
 import Results from "./pages/Results";
 import PointsTable from "./pages/PointsTable";
@@ -24,6 +26,7 @@ import Admin from "./pages/Admin";
 import Auth from "./pages/Auth";
 import AuthCallback from "./pages/AuthCallback";
 import Community from "./pages/Community";
+import { FEATURES } from "@/config/features";
 import Sponsors from "./pages/Sponsors";
 import NotFound from "./pages/NotFound";
 import SettingsHome from "./pages/settings/SettingsHome";
@@ -79,6 +82,17 @@ const useAutoRatingPrompt = () => {
 
 const AppContent = () => {
   const { showRating, handleClose } = useAutoRatingPrompt();
+  const location = useLocation();
+
+  // Season 4 welcome: shown every time the app is opened on the home page,
+  // unless it was used less than 5 minutes ago. /welcome shows it any time (for testing).
+  // Shown on its own, without the app's nav bar and footer.
+  const [introPending, setIntroPending] = useState(
+    () => location.pathname === "/" && shouldShowWelcomeOnOpen(),
+  );
+  useLastActive();
+  const showWelcome = location.pathname === "/welcome" || (location.pathname === "/" && introPending);
+  if (showWelcome) return <Welcome onDone={() => setIntroPending(false)} />;
 
   return (
     <>
@@ -92,7 +106,10 @@ const AppContent = () => {
             <Route path="/teams" element={<Teams />} />
             <Route path="/stats" element={<Stats />} />
             <Route path="/gallery" element={<Gallery />} />
-            <Route path="/community" element={<Community />} />
+            <Route
+              path="/community"
+              element={FEATURES.community ? <Community /> : <Navigate to="/" replace />}
+            />
             <Route path="/sponsors" element={<Sponsors />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
@@ -121,7 +138,7 @@ const AppContent = () => {
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+      <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
         <TooltipProvider>
           <Toaster />
           <Sonner />

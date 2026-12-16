@@ -42,7 +42,7 @@ import {
   Loader2,
   LogOut
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
@@ -80,11 +80,11 @@ const postTypeIcons: Record<string, any> = {
 };
 
 const reactionIcons: Record<string, { icon: any; label: string; color: string }> = {
-  like: { icon: ThumbsUp, label: "Like", color: "text-blue-500" },
-  love: { icon: Heart, label: "Love", color: "text-red-500" },
-  laugh: { icon: Laugh, label: "Laugh", color: "text-yellow-500" },
-  wow: { icon: PartyPopper, label: "Wow", color: "text-purple-500" },
-  sad: { icon: Frown, label: "Sad", color: "text-gray-500" },
+  like: { icon: ThumbsUp, label: "Like", color: "text-s4-sky" },
+  love: { icon: Heart, label: "Love", color: "text-s4-blush" },
+  laugh: { icon: Laugh, label: "Laugh", color: "text-s4-mint" },
+  wow: { icon: PartyPopper, label: "Wow", color: "text-s4-lilac" },
+  sad: { icon: Frown, label: "Sad", color: "text-muted-foreground" },
 };
 
 const Community = () => {
@@ -525,7 +525,7 @@ const Community = () => {
             <div className="p-2 rounded-lg bg-secondary/10 border border-secondary/30">
               <MessageCircle className="text-secondary" size={32} />
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-primary">LBPL Community</h1>
+            <h1 className="text-3xl md:text-4xl font-bold s4-heading">LBPL Community</h1>
           </div>
           {user && (
             <Button
@@ -534,7 +534,7 @@ const Community = () => {
                 await supabase.auth.signOut();
                 toast({ title: "Logged out successfully" });
               }}
-              className="border-secondary/30 hover:bg-red-500/20 hover:border-red-500/50 hover:text-red-400"
+              className="border-secondary/30 hover:bg-s4-coral/15 hover:border-s4-coral/50 hover:text-s4-coral"
             >
               <LogOut className="mr-2" size={16} />
               Logout
@@ -544,7 +544,7 @@ const Community = () => {
 
         {/* Create Post Section */}
         {user ? (
-          <Card className="p-4 md:p-6 mb-8 bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-secondary/30">
+          <Card className="p-4 md:p-6 mb-8">
             <Textarea
               placeholder="Share your thoughts, memes, or start a discussion..."
               value={newPostContent}
@@ -564,7 +564,7 @@ const Community = () => {
                     />
                     <button
                       onClick={() => removeImage(index)}
-                      className="absolute -top-2 -right-2 p-1 bg-red-500 rounded-full hover:bg-red-600 transition-colors"
+                      className="absolute -top-2 -right-2 p-1 bg-s4-wicket rounded-full hover:bg-s4-wicket/90 transition-colors"
                     >
                       <X size={14} className="text-white" />
                     </button>
@@ -607,7 +607,7 @@ const Community = () => {
               
               <Button 
                 onClick={createPost} 
-                className="bg-secondary hover:bg-secondary/90"
+               
                 disabled={isUploading}
               >
                 {isUploading ? (
@@ -620,9 +620,9 @@ const Community = () => {
             </div>
           </Card>
         ) : (
-          <Card className="p-6 mb-8 bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-secondary/30 text-center">
+          <Card className="p-6 mb-8 text-center">
             <p className="text-muted-foreground mb-4">Please login to post and interact with the community</p>
-            <Button asChild className="bg-secondary hover:bg-secondary/90">
+            <Button asChild>
               <a href="/auth">Login / Sign Up</a>
             </Button>
           </Card>
@@ -632,11 +632,11 @@ const Community = () => {
         <div className="space-y-4">
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-secondary mx-auto"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-2 border-s4-violet/25 border-t-s4-violet mx-auto"></div>
               <p className="mt-4 text-muted-foreground">Loading posts...</p>
             </div>
           ) : posts.length === 0 ? (
-            <Card className="p-12 text-center bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-secondary/30">
+            <Card className="p-12 text-center">
               <MessageCircle className="mx-auto mb-4 text-secondary" size={48} />
               <h3 className="text-xl font-bold text-white mb-2">No posts yet</h3>
               <p className="text-muted-foreground">Be the first to start a conversation!</p>
@@ -645,15 +645,15 @@ const Community = () => {
             posts.map((post) => (
               <Card
                 key={post.id}
-                className={`p-4 md:p-6 bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-secondary/30 ${
-                  post.is_pinned ? 'border-2 border-secondary shadow-gold' : ''
+                className={`p-4 md:p-6 ${
+                  post.is_pinned ? 's4-foil-ring shadow-glow' : ''
                 }`}
               >
                 {/* Post Header */}
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10 border-2 border-secondary/30">
-                      <AvatarFallback className="bg-primary/20 text-primary">
+                      <AvatarFallback className="bg-primary/20 text-s4-sky">
                         {post.user_name[0]?.toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
@@ -671,7 +671,7 @@ const Community = () => {
 
                   <div className="flex items-center gap-2">
                     {post.is_pinned && (
-                      <Badge className="bg-secondary text-secondary-foreground">
+                      <Badge variant="secondary">
                         <Pin size={12} className="mr-1" /> Pinned
                       </Badge>
                     )}
@@ -682,7 +682,7 @@ const Community = () => {
                             <MoreVertical size={16} />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-[#0F1B35] border-secondary/30">
+                        <DropdownMenuContent align="end" className="bg-s4-card border-secondary/30">
                           {user?.id === post.user_id && (
                             <DropdownMenuItem onClick={() => setEditingPost(post)}>
                               <Edit size={14} className="mr-2" /> Edit
@@ -693,7 +693,7 @@ const Community = () => {
                               <Pin size={14} className="mr-2" /> {post.is_pinned ? 'Unpin' : 'Pin'}
                             </DropdownMenuItem>
                           )}
-                          <DropdownMenuItem onClick={() => deletePost(post.id)} className="text-red-500">
+                          <DropdownMenuItem onClick={() => deletePost(post.id)} className="text-s4-coral">
                             <Trash2 size={14} className="mr-2" /> Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -720,7 +720,7 @@ const Community = () => {
                         src={imgUrl} 
                         alt={`Post image ${idx + 1}`} 
                         className={`w-full rounded-lg border border-secondary/20 cursor-pointer hover:opacity-90 transition-opacity object-cover ${
-                          (post.image_urls?.length || 1) === 1 ? 'max-h-[500px]' : 'h-48'
+                          (post.image_urls?.length || 1) === 1 ? 'aspect-[4/3] max-h-[500px] bg-s4-raised' : 'h-48 bg-s4-raised'
                         }`}
                         onClick={() => window.open(imgUrl, '_blank')}
                       />
@@ -764,7 +764,7 @@ const Community = () => {
                         <span>{post.comments_count} Comments</span>
                       </button>
                     </DialogTrigger>
-                    <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-[#0A1325] border-secondary/30">
+                    <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-s4-ground border-secondary/30">
                       <DialogHeader>
                         <DialogTitle className="text-white">Comments</DialogTitle>
                       </DialogHeader>
@@ -772,7 +772,7 @@ const Community = () => {
                         {comments.map((comment) => (
                           <div key={comment.id} className="flex gap-3 p-3 bg-background/30 rounded-lg">
                             <Avatar className="h-8 w-8">
-                              <AvatarFallback className="bg-primary/20 text-primary text-xs">
+                              <AvatarFallback className="bg-primary/20 text-s4-sky text-xs">
                                 {comment.user_name[0]?.toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
@@ -786,7 +786,7 @@ const Community = () => {
                                     className="h-6 w-6"
                                     onClick={() => deleteComment(comment.id)}
                                   >
-                                    <Trash2 size={12} className="text-red-500" />
+                                    <Trash2 size={12} className="text-s4-coral" />
                                   </Button>
                                 )}
                               </div>
@@ -806,7 +806,7 @@ const Community = () => {
                               className="bg-background/50 border-secondary/30"
                               onKeyDown={(e) => e.key === 'Enter' && addComment()}
                             />
-                            <Button onClick={addComment} className="bg-secondary hover:bg-secondary/90">
+                            <Button onClick={addComment}>
                               <Send size={16} />
                             </Button>
                           </div>
@@ -830,7 +830,7 @@ const Community = () => {
 
         {/* Edit Post Dialog */}
         <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
-          <DialogContent className="bg-[#0A1325] border-secondary/30">
+          <DialogContent className="bg-s4-ground border-secondary/30">
             <DialogHeader>
               <DialogTitle className="text-white">Edit Post</DialogTitle>
             </DialogHeader>
@@ -841,7 +841,7 @@ const Community = () => {
             />
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setEditingPost(null)}>Cancel</Button>
-              <Button onClick={updatePost} className="bg-secondary hover:bg-secondary/90">Save</Button>
+              <Button onClick={updatePost}>Save</Button>
             </div>
           </DialogContent>
         </Dialog>

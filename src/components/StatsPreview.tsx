@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Trophy, Target, Shield, Star, TrendingUp } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/season4/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -39,16 +39,16 @@ const TopPlayerCard = ({ rank, name, teamName, value, label, isFirst }: {
   isFirst?: boolean;
 }) => {
   const getRankStyle = () => {
-    if (rank === 1) return "from-yellow-400 to-amber-600 text-black";
-    if (rank === 2) return "from-gray-300 to-gray-500 text-black";
-    if (rank === 3) return "from-orange-400 to-orange-700 text-white";
-    return "from-[#1a2744] to-[#0F1B35] text-muted-foreground";
+    if (rank === 1) return "from-[#F7D774] to-[#C9962A] text-[#0D0B2A]";
+    if (rank === 2) return "from-[#E6ECFF] to-[#7FB2FF] text-[#0D0B2A]";
+    if (rank === 3) return "from-[#FF9AAE] to-[#E0234E] text-white";
+    return "from-s4-raised to-s4-card text-muted-foreground";
   };
 
   return (
     <Card className={cn(
-      "p-3 bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-[#F9C846]/20 hover:border-[#F9C846]/40 transition-all",
-      isFirst && "ring-1 ring-[#F9C846]/30"
+      "p-3 hover:border-secondary/40 transition-all",
+      isFirst && "ring-1 ring-s4-gold/40"
     )}>
       <div className="flex items-center gap-3">
         <div className={cn(
@@ -62,7 +62,7 @@ const TopPlayerCard = ({ rank, name, teamName, value, label, isFirst }: {
           <p className="text-[10px] text-muted-foreground truncate">{teamName}</p>
         </div>
         <div className="text-right">
-          <div className="text-lg font-bold text-[#F9C846]">{value}</div>
+          <div className={cn("font-score text-lg font-bold", isFirst ? "text-s4-gold" : "text-white")}>{value}</div>
           <div className="text-[10px] text-muted-foreground">{label}</div>
         </div>
       </div>
@@ -207,7 +207,7 @@ export const StatsPreview = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="w-10 h-10 border-4 border-[#F9C846]/30 border-t-[#F9C846] rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-secondary/30 border-t-s4-violet rounded-full animate-spin" />
       </div>
     );
   }
@@ -216,8 +216,8 @@ export const StatsPreview = () => {
 
   if (!hasData) {
     return (
-      <Card className="p-8 bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-[#F9C846]/30 text-center">
-        <Trophy className="mx-auto mb-4 text-[#F9C846]" size={48} />
+      <Card className="p-8 text-center">
+        <Trophy className="mx-auto mb-4 text-s4-gold" size={48} />
         <p className="text-muted-foreground text-lg">Statistics will be available once the tournament starts</p>
       </Card>
     );
@@ -226,10 +226,10 @@ export const StatsPreview = () => {
   return (
     <div className="space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full grid grid-cols-4 bg-[#0F1B35] border border-[#F9C846]/20 mb-4">
+        <TabsList className="w-full grid grid-cols-4 bg-s4-card border border-secondary/20 mb-4">
           <TabsTrigger 
             value="batting" 
-            className="data-[state=active]:bg-[#F9C846] data-[state=active]:text-black flex gap-1 items-center text-xs sm:text-sm"
+            className="flex gap-1 items-center text-xs sm:text-sm"
           >
             <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
             <span className="hidden sm:inline">Batting</span>
@@ -237,7 +237,7 @@ export const StatsPreview = () => {
           </TabsTrigger>
           <TabsTrigger 
             value="bowling"
-            className="data-[state=active]:bg-[#F9C846] data-[state=active]:text-black flex gap-1 items-center text-xs sm:text-sm"
+            className="flex gap-1 items-center text-xs sm:text-sm"
           >
             <Target className="w-3 h-3 sm:w-4 sm:h-4" />
             <span className="hidden sm:inline">Bowling</span>
@@ -245,7 +245,7 @@ export const StatsPreview = () => {
           </TabsTrigger>
           <TabsTrigger 
             value="fielding"
-            className="data-[state=active]:bg-[#F9C846] data-[state=active]:text-black flex gap-1 items-center text-xs sm:text-sm"
+            className="flex gap-1 items-center text-xs sm:text-sm"
           >
             <Shield className="w-3 h-3 sm:w-4 sm:h-4" />
             <span className="hidden sm:inline">Fielding</span>
@@ -253,7 +253,7 @@ export const StatsPreview = () => {
           </TabsTrigger>
           <TabsTrigger 
             value="mvp"
-            className="data-[state=active]:bg-[#F9C846] data-[state=active]:text-black flex gap-1 items-center text-xs sm:text-sm"
+            className="flex gap-1 items-center text-xs sm:text-sm"
           >
             <Star className="w-3 h-3 sm:w-4 sm:h-4" />
             <span>MVP</span>
@@ -301,7 +301,7 @@ export const StatsPreview = () => {
             />
           ))}
           {fieldingStats.length === 0 && (
-            <Card className="p-4 bg-[#0F1B35] border-[#F9C846]/20 text-center">
+            <Card className="p-4 text-center">
               <p className="text-muted-foreground text-sm">No fielding stats available yet</p>
             </Card>
           )}
