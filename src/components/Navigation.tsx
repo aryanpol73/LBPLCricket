@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Menu, X, Moon, Sun } from "lucide-react";
+import { Menu, X, Moon, Sun, ChevronDown } from "lucide-react";
+import { SeasonChooser } from "@/components/SeasonChooser";
 import { useTheme } from "next-themes";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -89,7 +90,19 @@ export const Navigation = () => {
                 className="w-72 bg-[image:var(--gradient-hero)] border-r border-secondary/30"
               >
                 <div className="flex flex-col h-full">
-                  <div className="flex flex-col gap-2 mt-8 flex-1">
+                  <SeasonChooser>
+                    <button
+                      type="button"
+                      className="mt-8 flex min-h-[56px] w-full items-center gap-3 rounded-lg border border-secondary/60 bg-white/10 px-4 py-2 text-left text-white hover:bg-white/20 transition-colors"
+                    >
+                      <span className="flex-1">
+                        <span className="block text-base font-bold leading-tight">Season 3 · 2026</span>
+                        <span className="block text-sm text-secondary leading-tight">tap to change</span>
+                      </span>
+                      <ChevronDown size={20} className="text-secondary" aria-hidden="true" />
+                    </button>
+                  </SeasonChooser>
+                  <div className="flex flex-col gap-2 mt-3 flex-1 overflow-y-auto">
                     {navLinks.map((link) => (
                       <button
                         key={link.href}

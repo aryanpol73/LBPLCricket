@@ -11,15 +11,13 @@ const root = createRoot(rootElement);
 //   2027 = Season 4, in src/season4/
 const start = async () => {
   if (ACTIVE_YEAR === 2026) {
-    const [{ default: App }, { default: BackToSeason4 }] = await Promise.all([
+    const [{ default: App }] = await Promise.all([
       import("./App.tsx"),
-      import("./season4/BackToSeason4"),
       import("./index.css"),
     ]);
     root.render(
       <React.StrictMode>
         <App />
-        <BackToSeason4 />
       </React.StrictMode>
     );
   } else {

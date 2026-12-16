@@ -13,7 +13,8 @@ import { useLocation, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trophy, Users, Calendar, Crown } from "lucide-react";
+import { Trophy, Users, Calendar, Crown, ChevronDown } from "lucide-react";
+import { SeasonChooser } from "@/components/SeasonChooser";
 import { useCountUp } from "@/hooks/useCountUp";
 import { TeamDetailDialog } from "@/components/TeamDetailDialog";
 
@@ -216,17 +217,33 @@ const Index = () => {
             </Card>
           </Link>
 
-          <Card className="p-6 bg-card shadow-card hover:shadow-glow hover:-translate-y-2 transition-all duration-300">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-success/10 rounded-lg">
-                <Calendar className="text-success" size={28} />
+          <SeasonChooser>
+            <Card
+              role="button"
+              tabIndex={0}
+              aria-label="Season 3, 2026. Change season"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  e.currentTarget.click();
+                }
+              }}
+              className="p-6 bg-card shadow-card hover:shadow-glow hover:-translate-y-2 transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-success/10 rounded-lg">
+                  <Calendar className="text-success" size={28} />
+                </div>
+                <div className="flex-1">
+                  <p className="text-3xl font-bold text-success">{seasonCount}</p>
+                  <p className="text-sm text-muted-foreground">Season</p>
+                </div>
+                <span className="inline-flex min-h-[44px] items-center gap-1 rounded-full border-2 border-secondary bg-secondary/10 px-4 text-base font-bold text-foreground">
+                  Change <ChevronDown size={18} aria-hidden="true" />
+                </span>
               </div>
-              <div>
-                <p className="text-3xl font-bold text-success">{seasonCount}</p>
-                <p className="text-sm text-muted-foreground">Season</p>
-              </div>
-            </div>
-          </Card>
+            </Card>
+          </SeasonChooser>
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 import { useRef, useCallback, useEffect } from "react";
-import { Settings } from "lucide-react";
+import { Settings, ChevronDown } from "lucide-react";
+import { SeasonChooser } from "./SeasonChooser";
 
 interface NavItem {
   label: string;
@@ -119,6 +120,22 @@ export default function MoreSheet({
         {/* Drag handle */}
         <div className="flex justify-center pt-3 pb-2">
           <div className="w-10 h-1 bg-gray-500/50 rounded-full" />
+        </div>
+
+        {/* Season row: opens the "Choose season" panel */}
+        <div className="px-4 pt-1">
+          <SeasonChooser>
+            <button
+              type="button"
+              className="flex min-h-[56px] w-full items-center gap-3 rounded-xl border border-[#f0b429]/50 bg-white/5 px-4 py-2 text-left active:scale-[0.98] transition-transform"
+            >
+              <span className="flex-1">
+                <span className="block text-base font-bold leading-tight text-white">Season 3 · 2026</span>
+                <span className="block text-sm leading-tight text-[#f0b429]">tap to change</span>
+              </span>
+              <ChevronDown size={20} className="text-[#f0b429]" aria-hidden="true" />
+            </button>
+          </SeasonChooser>
         </div>
 
         {/* Grid of items */}
