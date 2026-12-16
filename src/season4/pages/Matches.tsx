@@ -94,7 +94,7 @@ const Matches = () => {
     loadData();
     const channel = supabase
       .channel("matches-page-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "matches" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "s4_matches" }, () => {
         loadData();
       })
       .subscribe();

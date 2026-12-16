@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Card } from "@/season4/components/ui/card";
 import { Trophy, Target, Shield, Star, TrendingUp } from "lucide-react";
 import { supabase } from "@/season4/data/client";
+import { loadSeason4Fielding } from "@/season4/data/fielding";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { Button } from "@/season4/components/ui/button";
@@ -189,7 +190,8 @@ export const StatsPreview = () => {
 
       setBattingLeaders(mapPlayerData(battingRes.data || []));
       setBowlingLeaders(mapPlayerData(bowlingRes.data || []));
-      setFieldingStats(parseFieldingFromScorecards(scorecardsRes.data || []).slice(0, 5));
+      // Season 4: fielding comes from the saved match stats, not from dismissal text
+      setFieldingStats((await loadSeason4Fielding()).slice(0, 5));
       
       const allPlayers = mapPlayerData(allPlayersRes.data || []);
       const mvpSorted = allPlayers

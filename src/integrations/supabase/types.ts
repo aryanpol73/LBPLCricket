@@ -648,6 +648,433 @@ export type Database = {
         }
         Relationships: []
       }
+      s4_matches: {
+        Row: {
+          created_at: string
+          cricheroes_match_id: string | null
+          group_name: string | null
+          id: string
+          match_date: string
+          match_no: number
+          match_phase: string
+          player_of_match_id: string | null
+          result_text: string | null
+          round_no: number | null
+          scorer_link: string | null
+          status: string
+          team_a_balls: number | null
+          team_a_extras: number | null
+          team_a_id: string | null
+          team_a_runs: number | null
+          team_a_score: string | null
+          team_a_wickets: number | null
+          team_b_balls: number | null
+          team_b_extras: number | null
+          team_b_id: string | null
+          team_b_runs: number | null
+          team_b_score: string | null
+          team_b_wickets: number | null
+          toss_text: string | null
+          updated_at: string
+          venue: string | null
+          video_highlight_url: string | null
+          winner_id: string | null
+          youtube_stream_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          cricheroes_match_id?: string | null
+          group_name?: string | null
+          id?: string
+          match_date: string
+          match_no: number
+          match_phase?: string
+          player_of_match_id?: string | null
+          result_text?: string | null
+          round_no?: number | null
+          scorer_link?: string | null
+          status?: string
+          team_a_balls?: number | null
+          team_a_extras?: number | null
+          team_a_id?: string | null
+          team_a_runs?: number | null
+          team_a_score?: never
+          team_a_wickets?: number | null
+          team_b_balls?: number | null
+          team_b_extras?: number | null
+          team_b_id?: string | null
+          team_b_runs?: number | null
+          team_b_score?: never
+          team_b_wickets?: number | null
+          toss_text?: string | null
+          updated_at?: string
+          venue?: string | null
+          video_highlight_url?: string | null
+          winner_id?: string | null
+          youtube_stream_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          cricheroes_match_id?: string | null
+          group_name?: string | null
+          id?: string
+          match_date?: string
+          match_no?: number
+          match_phase?: string
+          player_of_match_id?: string | null
+          result_text?: string | null
+          round_no?: number | null
+          scorer_link?: string | null
+          status?: string
+          team_a_balls?: number | null
+          team_a_extras?: number | null
+          team_a_id?: string | null
+          team_a_runs?: number | null
+          team_a_score?: never
+          team_a_wickets?: number | null
+          team_b_balls?: number | null
+          team_b_extras?: number | null
+          team_b_id?: string | null
+          team_b_runs?: number | null
+          team_b_score?: never
+          team_b_wickets?: number | null
+          toss_text?: string | null
+          updated_at?: string
+          venue?: string | null
+          video_highlight_url?: string | null
+          winner_id?: string | null
+          youtube_stream_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "s4_matches_player_of_match_id_fkey"
+            columns: ["player_of_match_id"]
+            isOneToOne: false
+            referencedRelation: "s4_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_matches_player_of_match_id_fkey"
+            columns: ["player_of_match_id"]
+            isOneToOne: false
+            referencedRelation: "s4_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_matches_team_a_id_fkey"
+            columns: ["team_a_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_matches_team_b_id_fkey"
+            columns: ["team_b_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_matches_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      s4_people: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+          s3_player_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name: string
+          id?: string
+          s3_player_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+          s3_player_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      s4_player_match_stats: {
+        Row: {
+          bat_balls: number
+          bat_fours: number
+          bat_runs: number
+          bat_sixes: number
+          batted: boolean
+          batting_position: number | null
+          bowl_balls: number
+          bowl_maidens: number
+          bowl_runs: number
+          bowl_wickets: number
+          bowling_position: number | null
+          catches: number
+          created_at: string
+          how_out: string | null
+          id: string
+          is_out: boolean
+          match_id: string
+          person_id: string
+          run_outs: number
+          stumpings: number
+          team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bat_balls?: number
+          bat_fours?: number
+          bat_runs?: number
+          bat_sixes?: number
+          batted?: boolean
+          batting_position?: number | null
+          bowl_balls?: number
+          bowl_maidens?: number
+          bowl_runs?: number
+          bowl_wickets?: number
+          bowling_position?: number | null
+          catches?: number
+          created_at?: string
+          how_out?: string | null
+          id?: string
+          is_out?: boolean
+          match_id: string
+          person_id: string
+          run_outs?: number
+          stumpings?: number
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          bat_balls?: number
+          bat_fours?: number
+          bat_runs?: number
+          bat_sixes?: number
+          batted?: boolean
+          batting_position?: number | null
+          bowl_balls?: number
+          bowl_maidens?: number
+          bowl_runs?: number
+          bowl_wickets?: number
+          bowling_position?: number | null
+          catches?: number
+          created_at?: string
+          how_out?: string | null
+          id?: string
+          is_out?: boolean
+          match_id?: string
+          person_id?: string
+          run_outs?: number
+          stumpings?: number
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "s4_player_match_stats_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "s4_match_scorecards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_player_match_stats_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "s4_match_scorecards"
+            referencedColumns: ["match_id"]
+          },
+          {
+            foreignKeyName: "s4_player_match_stats_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "s4_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_player_match_stats_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "s4_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_player_match_stats_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "s4_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_player_match_stats_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      s4_points_table: {
+        Row: {
+          created_at: string
+          group_name: string | null
+          id: string
+          losses: number
+          matches_played: number
+          net_run_rate: number
+          points: number
+          round: number
+          team_id: string
+          ties: number
+          updated_at: string
+          wins: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          group_name?: string | null
+          id?: string
+          losses?: number
+          matches_played?: number
+          net_run_rate?: number
+          points?: number
+          round?: number
+          team_id: string
+          ties?: number
+          updated_at?: string
+          wins?: number
+        }
+        Update: {
+          created_at?: string
+          group_name?: string | null
+          id?: string
+          losses?: number
+          matches_played?: number
+          net_run_rate?: number
+          points?: number
+          round?: number
+          team_id?: string
+          ties?: number
+          updated_at?: string
+          wins?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "s4_points_table_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      s4_squad_members: {
+        Row: {
+          created_at: string
+          id: string
+          is_key_player: boolean
+          person_id: string
+          role: string | null
+          team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_key_player?: boolean
+          person_id: string
+          role?: string | null
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_key_player?: boolean
+          person_id?: string
+          role?: string | null
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "s4_squad_members_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: true
+            referencedRelation: "s4_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_squad_members_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: true
+            referencedRelation: "s4_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_squad_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      s4_teams: {
+        Row: {
+          created_at: string
+          display_order: number
+          fun_fact: string | null
+          home_city: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          short_name: string | null
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_order?: number
+          fun_fact?: string | null
+          home_city?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          short_name?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          fun_fact?: string | null
+          home_city?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          short_name?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_stats: {
         Row: {
           display_order: number | null
@@ -770,6 +1197,151 @@ export type Database = {
           },
         ]
       }
+      s4_match_scorecards: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          match_id: string | null
+          match_no: number | null
+          result_text: string | null
+          team_a_batting: Json | null
+          team_a_bowling: Json | null
+          team_a_extras: string | null
+          team_a_id: string | null
+          team_a_name: string | null
+          team_a_overs: string | null
+          team_a_runs: number | null
+          team_a_wickets: number | null
+          team_b_batting: Json | null
+          team_b_bowling: Json | null
+          team_b_extras: string | null
+          team_b_id: string | null
+          team_b_name: string | null
+          team_b_overs: string | null
+          team_b_runs: number | null
+          team_b_wickets: number | null
+          toss_text: string | null
+          winner_name: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "s4_matches_team_a_id_fkey"
+            columns: ["team_a_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_matches_team_b_id_fkey"
+            columns: ["team_b_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      s4_player_totals: {
+        Row: {
+          balls_bowled: number | null
+          balls_faced: number | null
+          batting_average: number | null
+          bowling_average: number | null
+          catches: number | null
+          dismissals: number | null
+          economy_rate: number | null
+          fours: number | null
+          highest_score: number | null
+          innings_batted: number | null
+          maidens: number | null
+          matches_played: number | null
+          overs_bowled: string | null
+          person_id: string | null
+          run_outs: number | null
+          runs_conceded: number | null
+          runs_scored: number | null
+          sixes: number | null
+          strike_rate: number | null
+          stumpings: number | null
+          wickets_taken: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "s4_player_match_stats_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "s4_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "s4_player_match_stats_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "s4_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      s4_players: {
+        Row: {
+          age: number | null
+          batting_average: number | null
+          bowling_average: number | null
+          catches: number | null
+          created_at: string | null
+          economy_rate: number | null
+          id: string | null
+          is_key_player: boolean | null
+          matches_played: number | null
+          name: string | null
+          role: string | null
+          run_outs: number | null
+          runs_scored: number | null
+          s3_player_id: string | null
+          strike_rate: number | null
+          stumpings: number | null
+          team_id: string | null
+          teams: Json | null
+          wickets_taken: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "s4_squad_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      s4_points_standings: {
+        Row: {
+          group_name: string | null
+          id: string | null
+          losses: number | null
+          matches_played: number | null
+          net_run_rate: number | null
+          points: number | null
+          round: number | null
+          team_id: string | null
+          team_name: string | null
+          ties: number | null
+          updated_at: string | null
+          wins: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "s4_points_table_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       get_match_prediction_counts: {
@@ -793,6 +1365,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      s4_overs_text: { Args: { p_balls: number }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"

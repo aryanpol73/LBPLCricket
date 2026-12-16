@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Card } from "@/season4/components/ui/card";
 import { Trophy, Target, Shield, Star, TrendingUp, Award, Search } from "lucide-react";
 import { supabase } from "@/season4/data/client";
+import { loadSeason4Fielding } from "@/season4/data/fielding";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
@@ -554,7 +555,8 @@ const Stats = () => {
       });
       
       // Parse fielding from scorecards
-      const fielding = parseFieldingFromScorecards(scorecards || []);
+      // Season 4: fielding comes from the saved match stats, not from dismissal text
+      const fielding = await loadSeason4Fielding();
 
       // Calculate MVP scores
       const mvp = mapPlayerData(allPlayersData || [])

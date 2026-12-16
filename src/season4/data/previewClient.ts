@@ -1,14 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- this wraps the untyped query-builder chain of supabase-js */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { season4MatchRows, season4PlayerRows, season4TeamRows } from "@/season4/data/data";
 
 /**
- * Season 4 preview layer over the Supabase client (see src/season4/config/season.ts).
+ * Season 4 layer over the Supabase client (see src/season4/config/season.ts).
  *
- * - Season tables (teams, players, matches, points, scorecards, gallery, CricHeroes links)
- *   are answered locally: Season 4 teams and TBD fixtures, and nothing from Season 3.
- * - Changes to those tables are refused. The database has no season field yet, so anything
- *   saved there would change Season 3.
+ * - Teams, players, matches, points and scorecards are read from the Season 4 tables and
+ *   views (s4_*), which have the same shape as the Season 3 ones the pages were written for.
+ *   Season 3 tables are never read or written through these names.
+ * - Gallery, votes, home-page counters and CricHeroes links are still answered locally, so
+ *   nothing from Season 3 shows; changes to them are refused.
+ * - Admins edit Season 4 through the admin screens, which use the s4_* tables directly.
  * - Everything else (sign-in, admin roles, app ratings, install counts) works as normal.
  */
 
@@ -18,7 +19,7 @@ const READ_ONLY_ERROR = {
   message: "Season 4 details can't be saved yet. To edit Season 3, switch the season to 2026.",
   code: "S4_PREVIEW_READ_ONLY",
   details: "",
-  hint: "Season 4 needs a season field in the database first. See src/season4/config/season.ts.",
+  hint: "Season 4 teams, squads, fixtures, points and scorecards are edited in the Season 4 admin screens.",
 };
 
 const refused = () => Promise.resolve({ data: null, error: READ_ONLY_ERROR, count: null, status: 403, statusText: "Forbidden" });
@@ -32,13 +33,44 @@ const refusedWrite = (): any => {
   return chain;
 };
 
-/** Tables answered locally while Season 4 data is not in the database. */
+/** Season 3 table name the pages ask for -> the Season 4 table or view that answers it. */
+export const SEASON4_TABLES: Record<string, string> = {
+  teams: "s4_teams",
+  players: "s4_players",
+  matches: "s4_matches",
+  points_table: "s4_points_standings",
+  match_scorecards: "s4_match_scorecards",
+};
+
+/** Rewrites joined-table syntax written for the Season 3 tables so it works on the Season 4 ones. */
+export const season4Select = (table: string, select: string) => {
+  // s4_players already carries the player's team as a "teams" column
+  if (table === "players") return select.replace(/teams(!inner)?\s*\([^)]*\)/g, "teams");
+  // a team's squad: the Season 4 players view, under the name the pages expect
+  if (table === "teams") return select.replace(/(^|[\s,])players\s*\(/g, "$1players:s4_players(");
+  if (table === "matches") {
+    return select
+      .replace(/teams!matches_(\w+)_fkey/g, "s4_teams!s4_matches_$1_fkey")
+      .replace(/players!matches_player_of_match_id_fkey\s*\(\s*name\s*\)/g, "s4_people!s4_matches_player_of_match_id_fkey(name:full_name)");
+  }
+  return select;
+};
+
+/** Reads go to the Season 4 table; only the match "scorer link" may be saved from the pages. */
+const season4Query = (client: SupabaseClient<any, any, any>, table: string) => {
+  const real = () => client.from(SEASON4_TABLES[table]);
+  return {
+    select: (cols = "*", opts?: any) => real().select(season4Select(table, cols), opts),
+    update: (values: Row) =>
+      table === "matches" && Object.keys(values).every((k) => k === "scorer_link") ? real().update(values) : refusedWrite(),
+    insert: () => refusedWrite(),
+    upsert: () => refusedWrite(),
+    delete: () => refusedWrite(),
+  };
+};
+
+/** Tables answered locally: Season 4 has no rows for these yet, and Season 3's must not show. */
 const localTables: Record<string, () => Row[]> = {
-  teams: season4TeamRows,
-  players: season4PlayerRows,
-  matches: season4MatchRows,
-  points_table: () => [],
-  match_scorecards: () => [],
   gallery_images: () => [],
   gallery: () => [],
   potm_votes: () => [],
@@ -53,23 +85,6 @@ const localTables: Record<string, () => Row[]> = {
     ["cricheroes_tournament_base_url", "cricheroes_stats_url", "cricheroes_points_table_url", "cricheroes_matches_url"].map(
       (k, i) => ({ id: `s4-setting-${i}`, setting_key: k, setting_value: "", updated_at: "2026-12-15T00:00:00Z" }),
     ),
-};
-
-/** Adds joined `teams(...)` objects when the select asks for them, like PostgREST would. */
-const withJoins = (table: string, rows: Row[], select: string) => {
-  if (!/\bteams(![\w]+)?\s*\(/.test(select)) return rows;
-  const teams = new Map(season4TeamRows().map((t) => [t.id, t]));
-  if (table === "players") return rows.map((r) => ({ ...r, teams: teams.get(r.team_id) ?? null }));
-  if (table === "matches") {
-    // e.g. team_a:teams!matches_team_a_id_fkey(name)
-    const aliases = [...select.matchAll(/(\w+)\s*:\s*teams!(\w+)\s*\(/g)];
-    return rows.map((r) => {
-      const out = { ...r };
-      for (const [, alias, fk] of aliases) out[alias] = teams.get(fk.includes("team_b") ? r.team_b_id : r.team_a_id) ?? null;
-      return out;
-    });
-  }
-  return rows;
 };
 
 const cmp = (a: any, b: any) => (a === b ? 0 : a === null || a === undefined ? 1 : b === null || b === undefined ? -1 : a < b ? -1 : 1);
@@ -130,7 +145,6 @@ class LocalQuery implements PromiseLike<any> {
     const count = rows.length;
     rows = rows.slice(this.from, this.to !== null ? this.to + 1 : undefined);
     if (this.lim !== null) rows = rows.slice(0, this.lim);
-    rows = withJoins(this.table, rows, this.selectStr);
     const base = { error: null, count: this.wantCount ? count : null, status: 200, statusText: "OK" };
     if (this.head) return { ...base, data: null };
     if (this.mode === "many") return { ...base, data: rows };
@@ -147,12 +161,13 @@ class LocalQuery implements PromiseLike<any> {
   }
 }
 
-/** Season 4 (2027): local Season 4 teams and TBD fixtures; Season 3 can be neither seen nor changed. */
+/** Season 4 (2027): reads come from the s4_* tables; Season 3 can be neither seen nor changed. */
 export const withSeason4Preview = <C extends SupabaseClient<any, any, any>>(client: C): C =>
   new Proxy(client, {
     get(target, prop) {
       if (prop === "from") {
         return (table: string) => {
+          if (SEASON4_TABLES[table]) return season4Query(target, table);
           const local = localTables[table];
           return local ? new LocalQuery(table, local) : target.from(table);
         };

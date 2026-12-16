@@ -101,7 +101,7 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
       .channel(`match-results:${limit ?? "all"}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "matches" },
+        { event: "*", schema: "public", table: "s4_matches" },
         () => load()
       )
       .subscribe();
