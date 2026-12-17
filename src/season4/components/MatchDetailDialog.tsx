@@ -190,6 +190,21 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
     };
   }, [open, matchNo, teamA, teamB]);
 
+  // Live scoring: while the page is open, reload the scorecard whenever this match's score changes
+  useEffect(() => {
+    if (!open || !matchId) return;
+    const channel = supabase
+      .channel(`match-detail-${matchId}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "s4_matches", filter: `id=eq.${matchId}` }, async () => {
+        const { data: sc } = await supabase.from("match_scorecards").select("*").eq("match_no", matchNo).maybeSingle();
+        setScorecard((sc as unknown as Scorecard) ?? null);
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [open, matchId, matchNo]);
+
   const inningsList = useMemo<Innings[]>(() => {
     if (!scorecard) return [];
     const aBowl = scorecard.team_a_bowling ?? [];
