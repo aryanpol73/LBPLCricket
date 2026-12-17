@@ -131,6 +131,7 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [matchDate, setMatchDate] = useState<string | null>(null);
+  const [matchStatus, setMatchStatus] = useState<string | null>(null);
   const [matchId, setMatchId] = useState<string | null>(null);
   const [scorecard, setScorecard] = useState<Scorecard | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -153,13 +154,14 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
     (async () => {
       const [{ data: sc }, { data: m }, { data: teams }] = await Promise.all([
         supabase.from("match_scorecards").select("*").eq("match_no", matchNo).maybeSingle(),
-        supabase.from("matches").select("id, match_date, scorer_link, cricheroes_match_id, video_highlight_url").eq("match_no", matchNo).maybeSingle(),
+        supabase.from("matches").select("id, match_date, status, scorer_link, cricheroes_match_id, video_highlight_url").eq("match_no", matchNo).maybeSingle(),
         supabase.from("teams").select("id, name, logo_url").in("name", [teamA, teamB]),
       ]);
       if (cancelled) return;
       setScorecard((sc as unknown as Scorecard) ?? null);
       setMatchId(m?.id ?? null);
       setMatchDate(m?.match_date ?? null);
+      setMatchStatus((m as { status?: string } | null)?.status ?? null);
       setCricHeroesMatchId(m?.cricheroes_match_id ?? null);
       setVideoHighlightUrl(m?.video_highlight_url ?? null);
       setScorerLink(m?.scorer_link ?? "");
@@ -433,7 +435,12 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                       </TabsList>
                       {inningsList.map((inn, i) => (
                         <TabsContent key={inn.team} value={String(i)} className="mt-2">
-                          <InningsView innings={inn} onPlayer={openPlayer} />
+                          <InningsView
+                            innings={inn}
+                            onPlayer={openPlayer}
+                            squad={norm(inn.team) === norm(teamA) ? teamASquad : norm(inn.team) === norm(teamB) ? teamBSquad : []}
+                            finished={matchStatus === "completed"}
+                          />
                         </TabsContent>
                       ))}
                     </Tabs>
@@ -473,7 +480,22 @@ const TeamSide = ({ name, logo, score, overs, dim }: { name: string; logo?: stri
   </div>
 );
 
-const InningsView = ({ innings: inn, onPlayer }: { innings: Innings; onPlayer: (name: string, id?: string) => void }) => (
+const InningsView = ({
+  innings: inn,
+  onPlayer,
+  squad,
+  finished,
+}: {
+  innings: Innings;
+  onPlayer: (name: string, id?: string) => void;
+  squad: Player[];
+  finished: boolean;
+}) => {
+  // Players of this team who haven't batted yet (Cricbuzz-style "Yet to bat")
+  const batted = new Set(inn.batting.map((b) => b.player_id).filter(Boolean));
+  const battedNames = new Set(inn.batting.map((b) => norm(b.player_name)));
+  const yetToBat = squad.filter((p) => !batted.has(p.id) && !battedNames.has(norm(p.name)));
+  return (
   <div>
     <div className="flex items-baseline justify-between px-1 pb-1 pt-3">
       <span className="text-base font-bold">{inn.team}</span>
@@ -532,6 +554,22 @@ const InningsView = ({ innings: inn, onPlayer }: { innings: Innings; onPlayer: (
       </span>
     </div>
 
+    {yetToBat.length > 0 && (
+      <div className="border-t border-white/10 px-1 py-3">
+        <p className="text-xs font-bold uppercase tracking-wide text-s4-sky">{finished ? "Did not bat" : "Yet to bat"}</p>
+        <p className="mt-1.5 text-[15px] leading-relaxed">
+          {yetToBat.map((p, i) => (
+            <span key={p.id}>
+              <button type="button" onClick={() => onPlayer(p.name, p.id)} className="font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                {p.name}
+              </button>
+              {i < yetToBat.length - 1 ? <span className="text-s4-lilac/50">, </span> : null}
+            </span>
+          ))}
+        </p>
+      </div>
+    )}
+
     {inn.bowling.length > 0 && (
       <table className="mt-4 w-full">
         <thead>
@@ -571,7 +609,8 @@ const InningsView = ({ innings: inn, onPlayer }: { innings: Innings; onPlayer: (
     )}
     <p className="px-1 pt-4 text-center text-[13px] text-s4-lilac/60">Tap a name to see that player's stats</p>
   </div>
-);
+  );
+};
 
 const Tag = ({ children, className }: { children: React.ReactNode; className: string }) => (
   <span className={cn("ml-1.5 inline-block rounded-md px-1.5 py-px align-middle text-[11px] font-extrabold", className)}>{children}</span>
