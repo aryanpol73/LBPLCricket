@@ -2,6 +2,7 @@
 import { Card } from "@/season4/components/ui/card";
 import { Button } from "@/season4/components/ui/button";
 import { Shield, Trash2, Upload } from "lucide-react";
+import { ProfilesAdmin } from "@/season4/components/admin/ProfilesAdmin";
 import { SquadsAdmin } from "@/season4/components/admin/SquadsAdmin";
 import { FixturesAdmin } from "@/season4/components/admin/FixturesAdmin";
 import { PointsAdmin } from "@/season4/components/admin/PointsAdmin";
@@ -15,7 +16,7 @@ import { supabase } from "@/season4/data/client";
 import { supabase as database } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 
-const TABS = ["squads", "fixtures", "live", "points", "scorecards", "gallery"] as const;
+const TABS = ["squads", "profiles", "fixtures", "live", "points", "scorecards", "gallery"] as const;
 
 const Admin = () => {
   // The open tab lives in the address, so a refresh or the back button keeps the admin's place
@@ -140,6 +141,7 @@ const Admin = () => {
           <div className="-mx-4 mb-6 overflow-x-auto px-4" style={{ touchAction: "pan-x pan-y" }}>
             <TabsList className="h-12 w-max">
               <TabsTrigger value="squads" className="h-10 px-4">Squads</TabsTrigger>
+              <TabsTrigger value="profiles" className="h-10 px-4">Profiles</TabsTrigger>
               <TabsTrigger value="fixtures" className="h-10 px-4">Fixtures</TabsTrigger>
               <TabsTrigger value="live" className="h-10 px-4">Live Scoring</TabsTrigger>
               <TabsTrigger value="points" className="h-10 px-4">Points</TabsTrigger>
@@ -149,6 +151,7 @@ const Admin = () => {
           </div>
 
           <TabsContent value="squads"><SquadsAdmin teams={teams.data ?? []} /></TabsContent>
+          <TabsContent value="profiles"><ProfilesAdmin teams={teams.data ?? []} /></TabsContent>
           <TabsContent value="fixtures"><FixturesAdmin teams={teams.data ?? []} /></TabsContent>
           <TabsContent value="live"><LiveScoringAdmin teams={teams.data ?? []} /></TabsContent>
           <TabsContent value="points"><PointsAdmin teams={teams.data ?? []} /></TabsContent>
