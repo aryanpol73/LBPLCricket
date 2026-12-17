@@ -24,6 +24,7 @@ import Stats from "@/season4/pages/Stats";
 import Gallery from "@/season4/pages/Gallery";
 import Admin from "@/season4/pages/Admin";
 import Awards from "@/season4/pages/Awards";
+import Alerts from "@/season4/pages/Alerts";
 import Auth from "@/season4/pages/Auth";
 import AuthCallback from "@/season4/pages/AuthCallback";
 import Community from "@/season4/pages/Community";
@@ -113,6 +114,7 @@ const AppContent = () => {
               element={FEATURES.community ? <Community /> : <Navigate to="/" replace />}
             />
             <Route path="/sponsors" element={<Sponsors />} />
+            <Route path="/alerts" element={<Alerts />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />

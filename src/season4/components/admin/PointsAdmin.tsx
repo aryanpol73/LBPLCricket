@@ -63,15 +63,21 @@ export const PointsAdmin = ({ teams }: { teams: S4Team[] }) => {
   return (
     <Card className="p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Points table</h2>
+        <h2 className="text-xl font-bold">Points table corrections</h2>
         <Button onClick={() => setForm({ ...blank })} className="h-11">
-          <Plus /> Add row
+          <Plus /> Add correction
         </Button>
       </div>
+      <p className="mb-4 rounded-lg border border-s4-mint/40 bg-s4-mint/10 p-3 text-base">
+        The points table now fills in by itself from finished matches: points, won, lost and net run rate.
+        Groups come from the fixtures. You don't need to type anything here. Add a correction only to change a
+        team's numbers (for example a points penalty). A correction replaces that team's numbers for that round,
+        so delete it to go back to the automatic numbers.
+      </p>
 
       {rows.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
       {rows.isError ? <p className="text-sm text-destructive">Couldn't load the points table.</p> : null}
-      {rows.data?.length === 0 ? <p className="text-sm text-muted-foreground">No points rows yet. Add one row per team for each round.</p> : null}
+      {rows.data?.length === 0 ? <p className="text-sm text-muted-foreground">No corrections. The table is fully automatic.</p> : null}
 
       <ul className="space-y-2">
         {rows.data?.map((r) => (
@@ -98,7 +104,7 @@ export const PointsAdmin = ({ teams }: { teams: S4Team[] }) => {
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{form?.id ? "Edit points row" : "Add points row"}</DialogTitle>
+            <DialogTitle>{form?.id ? "Edit correction" : "Add correction"}</DialogTitle>
           </DialogHeader>
           {form ? (
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(form); }}>

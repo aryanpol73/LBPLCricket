@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["assets/**/*.{js,css,woff,woff2}"],
         navigateFallback: null,
         cleanupOutdatedCaches: true,
+        // Season 4 match alerts (push notifications)
+        importScripts: ["/push-handler.js"],
         skipWaiting: true,
         clientsClaim: true,
         runtimeCaching: [
