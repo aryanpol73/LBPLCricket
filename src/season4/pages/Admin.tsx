@@ -2,7 +2,6 @@
 import { Card } from "@/season4/components/ui/card";
 import { Button } from "@/season4/components/ui/button";
 import { Shield, Trash2, Upload } from "lucide-react";
-import { PwaStatsCard } from "@/season4/components/admin/PwaStatsCard";
 import { SquadsAdmin } from "@/season4/components/admin/SquadsAdmin";
 import { FixturesAdmin } from "@/season4/components/admin/FixturesAdmin";
 import { PointsAdmin } from "@/season4/components/admin/PointsAdmin";
@@ -125,15 +124,11 @@ const Admin = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center gap-3">
+        <div className="mb-6 flex items-center gap-3">
           <Shield className="text-secondary" size={32} />
           <h1 className="text-4xl font-bold s4-heading">Admin Panel</h1>
         </div>
 
-        {/* PWA Stats Card at the top */}
-        <div className="mb-8">
-          <PwaStatsCard />
-        </div>
 
         {teams.isError ? <p className="mb-4 text-sm text-destructive">Couldn't load the Season 4 teams.</p> : null}
 
