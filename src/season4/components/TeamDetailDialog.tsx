@@ -6,6 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/u
 import { PlayerProfileDialog } from "@/season4/components/PlayerProfileDialog";
 import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
 import { TeamLogo } from "@/season4/components/s4/TeamLogo";
+import { PlayerAvatar } from "@/season4/components/s4/PlayerAvatar";
+import { usePeopleProfiles } from "@/season4/data/profiles";
 import { auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
 import { supabase } from "@/season4/data/client";
 import { SEASON } from "@/season4/config/season";
@@ -60,14 +62,6 @@ const stageStyle = (matchNo: number | null): { style: CSSProperties; dark: boole
   const borderColor = typeof border === "string" ? border.split(" ").pop() : undefined;
   return { style: { ...rest, borderColor }, dark: n === 33 };
 };
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
 
 /**
  * Team page: opens full screen over the app with a big Back button, an aurora header with the
@@ -265,22 +259,23 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
   <h3 className="px-1 pb-2 pt-5 font-display text-[13px] font-bold uppercase tracking-[0.12em] text-s4-sky">{children}</h3>
 );
 
-const PlayerRow = ({ player, sub, tag, onOpen }: { player: Player; sub?: string; tag?: "C" | "VC"; onOpen: () => void }) => (
+const PlayerRow = ({ player, sub, tag, onOpen }: { player: Player; sub?: string; tag?: "C" | "VC"; onOpen: () => void }) => {
+  const photoUrl = usePeopleProfiles().data?.get(player.id)?.photo_url;
+  return (
   <li>
     <button
       type="button"
       onClick={onOpen}
       className="flex min-h-[68px] w-full items-center gap-3 border-b border-white/10 px-1 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
     >
-      <span
+      <PlayerAvatar
+        name={player.name}
+        photoUrl={photoUrl}
         className={cn(
-          "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[15px] font-extrabold",
+          "h-11 w-11 text-[15px] font-extrabold",
           tag === "C" ? "bg-s4-gold/20 text-s4-gold" : "bg-[linear-gradient(135deg,rgba(45,85,255,0.35),rgba(138,63,224,0.35))] text-s4-lilac",
         )}
-        aria-hidden="true"
-      >
-        {initials(player.name)}
-      </span>
+      />
       <span className="min-w-0 flex-1">
         <span className={cn("block text-[17px] leading-snug", sub ? "font-bold" : "font-semibold")}>{player.name}</span>
         {sub && <span className="block text-[13px] text-s4-lilac/70">{sub}</span>}
@@ -299,7 +294,8 @@ const PlayerRow = ({ player, sub, tag, onOpen }: { player: Player; sub?: string;
       )}
     </button>
   </li>
-);
+  );
+};
 
 const EmptyCard = ({ icon, title, text, foot }: { icon: string; title: string; text: string; foot?: string }) => (
   <div className="mt-5 rounded-[22px] border border-transparent px-6 py-8 text-center [background:linear-gradient(#131038,#131038)_padding-box,linear-gradient(120deg,rgba(45,85,255,0.7),rgba(138,63,224,0.5),rgba(224,35,78,0.7))_border-box]">

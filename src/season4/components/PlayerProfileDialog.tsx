@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight, History, Instagram, MapPin } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 import { auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
 import { supabase } from "@/season4/data/client";
@@ -8,6 +8,9 @@ import { supabase as database } from "@/integrations/supabase/client";
 import { getMatchPhase } from "@/season4/lib/matchUtils";
 import { cn } from "@/lib/utils";
 import { ShareSave } from "@/season4/components/s4/ShareSave";
+import { PlayerAvatar } from "@/season4/components/s4/PlayerAvatar";
+import { usePeopleProfiles } from "@/season4/data/profiles";
+import { instagramHandle } from "@/season4/lib/profile";
 
 interface PlayerProfile {
   id: string;
@@ -92,14 +95,6 @@ const normalise = (name: string) =>
     .trim()
     .toLowerCase();
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
-
 const fmt = (v: number | null | undefined, digits = 2) =>
   v === null || v === undefined || Number.isNaN(Number(v)) ? "–" : Number(v).toFixed(digits);
 
@@ -160,6 +155,7 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
   const [tab, setTab] = useState("batting");
   const [season, setSeason] = useState<"all" | "4" | "3">("all");
   const [s3, setS3] = useState<{ player: PlayerProfile; scorecards: Scorecard[] } | null>(null);
+  const profiles = usePeopleProfiles();
   const s3Id = player?.s3_player_id ?? null;
 
   // Returning players: their Season 3 record carries on into Season 4 (read only)
@@ -224,6 +220,8 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
     (best, g) => (!best || g.wickets > best.wickets || (g.wickets === best.wickets && g.runs < best.runs) ? g : best),
     null,
   );
+  const profile = profiles.data?.get(player.id);
+  const insta = instagramHandle(profile?.instagram_url);
   const tag = player.role === "Captain" || player.role === "Vice-Captain" ? player.role : null;
 
   return (
@@ -245,11 +243,15 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
             {/* Photo circle, name, team, role */}
             <header className="px-4 pb-5 text-center">
               <span className="inline-block rounded-full bg-[linear-gradient(135deg,#2D55FF,#8A3FE0,#E0234E)] p-[3px] shadow-[0_0_30px_-6px_rgba(138,63,224,0.8)]">
-                <span className="flex h-[104px] w-[104px] items-center justify-center rounded-full bg-[#17143D] font-display text-[36px] font-extrabold text-s4-lilac" aria-hidden="true">
-                  {initials(player.name)}
-                </span>
+                <PlayerAvatar
+                  name={player.name}
+                  photoUrl={profile?.photo_url}
+                  className="h-[104px] w-[104px] bg-[#17143D]"
+                  textClassName="font-display text-[36px] font-extrabold text-s4-lilac"
+                />
               </span>
               <DialogPrimitive.Title className="mt-3 font-display text-[30px] font-extrabold leading-tight">{player.name}</DialogPrimitive.Title>
+              {profile?.nickname && <p className="mt-0.5 text-base font-medium italic text-s4-sky">"{profile.nickname}"</p>}
               <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
                 {player.teams?.logo_url && (
                   <img src={player.teams.logo_url} alt="" width={26} height={26} className="h-[26px] w-[26px] rounded-full object-cover" />
@@ -262,6 +264,24 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
                 )}
               </div>
             </header>
+
+            {/* Details from the players' form; each row only when it was filled in */}
+            {(profile?.city || profile?.s3_team_name || insta) && (
+              <div className="mx-auto mb-4 w-[calc(100%-2rem)] max-w-md divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                {profile?.city && <DetailRow icon={<MapPin size={16} />} label="City" value={profile.city} />}
+                {profile?.s3_team_name && <DetailRow icon={<History size={16} />} label="Season 3 team" value={profile.s3_team_name} />}
+                {insta && profile?.instagram_url && (
+                  <a
+                    href={profile.instagram_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                  >
+                    <DetailRow icon={<Instagram size={16} />} label="Instagram" value={insta} link />
+                  </a>
+                )}
+              </div>
+            )}
 
             {/* Season 3 + Season 4 for returning players */}
             {s3 && (
@@ -481,4 +501,15 @@ const RowsSkeleton = () => (
 
 const EmptyNote = ({ children }: { children: React.ReactNode }) => (
   <p className="px-1 py-4 text-base leading-relaxed text-s4-lilac/80">{children}</p>
+);
+
+const DetailRow = ({ icon, label, value, link }: { icon: React.ReactNode; label: string; value: string; link?: boolean }) => (
+  <div className="flex min-h-12 items-center gap-2.5 px-4 py-2">
+    <span className="shrink-0 text-s4-sky" aria-hidden="true">
+      {icon}
+    </span>
+    <span className="flex-1 text-[15px] text-s4-lilac/80">{label}</span>
+    <span className={cn("min-w-0 truncate text-right text-base font-semibold", link ? "text-s4-sky" : "text-white")}>{value}</span>
+    {link && <ChevronRight size={16} className="-mr-1 shrink-0 text-s4-lilac/50" aria-hidden="true" />}
+  </div>
 );

@@ -1,3 +1,5 @@
+import { PlayerAvatar } from "@/season4/components/s4/PlayerAvatar";
+import { usePeopleProfiles } from "@/season4/data/profiles";
 import { matchDayLabel, matchStartTime } from "@/season4/lib/matchSchedule";
 import { useEffect, useMemo, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -675,6 +677,7 @@ const PerfRow = ({ icon, name, team, value, sub, highlight, onOpen }: { icon: st
 const SquadList = ({ title, squad, onPlayer }: { title: string; squad: Player[]; onPlayer: (p: Player) => void }) => {
   const order = (p: Player) => (p.role === "Captain" ? 0 : p.role === "Vice-Captain" ? 1 : 2);
   const sorted = [...squad].sort((a, b) => order(a) - order(b));
+  const profiles = usePeopleProfiles();
   return (
     <section>
       <SectionLabel>{title}</SectionLabel>
@@ -684,8 +687,14 @@ const SquadList = ({ title, squad, onPlayer }: { title: string; squad: Player[];
         <ul>
           {sorted.map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => onPlayer(p)} className="flex min-h-[56px] w-full items-center justify-between border-b border-white/10 px-1 py-3 text-left text-[17px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                {p.name}
+              <button type="button" onClick={() => onPlayer(p)} className="flex min-h-[56px] w-full items-center gap-3 border-b border-white/10 px-1 py-2.5 text-left text-[17px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <PlayerAvatar
+                  name={p.name}
+                  photoUrl={profiles.data?.get(p.id)?.photo_url}
+                  className="h-10 w-10 bg-[linear-gradient(135deg,rgba(45,85,255,0.35),rgba(138,63,224,0.35))]"
+                  textClassName="text-sm font-extrabold text-s4-lilac"
+                />
+                <span className="min-w-0 flex-1">{p.name}</span>
                 {p.role === "Captain" && <Tag className="bg-s4-gold/20 text-s4-gold">C</Tag>}
                 {p.role === "Vice-Captain" && <Tag className="bg-s4-violet/25 text-s4-lilac">VC</Tag>}
               </button>
