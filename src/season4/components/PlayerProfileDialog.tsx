@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ChevronLeft, Instagram, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight, History, Instagram, MapPin } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 import { auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
 import { supabase } from "@/season4/data/client";
@@ -251,7 +251,7 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
                 />
               </span>
               <DialogPrimitive.Title className="mt-3 font-display text-[30px] font-extrabold leading-tight">{player.name}</DialogPrimitive.Title>
-              {profile?.nickname && <p className="mt-1 text-lg font-semibold text-s4-sky">"{profile.nickname}"</p>}
+              {profile?.nickname && <p className="mt-0.5 text-lg font-semibold text-s4-sky">"{profile.nickname}"</p>}
               <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
                 {player.teams?.logo_url && (
                   <img src={player.teams.logo_url} alt="" width={26} height={26} className="h-[26px] w-[26px] rounded-full object-cover" />
@@ -263,26 +263,25 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
                   </span>
                 )}
               </div>
-              {(profile?.city || profile?.s3_team_name || insta) && (
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-base text-s4-lilac">
-                  {profile?.city && (
-                    <span className="inline-flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{profile.city}</span>
-                  )}
-                  {profile?.s3_team_name && <span>Season 3: {profile.s3_team_name}</span>}
-                  {insta && profile?.instagram_url && (
-                    <a
-                      href={profile.instagram_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/25 px-4 font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      <Instagram size={18} aria-hidden="true" />
-                      {insta}
-                    </a>
-                  )}
-                </div>
-              )}
             </header>
+
+            {/* Details from the players' form; each row only when it was filled in */}
+            {(profile?.city || profile?.s3_team_name || insta) && (
+              <div className="mx-4 mb-4 divide-y divide-white/10 overflow-hidden rounded-[18px] border border-transparent [background:linear-gradient(#131038,#131038)_padding-box,linear-gradient(120deg,rgba(45,85,255,0.7),rgba(138,63,224,0.5),rgba(224,35,78,0.7))_border-box]">
+                {profile?.city && <DetailRow icon={<MapPin size={20} />} label="City" value={profile.city} />}
+                {profile?.s3_team_name && <DetailRow icon={<History size={20} />} label="Season 3 team" value={profile.s3_team_name} />}
+                {insta && profile?.instagram_url && (
+                  <a
+                    href={profile.instagram_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                  >
+                    <DetailRow icon={<Instagram size={20} />} label="Instagram" value={insta} link />
+                  </a>
+                )}
+              </div>
+            )}
 
             {/* Season 3 + Season 4 for returning players */}
             {s3 && (
@@ -502,4 +501,15 @@ const RowsSkeleton = () => (
 
 const EmptyNote = ({ children }: { children: React.ReactNode }) => (
   <p className="px-1 py-4 text-base leading-relaxed text-s4-lilac/80">{children}</p>
+);
+
+const DetailRow = ({ icon, label, value, link }: { icon: React.ReactNode; label: string; value: string; link?: boolean }) => (
+  <div className="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-s4-violet/20 text-s4-lilac" aria-hidden="true">
+      {icon}
+    </span>
+    <span className="flex-1 text-base text-s4-lilac">{label}</span>
+    <span className={cn("min-w-0 truncate text-right text-[17px] font-bold", link ? "text-s4-sky" : "text-white")}>{value}</span>
+    {link && <ChevronRight size={18} className="shrink-0 text-s4-lilac/60" aria-hidden="true" />}
+  </div>
 );
