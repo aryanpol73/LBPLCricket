@@ -1,0 +1,1 @@
+create policy "Admins can view s4 player photos" on storage.objects for select to authenticated using (bucket_id = 's4-player-photos' and public.has_role(auth.uid(), 'admin'));

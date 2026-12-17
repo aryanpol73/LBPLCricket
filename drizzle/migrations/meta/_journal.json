@@ -57,6 +57,13 @@
       "when": 1797524901311,
       "tag": "0007_restrict_s4_player_photo_storage_listing",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797525174857,
+      "tag": "0008_admin_view_s4_player_photos",
+      "breakpoints": true
     }
   ]
 }
