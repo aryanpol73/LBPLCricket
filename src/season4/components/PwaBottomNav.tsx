@@ -267,14 +267,8 @@ export default function PwaBottomNav() {
         </div>
 
         {/* Developer Credit Bar */}
-        <div
-          className="py-1.5 border-t border-border/20"
-          style={{
-            background: "linear-gradient(to bottom, #0D0B2A, #0D0B2A)",
-            paddingBottom: "env(safe-area-inset-bottom, 0px)",
-          }}
-        >
-          <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[11px] font-medium tracking-wide text-s4-lilac/80">
+        <div className="s4-credit-bar py-1.5" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+          <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[11px] font-medium tracking-wide text-white/85">
             Designed & Developed by
             <span className="s4-credit-name font-bold">Aryan Pol</span>
           </p>

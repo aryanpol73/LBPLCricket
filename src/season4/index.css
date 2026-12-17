@@ -863,8 +863,24 @@ html.tv-mode .tv-focusable:focus-visible {
 
 /* "Designed & Developed by" credit: the owner's name in the aurora colours */
 .s4-credit-name {
-  background: linear-gradient(90deg, #7fb2ff, #dccfff 45%, #ff9aae);
+  background: linear-gradient(90deg, #a9ccff, #ffffff 45%, #ffb3c2);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Footer credit bar: an aurora band (blue, violet, ruby) with a glowing top edge */
+.s4-credit-bar {
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(45, 85, 255, 0.32), rgba(138, 63, 224, 0.3) 50%, rgba(224, 35, 78, 0.32)),
+    #0d0b2a;
+}
+.s4-credit-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, #2d55ff, #8a3fe0 50%, #e0234e);
+  box-shadow: 0 0 10px rgba(138, 63, 224, 0.8);
 }
