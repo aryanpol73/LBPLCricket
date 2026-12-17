@@ -10,6 +10,7 @@ import { PlayerAvatar } from "@/season4/components/s4/PlayerAvatar";
 import { PROFILE_COLUMNS, PROFILES_KEY, removePhoto, savePhoto, type PersonProfile } from "@/season4/data/profiles";
 import { instagramHandle, instagramUrl } from "@/season4/lib/profile";
 import { Field, fieldClass, errorText, type S4Team } from "./adminUi";
+import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 
 type Draft = { full_name: string; nickname: string; s3_team_name: string; city: string; instagram: string };
 type Membership = { person_id: string; team_id: string };
@@ -156,7 +157,7 @@ export const ProfilesAdmin = ({ teams }: { teams: S4Team[] }) => {
             <button type="button" onClick={() => open(p)} className="flex min-h-16 w-full items-center gap-3 rounded-lg border border-border bg-background/40 p-3 text-left transition-colors hover:border-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <PlayerAvatar name={p.full_name} photoUrl={p.photo_url} className="h-12 w-12 bg-primary/20" textClassName="text-base font-bold" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{p.full_name}{p.nickname ? <span className="text-muted-foreground"> · "{p.nickname}"</span> : null}</span>
+                <span className="block truncate font-medium"><OwnerName name={p.full_name} />{p.nickname ? <span className="text-muted-foreground"> · "{p.nickname}"</span> : null}</span>
                 <span className="block truncate text-xs text-muted-foreground">
                   {teamName(teamOf(p.id)) ?? "No team"} · {p.photo_url ? "Photo added" : "No photo yet"}
                 </span>
@@ -170,7 +171,7 @@ export const ProfilesAdmin = ({ teams }: { teams: S4Team[] }) => {
 
       <Dialog open={!!current} onOpenChange={(o) => !o && close()}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          <DialogHeader><DialogTitle>{current?.full_name}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{current ? <OwnerName name={current.full_name} /> : null}</DialogTitle></DialogHeader>
           {current && draft ? (
             <div className="space-y-4">
               <div className="flex flex-col items-center gap-3">

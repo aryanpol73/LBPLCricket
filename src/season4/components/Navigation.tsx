@@ -101,9 +101,9 @@ export const Navigation = () => {
                     ))}
                   </div>
                   <div className="pb-6 pt-4 border-t border-secondary/20">
-                    <p className="text-center text-sm text-white/70">
-                      Designed & Developed by{" "}
-                      <span className="text-secondary font-medium">Aryan Pol</span>
+                    <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-sm font-medium tracking-wide text-s4-lilac/80">
+                      Designed & Developed by
+                      <span className="s4-credit-name font-bold">Aryan Pol</span>
                     </p>
                   </div>
                 </div>

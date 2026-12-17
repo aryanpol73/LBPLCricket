@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Palette, Bell, Info, Code, ChevronRight, Pin, ExternalLink, Share2, Trash2, RefreshCw, HelpCircle, Star, MessageSquare, Heart } from "lucide-react";
 import { toast } from "sonner";
 import AppRatingDialog from "@/season4/components/AppRatingDialog";
+import { APP_VERSION } from "@/season4/lib/owner";
 
 const SettingsHome = () => {
   const navigate = useNavigate();
@@ -203,7 +204,7 @@ const SettingsHome = () => {
           </div>
         ))}
         <p className="text-center text-xs text-muted-foreground pt-4">
-          LBPL Cricket · v1.1.2
+          LBPL Cricket · v{APP_VERSION}
         </p>
       </div>
 

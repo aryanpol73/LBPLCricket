@@ -11,6 +11,8 @@ import { ShareSave } from "@/season4/components/s4/ShareSave";
 import { PlayerAvatar } from "@/season4/components/s4/PlayerAvatar";
 import { usePeopleProfiles } from "@/season4/data/profiles";
 import { instagramHandle } from "@/season4/lib/profile";
+import { OwnerBadge } from "@/season4/components/s4/OwnerBadge";
+import { isOwner } from "@/season4/lib/owner";
 
 interface PlayerProfile {
   id: string;
@@ -251,6 +253,7 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
                 />
               </span>
               <DialogPrimitive.Title className="mt-3 font-display text-[30px] font-extrabold leading-tight">{player.name}</DialogPrimitive.Title>
+              {isOwner(player.name) && <OwnerBadge size="md" className="mt-2" />}
               {profile?.nickname && <p className="mt-0.5 text-base font-medium italic text-s4-sky">"{profile.nickname}"</p>}
               <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
                 {player.teams?.logo_url && (

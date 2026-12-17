@@ -20,6 +20,8 @@ import {
   type Scoring,
 } from "@/season4/data/liveScoringDb";
 import { Field, fieldClass, errorText, type S4Team } from "./adminUi";
+import { OwnerBadge, OwnerName } from "@/season4/components/s4/OwnerBadge";
+import { isOwner } from "@/season4/lib/owner";
 
 type Member = { team_id: string; role: string | null; person: { id: string; full_name: string } };
 
@@ -354,7 +356,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           return (
             <button key={p.id} type="button" disabled={busy || !!why} onClick={() => onPick(p.id)}
               className="flex min-h-14 flex-col items-start justify-center rounded-xl border border-border bg-background/40 px-4 text-left text-lg font-medium active:scale-[0.98] disabled:opacity-40">
-              {p.full_name}
+              <span>{p.full_name}{isOwner(p.full_name.split(" · ")[0]) && <OwnerBadge className="ml-1.5" />}</span>
               {why ? <span className="text-xs font-normal text-muted-foreground">{why}</span> : null}
             </button>
           );
@@ -484,11 +486,11 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
       <div className="space-y-2">
         {[crease.striker_id, crease.non_striker_id].map((id, i) => (
           <div key={id ?? i} className={cn("flex min-h-14 items-center justify-between rounded-xl border px-4", i === 0 ? "border-s4-sky bg-s4-royal/25" : "border-border bg-background/40")}>
-            <span className="flex items-center gap-2 text-lg font-semibold">{i === 0 ? <CircleDot className="size-5 text-s4-sky" aria-label="On strike" /> : <span className="size-5" />}{name(id)}</span>
+            <span className="flex items-center gap-2 text-lg font-semibold">{i === 0 ? <CircleDot className="size-5 text-s4-sky" aria-label="On strike" /> : <span className="size-5" />}<OwnerName name={name(id)} /></span>
             <span className="text-lg tabular-nums">{stat(id)}</span>
           </div>
         ))}
-        <p className="px-1 text-base text-muted-foreground">Bowling: <b className="text-foreground">{name(crease.bowler_id)}</b> {bowlerFig(crease.bowler_id)}</p>
+        <p className="px-1 text-base text-muted-foreground">Bowling: <b className="text-foreground"><OwnerName name={name(crease.bowler_id)} /></b> {bowlerFig(crease.bowler_id)}</p>
       </div>
 
       <div>
@@ -598,7 +600,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
                 {squadOf(bowling).map((p) => (
                   <button key={p.id} type="button" className={cn("min-h-12 rounded-xl border px-3 text-left text-base", wicket.fielderId === p.id ? "border-s4-ruby bg-s4-ruby/30" : "border-border bg-background/50")}
                     onClick={() => setWicket({ ...wicket, fielderId: p.id })}>
-                    {p.full_name}{p.id === crease.bowler_id ? " (bowler)" : ""}
+                    <OwnerName name={p.full_name} />{p.id === crease.bowler_id ? " (bowler)" : ""}
                   </button>
                 ))}
               </div>

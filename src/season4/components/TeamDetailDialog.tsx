@@ -13,6 +13,7 @@ import { supabase } from "@/season4/data/client";
 import { SEASON } from "@/season4/config/season";
 import { getMatchPhase, getMatchStyle } from "@/season4/lib/matchUtils";
 import { cn } from "@/lib/utils";
+import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 
 interface Player {
   id: string;
@@ -277,7 +278,7 @@ const PlayerRow = ({ player, sub, tag, onOpen }: { player: Player; sub?: string;
         )}
       />
       <span className="min-w-0 flex-1">
-        <span className={cn("block text-[17px] leading-snug", sub ? "font-bold" : "font-semibold")}>{player.name}</span>
+        <span className={cn("block text-[17px] leading-snug", sub ? "font-bold" : "font-semibold")}><OwnerName name={player.name} /></span>
         {sub && <span className="block text-[13px] text-s4-lilac/70">{sub}</span>}
       </span>
       {tag ? (
