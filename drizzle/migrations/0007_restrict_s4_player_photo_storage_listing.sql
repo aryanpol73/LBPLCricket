@@ -1,0 +1,1 @@
+drop policy "Anyone can view s4 player photos" on storage.objects;
