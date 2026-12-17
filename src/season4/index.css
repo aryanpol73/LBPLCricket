@@ -869,18 +869,23 @@ html.tv-mode .tv-focusable:focus-visible {
   color: transparent;
 }
 
-/* Footer credit bar: an aurora band (blue, violet, ruby) with a glowing top edge */
-.s4-credit-bar {
-  position: relative;
+/* Bottom navigation bar: deep aurora (blue -> violet -> ruby under a dark veil) */
+.s4-nav-aurora {
   background:
-    linear-gradient(90deg, rgba(45, 85, 255, 0.32), rgba(138, 63, 224, 0.3) 50%, rgba(224, 35, 78, 0.32)),
-    #0d0b2a;
+    linear-gradient(rgba(13, 11, 42, 0.86), rgba(13, 11, 42, 0.86)),
+    linear-gradient(100deg, #2d55ff 0%, #6a3bf0 35%, #b42fb0 65%, #e0234e 100%);
 }
-.s4-credit-bar::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(90deg, #2d55ff, #8a3fe0 50%, #e0234e);
-  box-shadow: 0 0 10px rgba(138, 63, 224, 0.8);
+/* Active page in the bottom bar: dark tile with a glowing aurora edge */
+.s4-nav-active {
+  background:
+    linear-gradient(#2a1f63, #2a1f63) padding-box,
+    linear-gradient(120deg, #2d55ff, #8a3fe0, #e0234e) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 0 14px -3px rgba(138, 63, 224, 0.9);
+}
+/* Footer credit bar: aurora band, a little lighter than the bottom bar */
+.s4-credit-bar {
+  background:
+    linear-gradient(rgba(13, 11, 42, 0.42), rgba(13, 11, 42, 0.42)),
+    linear-gradient(100deg, #2d55ff 0%, #6a3bf0 35%, #b42fb0 65%, #e0234e 100%);
 }

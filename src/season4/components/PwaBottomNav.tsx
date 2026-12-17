@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Home, Calendar, Users, Menu, Trophy, Image, BarChart3, Award } from "lucide-react";
 import { FEATURES } from "@/season4/config/features";
 import MoreSheet from "@/season4/components/MoreSheet";
+import { APP_VERSION } from "@/season4/lib/owner";
 
 interface NavItem {
   label: string;
@@ -173,14 +174,8 @@ export default function PwaBottomNav() {
 
         {/* Main nav bar — modern glass + subtle gold top border */}
         <div
-          className="relative flex items-stretch justify-around px-2 pt-2 pb-1.5 border-t border-secondary/15"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(13, 11, 42, 0.92) 0%, rgba(13, 11, 42, 0.96) 100%)",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
-            boxShadow: "0 -8px 32px rgba(0, 0, 0, 0.5)",
-          }}
+          className="s4-nav-aurora relative flex items-stretch justify-around gap-1 px-1.5 pt-1.5 pb-1.5 border-t border-white/10"
+          style={{ boxShadow: "0 -8px 32px rgba(0, 0, 0, 0.5)" }}
         >
           {navItems.map((item) => {
             const active = isActive(item.path);
@@ -196,17 +191,15 @@ export default function PwaBottomNav() {
               >
                 {/* Active pill background */}
                 <span
-                  className={`absolute top-1 h-9 w-12 rounded-full transition-all duration-300 ${
-                    active
-                      ? "bg-s4-raised scale-100 opacity-100 shadow-[0_0_0_1px_hsl(var(--s4-lilac)/0.4),0_0_16px_-3px_hsl(var(--s4-violet)/0.8)]"
-                      : "bg-transparent scale-75 opacity-0"
+                  className={`absolute inset-0 rounded-2xl transition-all duration-300 ${
+                    active ? "s4-nav-active scale-100 opacity-100" : "scale-90 opacity-0"
                   }`}
                 />
                 <div className="relative z-10">
                   <Icon
                     size={22}
                     className={`transition-colors duration-200 ${
-                      active ? "text-s4-lilac" : "text-muted-foreground group-hover:text-s4-lilac/80"
+                      active ? "text-white" : "text-white/70 group-hover:text-white"
                     }`}
                     strokeWidth={active ? 2.5 : 2}
                   />
@@ -215,18 +208,12 @@ export default function PwaBottomNav() {
                   )}
                 </div>
                 <span
-                  className={`relative z-10 text-[10px] mt-0.5 font-medium transition-colors duration-200 ${
-                    active ? "text-s4-lilac" : "text-muted-foreground group-hover:text-s4-lilac/80"
+                  className={`relative z-10 text-[11px] mt-0.5 font-semibold transition-colors duration-200 ${
+                    active ? "text-white" : "text-white/70 group-hover:text-white"
                   }`}
                 >
                   {item.label}
                 </span>
-                {/* Active indicator dot */}
-                <span
-                  className={`absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-gradient-aurora transition-all duration-300 ${
-                    active ? "opacity-100 scale-100" : "opacity-0 scale-0"
-                  }`}
-                />
               </button>
             );
           })}
@@ -238,39 +225,33 @@ export default function PwaBottomNav() {
             className="group relative flex flex-col items-center justify-center flex-1 min-h-[52px] py-1.5 transition-transform duration-200 active:scale-90"
           >
             <span
-              className={`absolute top-1 h-9 w-12 rounded-full transition-all duration-300 ${
-                isMoreActive || moreOpen
-                  ? "bg-s4-raised scale-100 opacity-100 shadow-[0_0_0_1px_hsl(var(--s4-lilac)/0.4),0_0_16px_-3px_hsl(var(--s4-violet)/0.8)]"
-                  : "bg-transparent scale-75 opacity-0"
+              className={`absolute inset-0 rounded-2xl transition-all duration-300 ${
+                isMoreActive || moreOpen ? "s4-nav-active scale-100 opacity-100" : "scale-90 opacity-0"
               }`}
             />
             <Menu
               size={22}
               className={`relative z-10 transition-colors duration-200 ${
-                isMoreActive || moreOpen ? "text-s4-lilac" : "text-muted-foreground group-hover:text-s4-lilac/80"
+                isMoreActive || moreOpen ? "text-white" : "text-white/70 group-hover:text-white"
               }`}
               strokeWidth={isMoreActive || moreOpen ? 2.5 : 2}
             />
             <span
-              className={`relative z-10 text-[10px] mt-0.5 font-medium transition-colors duration-200 ${
-                isMoreActive || moreOpen ? "text-s4-lilac" : "text-muted-foreground group-hover:text-s4-lilac/80"
+              className={`relative z-10 text-[11px] mt-0.5 font-semibold transition-colors duration-200 ${
+                isMoreActive || moreOpen ? "text-white" : "text-white/70 group-hover:text-white"
               }`}
             >
               More
             </span>
-            <span
-              className={`absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-gradient-aurora transition-all duration-300 ${
-                isMoreActive || moreOpen ? "opacity-100 scale-100" : "opacity-0 scale-0"
-              }`}
-            />
           </button>
         </div>
 
         {/* Developer Credit Bar */}
         <div className="s4-credit-bar py-1.5" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
-          <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[11px] font-medium tracking-wide text-white/85">
+          <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[11px] font-medium tracking-wide text-white/80">
             Designed & Developed by
-            <span className="s4-credit-name font-bold">Aryan Pol</span>
+            <span className="font-bold text-white">Aryan Pol</span>
+            <span className="rounded-full bg-white/90 px-1.5 text-[10px] font-bold text-[#6A2FC8]">v{APP_VERSION}</span>
           </p>
         </div>
       </nav>
