@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Code, User, Lightbulb, Layers } from "lucide-react";
+import { OwnerBadge } from "@/season4/components/s4/OwnerBadge";
 
 const SettingsDeveloper = () => {
   const navigate = useNavigate();
@@ -47,6 +48,7 @@ const SettingsDeveloper = () => {
               <Code size={40} className="text-white" />
             </div>
             <h2 className="text-2xl font-bold text-white">Aryan Pol</h2>
+            <OwnerBadge size="md" className="mt-2" />
             <p className="text-s4-lilac font-medium mt-1">AI Product Developer</p>
           </div>
 

@@ -860,3 +860,11 @@ html.tv-mode .tv-focusable:focus-visible {
     radial-gradient(70% 420px at 50% 8700px, rgba(138, 63, 224, 0.32), transparent 75%),
     #0D0B2A;
 }
+
+/* "Designed & Developed by" credit: the owner's name in the aurora colours */
+.s4-credit-name {
+  background: linear-gradient(90deg, #7fb2ff, #dccfff 45%, #ff9aae);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

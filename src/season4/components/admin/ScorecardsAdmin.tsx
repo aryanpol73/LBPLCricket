@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ballsToOvers, oversToBalls } from "@/season4/lib/overs";
 import { STAT_ROW_KEY, buildStatRow, emptyStatForm, statRowToForm, type StatForm } from "@/season4/lib/statRow";
 import { Field, fieldClass, errorText, wholeNumber, type S4Team } from "./adminUi";
+import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 
 type Innings = { runs: string; wickets: string; overs: string; extras: string };
 type ResultForm = { status: string; toss_text: string; result_text: string; winner_id: string; player_of_match_id: string; a: Innings; b: Innings };
@@ -231,7 +232,7 @@ export const ScorecardsAdmin = ({ teams }: { teams: S4Team[] }) => {
               return (
                 <li key={p.person_id} className="flex items-center gap-3 rounded-lg border border-border bg-background/40 p-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{p.name}</p>
+                    <p className="truncate font-medium"><OwnerName name={p.name} /></p>
                     <p className="text-xs text-muted-foreground">
                       {r
                         ? [r.batted ? `${r.bat_runs}${r.is_out ? "" : "*"} (${r.bat_balls})` : "did not bat", r.bowl_balls > 0 ? `${r.bowl_wickets}/${r.bowl_runs} (${ballsToOvers(r.bowl_balls)})` : null, r.catches + r.stumpings + r.run_outs > 0 ? `C ${r.catches} · St ${r.stumpings} · RO ${r.run_outs}` : null].filter(Boolean).join(" · ")

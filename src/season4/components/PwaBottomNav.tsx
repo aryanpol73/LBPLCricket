@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Home, Calendar, Users, Menu, Trophy, Image, BarChart3, Award } from "lucide-react";
 import { FEATURES } from "@/season4/config/features";
 import MoreSheet from "@/season4/components/MoreSheet";
+import { OwnerBadge } from "@/season4/components/s4/OwnerBadge";
 
 interface NavItem {
   label: string;
@@ -274,9 +275,10 @@ export default function PwaBottomNav() {
             paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
         >
-          <p className="text-center text-[11px] text-muted-foreground font-medium tracking-wide">
-            Designed & Developed by{" "}
-            <span className="text-s4-lilac font-semibold">Aryan Pol</span>
+          <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[11px] font-medium tracking-wide text-s4-lilac/80">
+            Designed & Developed by
+            <span className="s4-credit-name font-bold">Aryan Pol</span>
+            <OwnerBadge />
           </p>
         </div>
       </nav>

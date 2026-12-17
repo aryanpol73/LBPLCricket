@@ -9,6 +9,7 @@ import { ACTIVE_YEAR, SEASON } from "@/season4/config/season";
 
 const lbplLogo = ACTIVE_YEAR === 2026 ? season3Logo : season4Logo;
 import { FEATURES } from "@/season4/config/features";
+import { OwnerBadge } from "@/season4/components/s4/OwnerBadge";
 
 const allNavLinks = [
   { href: "#home", label: "Home" },
@@ -101,9 +102,10 @@ export const Navigation = () => {
                     ))}
                   </div>
                   <div className="pb-6 pt-4 border-t border-secondary/20">
-                    <p className="text-center text-sm text-white/70">
-                      Designed & Developed by{" "}
-                      <span className="text-secondary font-medium">Aryan Pol</span>
+                    <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-sm font-medium tracking-wide text-s4-lilac/80">
+                      Designed & Developed by
+                      <span className="s4-credit-name font-bold">Aryan Pol</span>
+                      <OwnerBadge />
                     </p>
                   </div>
                 </div>

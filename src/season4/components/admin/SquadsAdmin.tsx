@@ -7,6 +7,7 @@ import { Card } from "@/season4/components/ui/card";
 import { Button } from "@/season4/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, fieldClass, errorText, type S4Team } from "./adminUi";
+import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 
 const ROLES = ["Batsman", "Bowler", "All-Rounder", "Wicket Keeper", "Captain", "Vice-Captain"];
 
@@ -159,7 +160,7 @@ export const SquadsAdmin = ({ teams }: { teams: S4Team[] }) => {
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 truncate font-medium">
                     {m.is_key_player ? <Star className="size-4 shrink-0 text-s4-gold" aria-label="Key player" /> : null}
-                    <span className="truncate">{m.person.full_name}</span>
+                    <span className="truncate"><OwnerName name={m.person.full_name} /></span>
                   </p>
                   <p className="text-xs text-muted-foreground">{m.role || "No role set"} · {m.person.s3_player_id ? "Returning from Season 3" : "New in Season 4"}</p>
                 </div>

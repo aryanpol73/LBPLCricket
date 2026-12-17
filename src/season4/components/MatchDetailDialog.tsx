@@ -18,6 +18,7 @@ import { SEASON, SEASON4_PREVIEW } from "@/season4/config/season";
 import { cn } from "@/lib/utils";
 import { ShareSave } from "@/season4/components/s4/ShareSave";
 import type { CardContent } from "@/season4/lib/shareCard";
+import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 
 interface Player {
   id: string;
@@ -563,7 +564,7 @@ const InningsView = ({
             <tr key={i} className="border-t border-white/10 align-top">
               <td className="py-2.5 pl-1">
                 <button type="button" onClick={() => onPlayer(b.player_name, b.player_id)} className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                  <span className="text-[15px] font-bold underline-offset-4 hover:underline">{p.name}</span>
+                  <span className="text-[15px] font-bold underline-offset-4 hover:underline"><OwnerName name={p.name} /></span>
                   {p.captain && <Tag className="bg-s4-gold/20 text-s4-gold">C</Tag>}
                   {p.keeper && <Tag className="bg-s4-sky/20 text-s4-sky">WK</Tag>}
                   <span className={cn("mt-0.5 block text-xs leading-snug", notOut ? "text-[#3DDC97]" : "text-s4-lilac/55")}>{how || "—"}</span>
@@ -601,7 +602,7 @@ const InningsView = ({
           {yetToBat.map((p, i) => (
             <span key={p.id}>
               <button type="button" onClick={() => onPlayer(p.name, p.id)} className="font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                {p.name}
+                <OwnerName name={p.name} />
               </button>
               {i < yetToBat.length - 1 ? <span className="text-s4-lilac/50">, </span> : null}
             </span>
@@ -626,7 +627,7 @@ const InningsView = ({
             <tr key={i} className="border-t border-white/10">
               <td className="py-3 pl-1">
                 <button type="button" onClick={() => onPlayer(w.player_name, w.player_id)} className="text-left text-[15px] font-bold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                  {parseName(w.player_name).name}
+                  <OwnerName name={parseName(w.player_name).name} />
                 </button>
               </td>
               <td className="py-3 text-right text-[15px] text-s4-lilac/80">{w.overs}</td>
@@ -694,7 +695,7 @@ const SquadList = ({ title, squad, onPlayer }: { title: string; squad: Player[];
                   className="h-10 w-10 bg-[linear-gradient(135deg,rgba(45,85,255,0.35),rgba(138,63,224,0.35))]"
                   textClassName="text-sm font-extrabold text-s4-lilac"
                 />
-                <span className="min-w-0 flex-1">{p.name}</span>
+                <span className="min-w-0 flex-1"><OwnerName name={p.name} /></span>
                 {p.role === "Captain" && <Tag className="bg-s4-gold/20 text-s4-gold">C</Tag>}
                 {p.role === "Vice-Captain" && <Tag className="bg-s4-violet/25 text-s4-lilac">VC</Tag>}
               </button>

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { PlayerProfileDialog } from "@/season4/components/PlayerProfileDialog";
 import { SEASON } from "@/season4/config/season";
+import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 
 interface Player {
   id: string;
@@ -170,7 +171,7 @@ const StatCard = ({ rank, player, statType, onPlayerClick }: StatCardProps) => {
 
         {/* Player Info */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-white truncate hover:text-s4-lilac transition-colors">{player.name}</h3>
+          <h3 className="font-semibold text-white truncate hover:text-s4-lilac transition-colors"><OwnerName name={player.name} /></h3>
           <p className="text-xs text-muted-foreground truncate">{player.team_name ?? 'Unknown Team'}</p>
         </div>
 
@@ -216,7 +217,7 @@ const FieldingCard = ({ rank, stats, onPlayerClick }: FieldingCardProps) => {
 
         {/* Player Info */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-white truncate hover:text-s4-lilac transition-colors">{stats.name}</h3>
+          <h3 className="font-semibold text-white truncate hover:text-s4-lilac transition-colors"><OwnerName name={stats.name} /></h3>
           <p className="text-xs text-muted-foreground">Fielder</p>
         </div>
 

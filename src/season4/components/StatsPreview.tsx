@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/u
 import { cn } from "@/lib/utils";
 import { Button } from "@/season4/components/ui/button";
 import { Link } from "react-router-dom";
+import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 
 interface Player {
   id: string;
@@ -59,7 +60,7 @@ const TopPlayerCard = ({ rank, name, teamName, value, label, isFirst }: {
           {rank <= 3 ? <Trophy className="w-4 h-4" /> : rank}
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-white text-sm truncate">{name}</h4>
+          <h4 className="font-semibold text-white text-sm truncate"><OwnerName name={name} /></h4>
           <p className="text-[10px] text-muted-foreground truncate">{teamName}</p>
         </div>
         <div className="text-right">
