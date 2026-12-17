@@ -295,33 +295,6 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
               )}
             </div>
 
-            {(() => {
-              const seasonLabel = !s3 || season === "4" ? "Season 4" : season === "3" ? "Season 3" : "Seasons 3 + 4";
-              const best = bestBat && bestBat.runs > 0 ? `${bestBat.runs}${bestBat.notOut ? "*" : ""}` : null;
-              const lines = [
-                `🏏 ${player.name}${player.teams?.name ? ` (${player.teams.name})` : ""} · LBPL ${seasonLabel}`,
-                `Matches ${fig.matches} · Runs ${fig.runs} · Wickets ${fig.wickets}`,
-                best ? `Best score ${best}` : null,
-              ].filter(Boolean);
-              return (
-                <ShareSave
-                  className="mx-4 mt-3"
-                  text={lines.join("\n")}
-                  card={{
-                    kicker: `LBPL ${seasonLabel}`,
-                    title: player.name,
-                    subtitle: [player.teams?.name, tag].filter(Boolean).join(" · ") || undefined,
-                    rows: [
-                      { label: "Matches", value: String(fig.matches) },
-                      { label: "Runs", value: String(fig.runs), note: fig.sr ? `Strike rate ${fig.sr.toFixed(1)}` : undefined },
-                      { label: "Wickets", value: String(fig.wickets), note: fig.econ ? `Economy ${fig.econ.toFixed(2)}` : undefined },
-                      ...(best ? [{ label: "Best score", value: best }] : []),
-                    ],
-                  }}
-                />
-              );
-            })()}
-
             <Tabs value={tab} onValueChange={setTab} className="mt-4 px-4">
               <TabsList className={auroraSwitchList}>
                 <TabsTrigger value="batting" className={auroraSwitchTrigger}>
@@ -382,6 +355,37 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
                 )}
               </TabsContent>
             </Tabs>
+
+            {/* Sharing comes last: the figures come first */}
+            <section className="mt-8 border-t border-white/10 pt-5" aria-label="Share this player">
+              <p className="mx-4 mb-3 text-base font-semibold text-s4-lilac">Share these figures</p>
+              {(() => {
+                const seasonLabel = !s3 || season === "4" ? "Season 4" : season === "3" ? "Season 3" : "Seasons 3 + 4";
+                const best = bestBat && bestBat.runs > 0 ? `${bestBat.runs}${bestBat.notOut ? "*" : ""}` : null;
+                const lines = [
+                  `🏏 ${player.name}${player.teams?.name ? ` (${player.teams.name})` : ""} · LBPL ${seasonLabel}`,
+                  `Matches ${fig.matches} · Runs ${fig.runs} · Wickets ${fig.wickets}`,
+                  best ? `Best score ${best}` : null,
+                ].filter(Boolean);
+                return (
+                  <ShareSave
+                    className="mx-4"
+                    text={lines.join("\n")}
+                    card={{
+                      kicker: `LBPL ${seasonLabel}`,
+                      title: player.name,
+                      subtitle: [player.teams?.name, tag].filter(Boolean).join(" · ") || undefined,
+                      rows: [
+                        { label: "Matches", value: String(fig.matches) },
+                        { label: "Runs", value: String(fig.runs), note: fig.sr ? `Strike rate ${fig.sr.toFixed(1)}` : undefined },
+                        { label: "Wickets", value: String(fig.wickets), note: fig.econ ? `Economy ${fig.econ.toFixed(2)}` : undefined },
+                        ...(best ? [{ label: "Best score", value: best }] : []),
+                      ],
+                    }}
+                  />
+                );
+              })()}
+            </section>
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
