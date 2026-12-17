@@ -7,6 +7,7 @@ import { SquadsAdmin } from "@/season4/components/admin/SquadsAdmin";
 import { FixturesAdmin } from "@/season4/components/admin/FixturesAdmin";
 import { PointsAdmin } from "@/season4/components/admin/PointsAdmin";
 import { ScorecardsAdmin } from "@/season4/components/admin/ScorecardsAdmin";
+import { LiveScoringAdmin } from "@/season4/components/admin/LiveScoringAdmin";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +16,7 @@ import { supabase } from "@/season4/data/client";
 import { supabase as database } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 
-const TABS = ["squads", "fixtures", "points", "scorecards", "gallery"] as const;
+const TABS = ["squads", "fixtures", "live", "points", "scorecards", "gallery"] as const;
 
 const Admin = () => {
   // The open tab lives in the address, so a refresh or the back button keeps the admin's place
@@ -145,6 +146,7 @@ const Admin = () => {
             <TabsList className="h-12 w-max">
               <TabsTrigger value="squads" className="h-10 px-4">Squads</TabsTrigger>
               <TabsTrigger value="fixtures" className="h-10 px-4">Fixtures</TabsTrigger>
+              <TabsTrigger value="live" className="h-10 px-4">Live Scoring</TabsTrigger>
               <TabsTrigger value="points" className="h-10 px-4">Points</TabsTrigger>
               <TabsTrigger value="scorecards" className="h-10 px-4">Scorecards</TabsTrigger>
               <TabsTrigger value="gallery" className="h-10 px-4">Gallery</TabsTrigger>
@@ -153,6 +155,7 @@ const Admin = () => {
 
           <TabsContent value="squads"><SquadsAdmin teams={teams.data ?? []} /></TabsContent>
           <TabsContent value="fixtures"><FixturesAdmin teams={teams.data ?? []} /></TabsContent>
+          <TabsContent value="live"><LiveScoringAdmin teams={teams.data ?? []} /></TabsContent>
           <TabsContent value="points"><PointsAdmin teams={teams.data ?? []} /></TabsContent>
           <TabsContent value="scorecards"><ScorecardsAdmin teams={teams.data ?? []} /></TabsContent>
 
