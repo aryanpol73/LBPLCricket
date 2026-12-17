@@ -6,45 +6,15 @@ import { supabase } from "@/season4/data/client";
 import { TeamLogo } from "@/season4/components/s4/TeamLogo";
 import { AuroraHeader, auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
 import { cn } from "@/lib/utils";
-
-interface PointsEntry {
-  id: string;
-  team_id: string;
-  team_name: string | null;
-  group_name: string | null;
-  round: number | null;
-  matches_played: number | null;
-  wins: number | null;
-  losses: number | null;
-  ties: number | null;
-  points: number | null;
-  net_run_rate: number | null;
-}
-
-interface Team {
-  id: string;
-  name: string;
-  logo_url: string | null;
-}
-
-interface MatchRow {
-  match_no: number | null;
-  team_a_id: string;
-  team_b_id: string;
-  status: string | null;
-  winner_id: string | null;
-  round_no: number | null;
-}
+import { useStandings } from "@/season4/data/useStandings";
+import type { Result } from "@/season4/lib/standings";
 
 /**
  * How many teams from each group go through, per round.
- * Season 3: top 2 per group after Round 1, the group winner after Round 2.
- * Change these for Season 4 if the format changes.
+ * Season 4 (same as Season 3): top 2 per group after Round 1, the group winner after Round 2.
  */
 const QUALIFY_PER_GROUP: Record<number, number> = { 1: 2, 2: 1 };
 const DEFAULT_QUALIFY = 2;
-
-type Result = "W" | "L" | "T";
 
 interface Row {
   teamId: string;
@@ -62,88 +32,44 @@ interface Row {
 const formatNrr = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(2)}`;
 
 const PointsTable = () => {
-  const [entries, setEntries] = useState<PointsEntry[]>([]);
-  const [teams, setTeams] = useState<Team[]>([]);
-  const [matches, setMatches] = useState<MatchRow[]>([]);
+  const { rounds: standings, teams, loading } = useStandings();
   const [cricheroesUrl, setCricheroesUrl] = useState("");
-  const [loading, setLoading] = useState(true);
   const [round, setRound] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    const load = async () => {
-      const [pointsRes, teamsRes, matchesRes, settingRes] = await Promise.all([
-        supabase.from("points_table").select("*"),
-        supabase.from("teams").select("id, name, logo_url"),
-        supabase
-          .from("matches")
-          .select("match_no, team_a_id, team_b_id, status, winner_id, round_no")
-          .order("match_no", { ascending: true }),
-        supabase
-          .from("tournament_settings")
-          .select("setting_value")
-          .eq("setting_key", "cricheroes_points_table_url")
-          .maybeSingle(),
-      ]);
-      if (pointsRes.data) setEntries(pointsRes.data);
-      if (teamsRes.data) setTeams(teamsRes.data);
-      if (matchesRes.data) setMatches(matchesRes.data);
-      if (settingRes.data?.setting_value) setCricheroesUrl(settingRes.data.setting_value);
-      setLoading(false);
-    };
-    load();
+    supabase
+      .from("tournament_settings")
+      .select("setting_value")
+      .eq("setting_key", "cricheroes_points_table_url")
+      .maybeSingle()
+      .then(({ data }) => data?.setting_value && setCricheroesUrl(data.setting_value));
   }, []);
 
-  // round -> group -> sorted rows
+  // Worked out from the finished matches (lib/standings.ts), with names and logos added
   const rounds = useMemo(() => {
     const teamById = new Map(teams.map((t) => [t.id, t]));
-    const byRound = new Map<number, Map<string, Row[]>>();
-
-    for (const e of entries) {
-      const r = e.round ?? 1;
-      const g = e.group_name || "A";
-      const results = matches
-        .filter(
-          (m) =>
-            m.status === "completed" &&
-            (m.round_no ?? 1) === r &&
-            (m.team_a_id === e.team_id || m.team_b_id === e.team_id),
-        )
-        .map((m) => {
-          const opponentId = m.team_a_id === e.team_id ? m.team_b_id : m.team_a_id;
-          const result: Result = !m.winner_id ? "T" : m.winner_id === e.team_id ? "W" : "L";
-          return { result, opponent: teamById.get(opponentId)?.name || "TBD", matchNo: m.match_no };
-        });
-
-      const row: Row = {
-        teamId: e.team_id,
-        name: e.team_name || teamById.get(e.team_id)?.name || "TBD",
-        logo: teamById.get(e.team_id)?.logo_url ?? null,
-        p: e.matches_played ?? 0,
-        w: e.wins ?? 0,
-        l: e.losses ?? 0,
-        t: e.ties ?? 0,
-        pts: e.points ?? 0,
-        nrr: e.net_run_rate ?? 0,
-        results,
-      };
-      if (!byRound.has(r)) byRound.set(r, new Map());
-      const groups = byRound.get(r)!;
-      if (!groups.has(g)) groups.set(g, []);
-      groups.get(g)!.push(row);
-    }
-
-    return [...byRound.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([r, groups]) => ({
-        round: r,
-        groups: [...groups.entries()]
-          .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-          .map(([name, rows]) => ({
-            name,
-            rows: rows.sort((a, b) => b.pts - a.pts || b.w - a.w || b.nrr - a.nrr),
-          })),
-      }));
-  }, [entries, teams, matches]);
+    const name = (id: string) => teamById.get(id)?.name || "TBD";
+    return standings.map((r) => ({
+      round: r.round,
+      groups: r.groups.map((g) => ({
+        name: g.name,
+        rows: g.rows.map(
+          (s): Row => ({
+            teamId: s.teamId,
+            name: name(s.teamId),
+            logo: teamById.get(s.teamId)?.logo_url ?? null,
+            p: s.p,
+            w: s.w,
+            l: s.l,
+            t: s.t,
+            pts: s.pts,
+            nrr: s.nrr,
+            results: s.results.map((x) => ({ result: x.result, opponent: name(x.opponentId), matchNo: x.matchNo })),
+          }),
+        ),
+      })),
+    }));
+  }, [standings, teams]);
 
   const latestRound = rounds[rounds.length - 1]?.round;
 
@@ -175,7 +101,7 @@ const PointsTable = () => {
           </div>
         ) : rounds.length === 0 ? (
           <p className="rounded-2xl bg-s4-card p-8 text-center text-lg text-s4-lilac">
-            The points table will appear here once the first match is played.
+            The points table will appear here once the teams are in the fixtures.
           </p>
         ) : (
           (() => {
@@ -187,7 +113,7 @@ const PointsTable = () => {
         {!loading && rounds.length > 0 && (
           <div className="mt-4 space-y-3">
             <p className="text-base text-s4-lilac">Tap a team for NRR and results</p>
-            <p className="text-sm text-muted-foreground">Win 2 points · Tie 1 · Loss 0 · Net run rate breaks ties</p>
+            <p className="text-sm text-muted-foreground">Win 2 points · Loss 0 · A tie is settled by a Super Over · Net run rate decides level points</p>
             {cricheroesUrl && (
               <a
                 href={cricheroesUrl}
