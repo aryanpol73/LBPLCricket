@@ -183,20 +183,17 @@ const SettingsRules = () => {
           </div>
           
           <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-            <div className="grid grid-cols-3 gap-4 text-center">
+            <div className="grid grid-cols-2 gap-4 text-center">
               <div className="bg-s4-mint/10 rounded-lg p-3">
                 <p className="text-2xl font-bold text-s4-mint mb-1">2</p>
                 <p className="text-xs text-muted-foreground">Win</p>
-              </div>
-              <div className="bg-s4-violet/15 rounded-lg p-3">
-                <p className="text-2xl font-bold text-s4-lilac mb-1">1</p>
-                <p className="text-xs text-muted-foreground">Tie</p>
               </div>
               <div className="bg-s4-coral/10 rounded-lg p-3">
                 <p className="text-2xl font-bold text-s4-coral mb-1">0</p>
                 <p className="text-xs text-muted-foreground">Loss</p>
               </div>
             </div>
+            <p className="mt-3 text-center text-sm text-s4-lilac/80">A tie is decided by a Super Over.</p>
           </div>
         </section>
 
