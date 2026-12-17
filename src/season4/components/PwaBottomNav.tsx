@@ -16,13 +16,13 @@ interface NavItem {
 const moreItems: NavItem[] = FEATURES.community
   ? [
       { label: "Points Table", icon: Trophy, path: "/points-table" },
-      { label: "Results", icon: Award, path: "/results" },
+      { label: "Season awards", icon: Award, path: "/awards" },
       { label: "Teams", icon: Users, path: "/teams" },
       { label: "Stats", icon: BarChart3, path: "/stats" },
       { label: "Gallery", icon: Image, path: "/gallery" },
     ]
   : [
-      { label: "Results", icon: Award, path: "/results" },
+      { label: "Season awards", icon: Award, path: "/awards" },
       { label: "Teams", icon: Users, path: "/teams" },
       { label: "Gallery", icon: Image, path: "/gallery" },
     ];
