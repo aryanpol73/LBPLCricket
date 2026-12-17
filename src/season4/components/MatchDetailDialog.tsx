@@ -360,7 +360,6 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                     {scorecard.toss_text && <p className="mt-1 text-[13px] text-s4-lilac">{scorecard.toss_text}</p>}
                   </div>
                 )}
-                {share && <ShareSave className="mx-1 mt-4" text={share.text} card={share.card} />}
               </header>
 
               <Tabs value={tab} onValueChange={setTab} className="px-4">
@@ -490,6 +489,14 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                   )}
                 </TabsContent>
               </Tabs>
+
+              {/* Sharing comes last: the scores come first */}
+              {share && (
+                <section className="mx-4 mt-8 border-t border-white/10 pt-5" aria-label="Share this match">
+                  <p className="mb-3 text-base font-semibold text-s4-lilac">Share this score</p>
+                  <ShareSave text={share.text} card={share.card} />
+                </section>
+              )}
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
