@@ -1269,6 +1269,45 @@ export type Database = {
           },
         ]
       }
+      s4_push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          p256dh: string
+          prefs: NonNullable<Json>
+          team_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          p256dh: string
+          prefs?: NonNullable<Json>
+          team_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          p256dh?: string
+          prefs?: NonNullable<Json>
+          team_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "s4_push_subscriptions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "s4_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       s4_squad_members: {
         Row: {
           created_at: string
