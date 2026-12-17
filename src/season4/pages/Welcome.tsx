@@ -59,7 +59,7 @@ const Welcome = ({ onDone }: WelcomeProps) => {
               width={900}
               height={687}
               decoding="async"
-              fetchPriority="high"
+              {...{ fetchpriority: "high" }}
               className="block h-auto w-full select-none drop-shadow-[0_18px_30px_rgba(0,0,0,0.55)]"
               draggable={false}
             />

@@ -1,45 +1,20 @@
 // Force clean rebuild - React initialization fix
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { ProtectedRoute } from "@/season4/components/ProtectedRoute";
+import { BrowserRouter, useLocation } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import Footer from "@/season4/components/Footer";
-import PwaBottomNav from "@/season4/components/PwaBottomNav";
-import PwaInstallPrompt from "@/season4/components/PwaInstallPrompt";
-import AppRatingDialog from "@/season4/components/AppRatingDialog";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import Index from "@/season4/pages/Index";
 import Welcome from "@/season4/pages/Welcome";
 import { shouldShowWelcomeOnOpen, useLastActive } from "@/season4/hooks/useLastActive";
-import Matches from "@/season4/pages/Matches";
-import Results from "@/season4/pages/Results";
-import PointsTable from "@/season4/pages/PointsTable";
-import Teams from "@/season4/pages/Teams";
-import Stats from "@/season4/pages/Stats";
-import Gallery from "@/season4/pages/Gallery";
-import Admin from "@/season4/pages/Admin";
-import Awards from "@/season4/pages/Awards";
-import Alerts from "@/season4/pages/Alerts";
-import Auth from "@/season4/pages/Auth";
-import AuthCallback from "@/season4/pages/AuthCallback";
-import Community from "@/season4/pages/Community";
-import { FEATURES } from "@/season4/config/features";
-import Sponsors from "@/season4/pages/Sponsors";
-import NotFound from "@/season4/pages/NotFound";
-import SettingsHome from "@/season4/pages/settings/SettingsHome";
-import SettingsAbout from "@/season4/pages/settings/SettingsAbout";
-import SettingsRules from "@/season4/pages/settings/SettingsRules";
-import SettingsDeveloper from "@/season4/pages/settings/SettingsDeveloper";
-import SettingsHelp from "@/season4/pages/settings/SettingsHelp";
-import SettingsFavoriteTeam from "@/season4/pages/settings/SettingsFavoriteTeam";
-import AppearanceSettings from "@/season4/components/settings/AppearanceSettings";
-import NotificationSettings from "@/season4/components/settings/NotificationSettings";
-import LiveScoreWidget from "@/season4/pages/widget/LiveScoreWidget";
+
+// The pages, footer and bottom bar live in AppShell and load separately, so the welcome
+// screen can appear without waiting for them.
+const loadAppShell = () => import("@/season4/AppShell");
+const AppShell = lazy(loadAppShell);
 
 const queryClient = new QueryClient();
 
@@ -94,48 +69,29 @@ const AppContent = () => {
   );
   useLastActive();
   const showWelcome = location.pathname === "/welcome" || (location.pathname === "/" && introPending);
+
+  // While the welcome screen is up, fetch the rest of the app quietly once the page has
+  // finished loading, so "Enter Season 4" opens straight away.
+  useEffect(() => {
+    if (!showWelcome) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const warm = () => {
+      timer = setTimeout(() => void loadAppShell().catch(() => {}), 1200);
+    };
+    if (document.readyState === "complete") warm();
+    else window.addEventListener("load", warm, { once: true });
+    return () => {
+      window.removeEventListener("load", warm);
+      if (timer) clearTimeout(timer);
+    };
+  }, [showWelcome]);
+
   if (showWelcome) return <Welcome onDone={() => setIntroPending(false)} />;
 
   return (
-    <>
-      <div className="min-h-screen flex flex-col">
-        <div className="flex-1">
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/matches" element={<Matches />} />
-            <Route path="/results" element={<Results />} />
-            <Route path="/awards" element={<Awards />} />
-            <Route path="/points-table" element={<PointsTable />} />
-            <Route path="/teams" element={<Teams />} />
-            <Route path="/stats" element={<Stats />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route
-              path="/community"
-              element={FEATURES.community ? <Community /> : <Navigate to="/" replace />}
-            />
-            <Route path="/sponsors" element={<Sponsors />} />
-            <Route path="/alerts" element={<Alerts />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/auth/callback" element={<AuthCallback />} />
-            <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
-            <Route path="/settings" element={<SettingsHome />} />
-            <Route path="/settings/about" element={<SettingsAbout />} />
-            <Route path="/settings/rules" element={<SettingsRules />} />
-            <Route path="/settings/developer" element={<SettingsDeveloper />} />
-            <Route path="/settings/appearance" element={<AppearanceSettings />} />
-            <Route path="/settings/notifications" element={<NotificationSettings />} />
-            <Route path="/settings/help" element={<SettingsHelp />} />
-            <Route path="/settings/favorite-team" element={<SettingsFavoriteTeam />} />
-            <Route path="/widget/live" element={<LiveScoreWidget />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </div>
-        <Footer />
-        <PwaInstallPrompt />
-        <PwaBottomNav />
-      </div>
-      <AppRatingDialog open={showRating} onClose={handleClose} />
-    </>
+    <Suspense fallback={<div className="min-h-screen bg-s4-ground" aria-busy="true" />}>
+      <AppShell showRating={showRating} onRatingClose={handleClose} />
+    </Suspense>
   );
 };
 
