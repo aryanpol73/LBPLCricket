@@ -1073,25 +1073,40 @@ export type Database = {
       }
       s4_people: {
         Row: {
+          city: string | null
           created_at: string
           full_name: string
           id: string
+          instagram_url: string | null
+          nickname: string | null
+          photo_url: string | null
           s3_player_id: string | null
+          s3_team_name: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          city?: string | null
           created_at?: string
           full_name: string
           id?: string
+          instagram_url?: string | null
+          nickname?: string | null
+          photo_url?: string | null
           s3_player_id?: string | null
+          s3_team_name?: string | null
           updated_at?: string
         }
         Update: {
+          city?: string | null
           created_at?: string
           full_name?: string
           id?: string
+          instagram_url?: string | null
+          nickname?: string | null
+          photo_url?: string | null
           s3_player_id?: string | null
+          s3_team_name?: string | null
           updated_at?: string
         }
         Relationships: []
