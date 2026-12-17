@@ -42,7 +42,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   const [matchId, setMatchId] = useState(() => localStorage.getItem("s4_live_match") ?? "");
   const [pending, setPending] = useState<Pending | null>(null);
   const [wicket, setWicket] = useState<WicketForm>({ type: null, outId: null, fielderId: null, runs: 0, extra: null });
-  const [setup, setSetup] = useState({ tossWinner: "", choseTo: "bat" as "bat" | "bowl", overs: 10, maxOvers: "2", minBowlers: "6", wideFreeHit: false, lbw: false });
+  const [setup, setSetup] = useState({ tossWinner: "", choseTo: "bat" as "bat" | "bowl", overs: 10, maxOvers: "2", minBowlers: "6", lbw: false });
   const [openerStep, setOpenerStep] = useState<string | null>(null);
   const [resultText, setResultText] = useState("");
 
@@ -208,7 +208,6 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
         overs_per_innings: setup.overs,
         max_overs_per_bowler: setup.maxOvers.trim() === "" ? null : Number(setup.maxOvers),
         min_bowlers: Number(setup.minBowlers) || 0,
-        free_hit_after_wide: setup.wideFreeHit,
         lbw_allowed: setup.lbw,
       };
       const s: Scoring = { match_id: match.id, rules, batting_first_team_id: battingFirst, current_innings: 1, striker_id: null, non_striker_id: null, bowler_id: null, penalties: {}, finished: false };
@@ -303,7 +302,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
         <details className="rounded-lg border border-border p-3">
           <summary className="cursor-pointer text-base font-medium">Match rules (LBPL 2027 rule book)</summary>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-            <li>Wide = 1 run. No-ball = 1 run + free hit (D3.13).</li>
+            <li>Wide = 1 run, no free hit. No-ball = 1 run + free hit (D3.13).</li>
             <li>No LBW. The last batter can't bat alone: 10 wickets ends the innings.</li>
             <li>Ends change after every over. A tie goes to a Super Over.</li>
           </ul>
@@ -311,8 +310,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
             <Field label="Max overs per bowler" htmlFor="r-max"><input id="r-max" inputMode="numeric" className={fieldClass} value={setup.maxOvers} onChange={(e) => setSetup({ ...setup, maxOvers: e.target.value })} /></Field>
             <Field label="At least this many bowlers" htmlFor="r-min"><input id="r-min" inputMode="numeric" className={fieldClass} value={setup.minBowlers} onChange={(e) => setSetup({ ...setup, minBowlers: e.target.value })} /></Field>
           </div>
-          <label className="mt-3 flex min-h-11 items-center gap-3 text-base"><input type="checkbox" className="size-5" checked={setup.wideFreeHit} onChange={(e) => setSetup({ ...setup, wideFreeHit: e.target.checked })} /> Free hit after a wide too</label>
-          <label className="flex min-h-11 items-center gap-3 text-base"><input type="checkbox" className="size-5" checked={setup.lbw} onChange={(e) => setSetup({ ...setup, lbw: e.target.checked })} /> LBW allowed</label>
+          <label className="mt-3 flex min-h-11 items-center gap-3 text-base"><input type="checkbox" className="size-5" checked={setup.lbw} onChange={(e) => setSetup({ ...setup, lbw: e.target.checked })} /> LBW allowed</label>
         </details>
         <Button className="h-14 w-full text-lg" disabled={busy || !setup.tossWinner} onClick={start}>Start scoring</Button>
       </Card>

@@ -40,7 +40,8 @@ export const loadScoring = async (matchId: string): Promise<Scoring | null> => {
   if (!data) return null;
   return {
     ...data,
-    rules: { ...LBPL_RULES, ...((data.rules as object) ?? {}) },
+    // LBPL rule: a wide never gives a free hit, even for a match set up with the old option ticked
+    rules: { ...LBPL_RULES, ...((data.rules as object) ?? {}), free_hit_after_wide: false },
     penalties: ((data.penalties as Penalties) ?? {}) as Penalties,
   };
 };
