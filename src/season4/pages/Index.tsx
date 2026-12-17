@@ -3,6 +3,7 @@ import { SponsorsSection } from "@/season4/components/SponsorsSection";
 import { GallerySection } from "@/season4/components/GallerySection";
 import { AnimatedBackground } from "@/season4/components/AnimatedBackground";
 import { LiveTicker } from "@/season4/components/LiveTicker";
+import { MatchAlertsCard } from "@/season4/components/s4/MatchAlerts";
 import { CommunitySection } from "@/season4/components/CommunitySection";
 import { FEATURES } from "@/season4/config/features";
 import { MatchTimeline } from "@/season4/components/MatchTimeline";
@@ -154,6 +155,9 @@ const Index = () => {
       
       {/* Live Ticker Banner */}
       <LiveTicker />
+
+      {/* One-time "Get match alerts" card */}
+      <MatchAlertsCard />
 
       {/* Hero Section */}
       <section id="home" className="relative z-10 s4-aurora py-12 px-4 overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
