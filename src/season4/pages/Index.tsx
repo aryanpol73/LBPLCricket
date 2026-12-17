@@ -9,7 +9,8 @@ import { MatchTimeline } from "@/season4/components/MatchTimeline";
 import { MatchesSection } from "@/season4/components/MatchesSection";
 import { MatchResultsTable } from "@/season4/components/MatchResultsTable";
 import { StatsPreview } from "@/season4/components/StatsPreview";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useStandings } from "@/season4/data/useStandings";
 import { useLocation, Link } from "react-router-dom";
 import { supabase } from "@/season4/data/client";
 import { Card } from "@/season4/components/ui/card";
@@ -41,8 +42,21 @@ const Index = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [showAllTeams, setShowAllTeams] = useState(false);
   const [cricherosStatsUrl, setCricherosStatsUrl] = useState<string>('');
-  const [groupATeams, setGroupATeams] = useState<PointsTableEntry[]>([]);
-  const [groupBTeams, setGroupBTeams] = useState<PointsTableEntry[]>([]);
+  // Points table preview: the first two groups of the latest round, worked out from the matches
+  const { rounds: standings, teams: standingTeams } = useStandings();
+  const previewGroups = useMemo(() => {
+    const groups = standings[standings.length - 1]?.groups ?? [];
+    const nameOf = (id: string) => standingTeams.find((t) => t.id === id)?.name ?? null;
+    return groups.slice(0, 2).map((g) => ({
+      name: g.name,
+      rows: g.rows.slice(0, 3).map((r): PointsTableEntry => ({
+        id: r.teamId, team_id: r.teamId, team_name: nameOf(r.teamId), group_name: g.name,
+        matches_played: r.p, wins: r.w, losses: r.l, net_run_rate: r.nrr, points: r.pts,
+      })),
+    }));
+  }, [standings, standingTeams]);
+  const groupATeams = previewGroups[0]?.rows ?? [];
+  const groupBTeams = previewGroups[1]?.rows ?? [];
   const {
     count: teamsCount,
     startCounting: startTeamsCount
@@ -60,29 +74,7 @@ const Index = () => {
     loadStats();
     loadTeams();
     loadCricherosUrl();
-    loadPointsTablePreview();
   }, []);
-
-  const loadPointsTablePreview = async () => {
-    const { data } = await supabase
-      .from('points_table')
-      .select('*')
-      .eq('round', 1)
-      .in('group_name', ['A', 'B'])
-      .order('wins', { ascending: false })
-      .order('net_run_rate', { ascending: false });
-    
-    if (data) {
-      const sortTeams = (teams: PointsTableEntry[]) => 
-        [...teams].sort((a, b) => {
-          const winsDiff = (b.wins ?? 0) - (a.wins ?? 0);
-          if (winsDiff !== 0) return winsDiff;
-          return (b.net_run_rate ?? 0) - (a.net_run_rate ?? 0);
-        }).slice(0, 3); // Limit to 3 teams per group
-      setGroupATeams(sortTeams(data.filter(t => t.group_name === 'A')));
-      setGroupBTeams(sortTeams(data.filter(t => t.group_name === 'B')));
-    }
-  };
 
   // Handle hash navigation from other pages
   useEffect(() => {
@@ -255,7 +247,7 @@ const Index = () => {
           {/* Group A Preview */}
           <Card className="overflow-hidden">
             <div className="bg-gradient-to-r from-s4-royal to-s4-violet px-4 py-3">
-              <h3 className="text-lg font-bold text-white">Group A</h3>
+              <h3 className="text-lg font-bold text-white">Group {previewGroups[0]?.name ?? "A"}</h3>
             </div>
             <div className="grid grid-cols-8 gap-1 px-4 py-2 text-xs text-muted-foreground border-b border-border">
               <div>Rank</div>
@@ -284,7 +276,7 @@ const Index = () => {
           {/* Group B Preview */}
           <Card className="overflow-hidden">
             <div className="bg-gradient-to-r from-s4-royal to-s4-violet px-4 py-3">
-              <h3 className="text-lg font-bold text-white">Group B</h3>
+              <h3 className="text-lg font-bold text-white">Group {previewGroups[1]?.name ?? "B"}</h3>
             </div>
             <div className="grid grid-cols-8 gap-1 px-4 py-2 text-xs text-muted-foreground border-b border-border">
               <div>Rank</div>
