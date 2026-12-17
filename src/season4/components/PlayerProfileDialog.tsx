@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 import { auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
 import { supabase } from "@/season4/data/client";
+import { supabase as database } from "@/integrations/supabase/client";
 import { getMatchPhase } from "@/season4/lib/matchUtils";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,8 @@ interface PlayerProfile {
   economy_rate: number;
   catches: number;
   stumpings: number;
+  /** Season 4 players who also played Season 3 */
+  s3_player_id?: string | null;
   teams: {
     name: string;
     logo_url: string;
@@ -62,6 +65,7 @@ interface Scorecard {
 }
 
 interface BatGame {
+  season: 3 | 4;
   matchNo: number;
   opponent: string;
   runs: number;
@@ -70,6 +74,7 @@ interface BatGame {
 }
 
 interface BowlGame {
+  season: 3 | 4;
   matchNo: number;
   opponent: string;
   wickets: number;
@@ -97,6 +102,53 @@ const initials = (name: string) =>
 const fmt = (v: number | null | undefined, digits = 2) =>
   v === null || v === undefined || Number.isNaN(Number(v)) ? "–" : Number(v).toFixed(digits);
 
+/** One player's innings and bowling spells, read from a season's match scorecards. */
+const gamesFrom = (scorecards: Scorecard[], who: { id: string; name: string; team: string }, season: 3 | 4) => {
+  const bat: BatGame[] = [];
+  const bowl: BowlGame[] = [];
+  const me = normalise(who.name);
+  const meWords = me.split(" ");
+  // Scorecards often drop the middle name ("Madhur Saoji" for "Madhur Rajendra Saoji"),
+  // so first + last name also counts, but only in matches the player's own team played.
+  const isMe = (e: { player_id?: string; player_name: string }, ownMatch: boolean) => {
+    if (e.player_id) return e.player_id === who.id;
+    const n = normalise(e.player_name ?? "");
+    if (n === me) return true;
+    if (!ownMatch || meWords.length < 2) return false;
+    const w = n.split(" ");
+    return w.length >= 2 && w[0] === meWords[0] && w[w.length - 1] === meWords[meWords.length - 1];
+  };
+
+  const myTeam = normalise(who.team);
+  for (const sc of scorecards) {
+    // Bowling lists are not always stored on the same side in every scorecard, so the
+    // opponent is whichever team is not the player's own; the side is only a fallback.
+    const other = (fallback: string) =>
+      myTeam && normalise(sc.team_a_name) === myTeam
+        ? sc.team_b_name
+        : myTeam && normalise(sc.team_b_name) === myTeam
+          ? sc.team_a_name
+          : fallback;
+    const ownMatch = !myTeam || normalise(sc.team_a_name) === myTeam || normalise(sc.team_b_name) === myTeam;
+    const sides = [
+      { bat: sc.team_a_batting, bowl: sc.team_a_bowling, opp: sc.team_b_name },
+      { bat: sc.team_b_batting, bowl: sc.team_b_bowling, opp: sc.team_a_name },
+    ];
+    for (const s of sides) {
+      const b = (s.bat ?? []).find((e) => isMe(e, ownMatch));
+      if (b) {
+        const how = (b.how_out ?? b.dismissal ?? "").toLowerCase();
+        bat.push({ season, matchNo: sc.match_no, opponent: other(s.opp), runs: Number(b.runs) || 0, balls: Number(b.balls) || 0, notOut: how.includes("not out") });
+      }
+      const w = (s.bowl ?? []).find((e) => isMe(e, ownMatch));
+      if (w) {
+        bowl.push({ season, matchNo: sc.match_no, opponent: other(s.opp), wickets: Number(w.wickets) || 0, runs: Number(w.runs) || 0, overs: String(w.overs ?? "") });
+      }
+    }
+  }
+  return { batting: bat, bowling: bowl };
+};
+
 /**
  * Player page: opens full screen with a big Back button and an aurora header. One strip shows
  * Matches, Runs and Wickets; then a Batting / Bowling switch, each with its season figures and
@@ -105,6 +157,26 @@ const fmt = (v: number | null | undefined, digits = 2) =>
 export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfileDialogProps) => {
   const [scorecards, setScorecards] = useState<Scorecard[] | null>(null);
   const [tab, setTab] = useState("batting");
+  const [season, setSeason] = useState<"all" | "4" | "3">("all");
+  const [s3, setS3] = useState<{ player: PlayerProfile; scorecards: Scorecard[] } | null>(null);
+  const s3Id = player?.s3_player_id ?? null;
+
+  // Returning players: their Season 3 record carries on into Season 4 (read only)
+  useEffect(() => {
+    setS3(null);
+    setSeason("all");
+    if (!open || !s3Id) return;
+    let cancelled = false;
+    Promise.all([
+      database.from("players").select("*, teams(name, logo_url)").eq("id", s3Id).maybeSingle(),
+      database.from("match_scorecards").select("match_no, team_a_name, team_b_name, team_a_batting, team_b_batting, team_a_bowling, team_b_bowling").order("match_no", { ascending: true }),
+    ]).then(([p, sc]) => {
+      if (!cancelled && p.data) setS3({ player: p.data as unknown as PlayerProfile, scorecards: (sc.data ?? []) as unknown as Scorecard[] });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, s3Id]);
   const playerId = player?.id;
 
   useEffect(() => {
@@ -125,56 +197,21 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
   }, [open, playerId]);
 
   const { batting, bowling } = useMemo(() => {
-    const bat: BatGame[] = [];
-    const bowl: BowlGame[] = [];
-    if (!player || !scorecards) return { batting: bat, bowling: bowl };
-    const me = normalise(player.name);
-    const meWords = me.split(" ");
-    // Scorecards often drop the middle name ("Madhur Saoji" for "Madhur Rajendra Saoji"),
-    // so first + last name also counts, but only in matches the player's own team played.
-    const isMe = (e: { player_id?: string; player_name: string }, ownMatch: boolean) => {
-      if (e.player_id) return e.player_id === player.id;
-      const n = normalise(e.player_name ?? "");
-      if (n === me) return true;
-      if (!ownMatch || meWords.length < 2) return false;
-      const w = n.split(" ");
-      return w.length >= 2 && w[0] === meWords[0] && w[w.length - 1] === meWords[meWords.length - 1];
-    };
-
-    const myTeam = normalise(player.teams?.name ?? "");
-    for (const sc of scorecards) {
-      // Bowling lists are not always stored on the same side in every scorecard, so the
-      // opponent is whichever team is not the player's own; the side is only a fallback.
-      const other = (fallback: string) =>
-        myTeam && normalise(sc.team_a_name) === myTeam
-          ? sc.team_b_name
-          : myTeam && normalise(sc.team_b_name) === myTeam
-            ? sc.team_a_name
-            : fallback;
-      const ownMatch = !myTeam || normalise(sc.team_a_name) === myTeam || normalise(sc.team_b_name) === myTeam;
-      const sides = [
-        { bat: sc.team_a_batting, bowl: sc.team_a_bowling, opp: sc.team_b_name },
-        { bat: sc.team_b_batting, bowl: sc.team_b_bowling, opp: sc.team_a_name },
-      ];
-      for (const s of sides) {
-        const b = (s.bat ?? []).find((e) => isMe(e, ownMatch));
-        if (b) {
-          const how = (b.how_out ?? b.dismissal ?? "").toLowerCase();
-          bat.push({ matchNo: sc.match_no, opponent: other(s.opp), runs: Number(b.runs) || 0, balls: Number(b.balls) || 0, notOut: how.includes("not out") });
-        }
-        const w = (s.bowl ?? []).find((e) => isMe(e, ownMatch));
-        if (w) {
-          bowl.push({ matchNo: sc.match_no, opponent: other(s.opp), wickets: Number(w.wickets) || 0, runs: Number(w.runs) || 0, overs: String(w.overs ?? "") });
-        }
-      }
-    }
-    return { batting: bat, bowling: bowl };
-  }, [player, scorecards]);
+    if (!player || !scorecards) return { batting: [] as BatGame[], bowling: [] as BowlGame[] };
+    const s4 = gamesFrom(scorecards, { id: player.id, name: player.name, team: player.teams?.name ?? "" }, 4);
+    if (!s3) return s4;
+    const old = gamesFrom(s3.scorecards, { id: s3.player.id, name: s3.player.name, team: s3.player.teams?.name ?? "" }, 3);
+    return { batting: [...s4.batting, ...old.batting], bowling: [...s4.bowling, ...old.bowling] };
+  }, [player, scorecards, s3]);
 
   if (!player) return null;
 
-  const bestBat = batting.reduce<BatGame | null>((best, g) => (!best || g.runs > best.runs ? g : best), null);
-  const bestBowl = bowling.reduce<BowlGame | null>(
+  const fig = figuresFor(season, player, s3?.player ?? null);
+  const shownBat = batting.filter((g) => season === "all" || String(g.season) === season);
+  const shownBowl = bowling.filter((g) => season === "all" || String(g.season) === season);
+
+  const bestBat = shownBat.reduce<BatGame | null>((best, g) => (!best || g.runs > best.runs ? g : best), null);
+  const bestBowl = shownBowl.reduce<BowlGame | null>(
     (best, g) => (!best || g.wickets > best.wickets || (g.wickets === best.wickets && g.runs < best.runs) ? g : best),
     null,
   );
@@ -217,11 +254,25 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
               </div>
             </header>
 
+            {/* Season 3 + Season 4 for returning players */}
+            {s3 && (
+              <div className="mx-4 mb-3">
+                <p className="mb-1.5 text-center text-sm text-s4-lilac">Played in Season 3 and Season 4</p>
+                <Tabs value={season} onValueChange={(v) => setSeason(v as typeof season)}>
+                  <TabsList className={auroraSwitchList}>
+                    <TabsTrigger value="all" className={auroraSwitchTrigger}>Both seasons</TabsTrigger>
+                    <TabsTrigger value="4" className={auroraSwitchTrigger}>Season 4</TabsTrigger>
+                    <TabsTrigger value="3" className={auroraSwitchTrigger}>Season 3</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </div>
+            )}
+
             {/* Matches / Runs / Wickets */}
             <div className="mx-4 flex overflow-hidden rounded-[18px] border border-transparent [background:linear-gradient(#131038,#131038)_padding-box,linear-gradient(120deg,rgba(45,85,255,0.7),rgba(138,63,224,0.5),rgba(224,35,78,0.7))_border-box]">
-              <StripItem value={player.matches_played ?? 0} label="Matches" />
-              <StripItem value={player.runs_scored ?? 0} label="Runs" className="text-s4-sky" />
-              <StripItem value={player.wickets_taken ?? 0} label="Wickets" className="text-[#FF9AAE]" />
+              <StripItem value={fig.matches} label="Matches" />
+              <StripItem value={fig.runs} label="Runs" className="text-s4-sky" />
+              <StripItem value={fig.wickets} label="Wickets" className="text-[#FF9AAE]" />
             </div>
 
             <Tabs value={tab} onValueChange={setTab} className="mt-4 px-4">
@@ -235,19 +286,20 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
               </TabsList>
 
               <TabsContent value="batting" className="mt-2">
-                <StatRow label="Average" value={fmt(player.batting_average)} />
-                <StatRow label="Strike rate" value={fmt(player.strike_rate)} />
+                <StatRow label="Average" value={fmt(fig.batAvg)} />
+                <StatRow label="Strike rate" value={fmt(fig.sr)} />
                 <SectionLabel>Match by match</SectionLabel>
                 {scorecards === null ? (
                   <RowsSkeleton />
-                ) : batting.length === 0 ? (
+                ) : shownBat.length === 0 ? (
                   <EmptyNote>Innings will show here after this player bats in a match.</EmptyNote>
                 ) : (
                   <ul>
-                    {batting.map((g) => (
+                    {shownBat.map((g) => (
                       <GameRow
-                        key={`bat-${g.matchNo}`}
+                        key={`bat-${g.season}-${g.matchNo}`}
                         game={g}
+                        showSeason={!!s3}
                         value={`${g.runs}${g.notOut ? "*" : ""}`}
                         sub={`(${g.balls})`}
                         best={g === bestBat && g.runs > 0}
@@ -259,19 +311,20 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
               </TabsContent>
 
               <TabsContent value="bowling" className="mt-2">
-                <StatRow label="Average" value={fmt(player.bowling_average)} />
-                <StatRow label="Economy" value={fmt(player.economy_rate)} />
+                <StatRow label="Average" value={fmt(fig.bowlAvg)} />
+                <StatRow label="Economy" value={fmt(fig.econ)} />
                 <SectionLabel>Match by match</SectionLabel>
                 {scorecards === null ? (
                   <RowsSkeleton />
-                ) : bowling.length === 0 ? (
+                ) : shownBowl.length === 0 ? (
                   <EmptyNote>Bowling figures will show here after this player bowls in a match.</EmptyNote>
                 ) : (
                   <ul>
-                    {bowling.map((g) => (
+                    {shownBowl.map((g) => (
                       <GameRow
-                        key={`bowl-${g.matchNo}`}
+                        key={`bowl-${g.season}-${g.matchNo}`}
                         game={g}
+                        showSeason={!!s3}
                         value={`${g.wickets}/${g.runs}`}
                         sub={g.overs ? `(${g.overs} ov)` : ""}
                         best={g === bestBowl && g.wickets > 0}
@@ -287,6 +340,33 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   );
+};
+
+/**
+ * Season figures. "Both seasons" adds the two seasons together; averages and rates are
+ * worked back to runs, outs, balls and overs first so they combine correctly.
+ */
+const figuresFor = (season: "all" | "4" | "3", s4: PlayerProfile, s3: PlayerProfile | null) => {
+  const one = (p: PlayerProfile) => ({
+    matches: p.matches_played ?? 0, runs: p.runs_scored ?? 0, wickets: p.wickets_taken ?? 0,
+    batAvg: p.batting_average ?? null, sr: p.strike_rate ?? null, bowlAvg: p.bowling_average ?? null, econ: p.economy_rate ?? null,
+  });
+  if (!s3 || season === "4") return one(s4);
+  if (season === "3") return one(s3);
+  const a = one(s4), b = one(s3);
+  const outs = (x: typeof a) => (x.batAvg ? x.runs / x.batAvg : 0);
+  const balls = (x: typeof a) => (x.sr ? (x.runs / x.sr) * 100 : 0);
+  const conceded = (x: typeof a) => (x.bowlAvg && x.wickets ? x.bowlAvg * x.wickets : 0);
+  const overs = (x: typeof a) => (x.econ && conceded(x) ? conceded(x) / x.econ : 0);
+  const runs = a.runs + b.runs, wickets = a.wickets + b.wickets;
+  const o = outs(a) + outs(b), bl = balls(a) + balls(b), c = conceded(a) + conceded(b), ov = overs(a) + overs(b);
+  return {
+    matches: a.matches + b.matches, runs, wickets,
+    batAvg: o > 0 ? runs / o : null,
+    sr: bl > 0 ? (runs / bl) * 100 : null,
+    bowlAvg: wickets > 0 && c > 0 ? c / wickets : null,
+    econ: ov > 0 ? c / ov : null,
+  };
 };
 
 const StripItem = ({ value, label, className }: { value: number | string; label: string; className?: string }) => (
@@ -309,24 +389,27 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
 
 const GameRow = ({
   game,
+  showSeason,
   value,
   sub,
   best,
   bestClass,
 }: {
-  game: { matchNo: number; opponent: string };
+  game: { season: 3 | 4; matchNo: number; opponent: string };
+  showSeason?: boolean;
   value: string;
   sub: string;
   best: boolean;
   bestClass: string;
 }) => {
+  // Match stages are numbered the same way in both seasons
   const phase = getMatchPhase(game.matchNo);
   return (
     <li className="flex items-center justify-between gap-3 border-b border-white/10 px-1 py-3">
       <div className="min-w-0">
         <div className="text-base font-bold leading-snug">vs {game.opponent}</div>
         <div className="text-[13px] text-s4-lilac/60">
-          Match {game.matchNo}
+          {showSeason ? `Season ${game.season} · ` : ""}Match {game.matchNo}
           {phase ? ` · ${phase}` : ""}
         </div>
       </div>

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/season4/components/ui/button";
 import { getMatchPhase } from "@/season4/lib/matchUtils";
 import { supabase } from "@/season4/data/client";
+import { battedFirst } from "@/season4/lib/matchUtils";
 import { toast } from "sonner";
 import { TeamLogo } from "@/season4/components/s4/TeamLogo";
 import { auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
@@ -99,11 +100,14 @@ const norm = (s: string) => parseName(s).name.toLowerCase();
  * Bowling lists are not stored on the same side in every Season 3 scorecard. The bowlers for
  * an innings are the list that shares no players with the batting side.
  */
-const bowlersFor = (batting: BattingEntry[], a: BowlingEntry[], b: BowlingEntry[]) => {
+const bowlersFor = (batting: BattingEntry[], own: BowlingEntry[], other: BowlingEntry[]) => {
   const bat = new Set(batting.map((x) => norm(x.player_name)));
   const overlap = (list: BowlingEntry[]) => list.filter((x) => bat.has(norm(x.player_name))).length;
-  return overlap(a) <= overlap(b) ? a : b;
+  // Season 4 stores each innings' bowlers on the batting side's list; on a tie keep that one
+  if (own.length === 0 && other.length > 0 && overlap(other) === 0 && batting.length > 0) return other;
+  return overlap(own) <= overlap(other) ? own : other;
 };
+
 
 const youTubeEmbed = (url: string) => {
   const id = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\s]+)/)?.[1];
@@ -211,10 +215,12 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
     const bBowl = scorecard.team_b_bowling ?? [];
     const aBat = scorecard.team_a_batting ?? [];
     const bBat = scorecard.team_b_batting ?? [];
-    return [
+    const list: Innings[] = [
       { team: scorecard.team_a_name, runs: scorecard.team_a_runs, wickets: scorecard.team_a_wickets, overs: scorecard.team_a_overs, extras: scorecard.team_a_extras, batting: aBat, bowling: bowlersFor(aBat, aBowl, bBowl) },
-      { team: scorecard.team_b_name, runs: scorecard.team_b_runs, wickets: scorecard.team_b_wickets, overs: scorecard.team_b_overs, extras: scorecard.team_b_extras, batting: bBat, bowling: bowlersFor(bBat, aBowl, bBowl) },
+      { team: scorecard.team_b_name, runs: scorecard.team_b_runs, wickets: scorecard.team_b_wickets, overs: scorecard.team_b_overs, extras: scorecard.team_b_extras, batting: bBat, bowling: bowlersFor(bBat, bBowl, aBowl) },
     ];
+    // The team that batted first comes first
+    return battedFirst(scorecard.toss_text, scorecard.team_a_name, scorecard.team_b_name) === "b" ? [list[1], list[0]] : list;
   }, [scorecard]);
 
   const performers = useMemo(() => {
@@ -282,7 +288,8 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   const nameA = scorecard?.team_a_name ?? teamA;
   const nameB = scorecard?.team_b_name ?? teamB;
   const winner = scorecard?.winner_name;
-  const shortName = (n: string) => n.split(/\s+/)[0];
+  // Batting-first team on the left (and first in the scorecard)
+  const bFirst = battedFirst(scorecard?.toss_text, nameA, nameB) === "b";
 
   return (
     <>
@@ -310,7 +317,7 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                   Match {matchNo}
                   {phase ? ` · ${phase}` : ""} · {SEASON.city}
                 </DialogPrimitive.Title>
-                <div className="mt-3 flex items-start justify-between gap-1 text-center">
+                <div className={cn("mt-3 flex items-start justify-between gap-1 text-center", bFirst && "flex-row-reverse")}>
                   <TeamSide name={nameA} logo={logos[nameA]} score={scorecard ? `${scorecard.team_a_runs}/${scorecard.team_a_wickets}` : null} overs={scorecard?.team_a_overs} dim={!!winner && winner !== nameA} />
                   <span className="mt-7 font-display text-lg font-extrabold text-s4-lilac/60">VS</span>
                   <TeamSide name={nameB} logo={logos[nameB]} score={scorecard ? `${scorecard.team_b_runs}/${scorecard.team_b_wickets}` : null} overs={scorecard?.team_b_overs} dim={!!winner && winner !== nameB} />
@@ -419,8 +426,8 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                     <Tabs value={innings} onValueChange={setInnings}>
                       <TabsList className={cn(auroraSwitchList, "bg-transparent")}>
                         {inningsList.map((inn, i) => (
-                          <TabsTrigger key={inn.team} value={String(i)} className={auroraSwitchTrigger}>
-                            {shortName(inn.team)}
+                          <TabsTrigger key={inn.team} value={String(i)} title={inn.team} className={cn(auroraSwitchTrigger, "min-w-0 px-2 text-[15px] leading-tight sm:text-base")}>
+                            <span className="line-clamp-2 break-words">{inn.team}</span>
                           </TabsTrigger>
                         ))}
                       </TabsList>

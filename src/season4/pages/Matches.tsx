@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/season4/data/client";
 import { Navigation } from "@/season4/components/Navigation";
-import { getMatchPhase, getMatchStyle } from "@/season4/lib/matchUtils";
+import { battedFirst, getMatchPhase, getMatchStyle } from "@/season4/lib/matchUtils";
 import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
 import { TeamLogo } from "@/season4/components/s4/TeamLogo";
 import { AuroraHeader, auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
@@ -17,6 +17,7 @@ interface Match {
   team_a_id: string;
   team_b_id: string;
   team_a_score: string | null;
+  toss_text?: string | null;
   team_b_score: string | null;
   status: string | null;
   winner_id: string | null;
@@ -195,35 +196,51 @@ const MatchRow = ({ match: m, teamA, teamB, onOpen }: MatchRowProps) => {
         )}
       >
         <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-          {state === "live" ? (
-            <span className="flex items-center gap-1.5 font-extrabold tracking-wide">
-              <span className="h-2.5 w-2.5 rounded-full bg-s4-ruby ring-2 ring-white/70 motion-safe:animate-pulse" />
-              LIVE
-            </span>
-          ) : (
-            <span className="font-bold">
-              {time} {meridiem}
-            </span>
-          )}
+          <span className="flex items-center gap-2">
+            {state === "live" ? (
+              <span className="flex items-center gap-1.5 rounded-full bg-s4-ruby px-2.5 py-0.5 font-extrabold tracking-wide text-white">
+                <span className="h-2 w-2 rounded-full bg-white motion-safe:animate-pulse" />
+                LIVE
+              </span>
+            ) : (
+              <>
+                <span className="font-bold">
+                  {time} {meridiem}
+                </span>
+                <StatusPill state={state} />
+              </>
+            )}
+          </span>
           <span className={cn("truncate font-medium", dark ? "text-[#0D0B2A]/75" : "text-white/80")}>{meta}</span>
         </div>
 
-        <TeamLine
-          team={teamA}
-          name={nameA}
-          score={state !== "upcoming" ? m.team_a_score : null}
-          strong={!decided || m.winner_id === m.team_a_id}
-        />
-        <TeamLine
-          team={teamB}
-          name={nameB}
-          score={state !== "upcoming" ? m.team_b_score : null}
-          strong={!decided || m.winner_id === m.team_b_id}
-        />
+        {/* The team that batted first is on top */}
+        <div className={cn("flex flex-col", battedFirst(m.toss_text, nameA, nameB) === "b" && "flex-col-reverse")}>
+          <TeamLine
+            team={teamA}
+            name={nameA}
+            score={state !== "upcoming" ? m.team_a_score : null}
+            strong={!decided || m.winner_id === m.team_a_id}
+          />
+          <TeamLine
+            team={teamB}
+            name={nameB}
+            score={state !== "upcoming" ? m.team_b_score : null}
+            strong={!decided || m.winner_id === m.team_b_id}
+          />
+        </div>
       </button>
     </li>
   );
 };
+
+/** Upcoming = sky blue, Completed = green; LIVE is the red pill above. */
+const StatusPill = ({ state }: { state: MatchState }) =>
+  state === "result" ? (
+    <span className="rounded-full bg-[#3DDC97] px-2 py-0.5 text-xs font-extrabold text-[#0D0B2A]">Completed</span>
+  ) : (
+    <span className="rounded-full bg-s4-sky px-2 py-0.5 text-xs font-extrabold text-[#0D0B2A]">Upcoming</span>
+  );
 
 /** One team line. The winner stays bold and bright; the loser is dimmed. */
 const TeamLine = ({ team, name, score, strong }: { team?: Team; name: string; score: string | null; strong: boolean }) => (

@@ -2,7 +2,7 @@ import { matchDayLabel, matchStartTime } from "@/season4/lib/matchSchedule";
 import { useState, useEffect } from "react";
 import { Card } from "@/season4/components/ui/card";
 import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
-import { TOTAL_MATCHES, getMatchTimelineClasses, getMatchPhase, getMatchTextColors } from "@/season4/lib/matchUtils";
+import { battedFirst, TOTAL_MATCHES, getMatchTimelineClasses, getMatchPhase, getMatchTextColors } from "@/season4/lib/matchUtils";
 import { supabase } from "@/season4/data/client";
 
 interface Match {
@@ -13,6 +13,8 @@ interface Match {
   team_b_id: string;
   group_name: string | null;
   status: string | null;
+  /** Season 4 only (s4_matches) */
+  toss_text?: string | null;
 }
 
 interface Team {
@@ -49,20 +51,24 @@ export const MatchTimeline = () => {
     // Load matches
     const { data: matchesData } = await supabase
       .from('matches')
-      .select('id, match_no, match_date, team_a_id, team_b_id, group_name, status')
+      .select('id, match_no, match_date, team_a_id, team_b_id, group_name, status, toss_text')
       .order('match_no');
     
     if (matchesData) {
-      setMatches(matchesData);
+      setMatches(matchesData as unknown as Match[]);
     }
   };
 
   const getMatchData = (matchNo: number) => {
     const match = matches.find(m => m.match_no === matchNo);
     if (match) {
+      const a = teams[match.team_a_id] || 'TBD';
+      const b = teams[match.team_b_id] || 'TBD';
+      // The team that batted first is shown on top
+      const swap = battedFirst(match.toss_text, a, b) === 'b';
       return {
-        teamA: teams[match.team_a_id] || 'TBD',
-        teamB: teams[match.team_b_id] || 'TBD',
+        teamA: swap ? b : a,
+        teamB: swap ? a : b,
         group: match.group_name || '',
         matchDate: match.match_date,
         status: match.status || 'upcoming'
@@ -106,9 +112,16 @@ export const MatchTimeline = () => {
               >
                 {/* Status Badge */}
                 <div className="flex items-center justify-between mb-3">
-                  <span className="px-2 py-1 text-xs font-bold rounded bg-black/40 text-white">
-                    {matchData.status === 'completed' ? 'Completed' : matchData.status === 'live' ? 'LIVE' : 'Upcoming'}
-                  </span>
+                  {matchData.status === 'live' ? (
+                    <span className="flex items-center gap-1.5 rounded-full bg-s4-ruby px-2.5 py-1 text-xs font-extrabold tracking-wide text-white">
+                      <span className="h-2 w-2 rounded-full bg-white motion-safe:animate-pulse" />
+                      LIVE
+                    </span>
+                  ) : matchData.status === 'completed' ? (
+                    <span className="rounded-full bg-[#3DDC97] px-2.5 py-1 text-xs font-extrabold text-[#0D0B2A]">Completed</span>
+                  ) : (
+                    <span className="rounded-full bg-s4-sky px-2.5 py-1 text-xs font-extrabold text-[#0D0B2A]">Upcoming</span>
+                  )}
                   <span className={`text-xs ${colors.subtext}`}>{phase}</span>
                 </div>
                 
