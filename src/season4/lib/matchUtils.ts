@@ -103,3 +103,15 @@ export const getMatchTextColors = (matchNo: number): { text: string; subtext: st
 export const generateCricHeroesUrl = (cricHeroesMatchId: string): string => {
   return `https://cricheroes.com/tournament-embed/1/1735717/lbpl-season-3/match/${cricHeroesMatchId}`;
 };
+
+/** "Puneri Paltan won the toss and chose to bowl" -> the team that batted first, if it can tell. */
+export const battedFirst = (toss: string | null | undefined, a: string, b: string): "a" | "b" | null => {
+  const m = toss?.match(/^(.+?) won the toss and (?:chose|elected|opted) to (bat|bowl|field)/i);
+  if (!m) return null;
+  const winner = m[1].trim().toLowerCase();
+  const isA = winner === a.trim().toLowerCase();
+  const isB = winner === b.trim().toLowerCase();
+  if (!isA && !isB) return null;
+  const bats = m[2].toLowerCase() === "bat";
+  return isA === bats ? "a" : "b";
+};
