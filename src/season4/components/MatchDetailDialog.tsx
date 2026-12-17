@@ -14,6 +14,8 @@ import { auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/A
 import { PlayerProfileDialog } from "@/season4/components/PlayerProfileDialog";
 import { SEASON, SEASON4_PREVIEW } from "@/season4/config/season";
 import { cn } from "@/lib/utils";
+import { ShareSave } from "@/season4/components/s4/ShareSave";
+import type { CardContent } from "@/season4/lib/shareCard";
 
 interface Player {
   id: string;
@@ -293,6 +295,34 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   // Batting-first team on the left (and first in the scorecard)
   const bFirst = battedFirst(scorecard?.toss_text, nameA, nameB) === "b";
 
+  // Share and save: batting-first team first, "Yet to bat" until a side has batted
+  const share = (() => {
+    if (!scorecard || matchNo == null) return null;
+    const sides = [
+      { name: nameA, runs: scorecard.team_a_runs, wkts: scorecard.team_a_wickets, overs: scorecard.team_a_overs },
+      { name: nameB, runs: scorecard.team_b_runs, wkts: scorecard.team_b_wickets, overs: scorecard.team_b_overs },
+    ];
+    if (bFirst) sides.reverse();
+    const batted = (x: (typeof sides)[number]) => x.runs != null && (Number(x.runs) > 0 || (x.overs && x.overs !== "0" && x.overs !== "0.0"));
+    const line = (x: (typeof sides)[number]) => (batted(x) ? `${x.name} ${x.runs}/${x.wkts} (${x.overs} ov)` : `${x.name}: yet to bat`);
+    const result = scorecard.result_text || null;
+    const kicker = `LBPL ${SEASON.label} · Match ${matchNo}${phase ? ` · ${phase}` : ""}`;
+    const text = [`🏏 ${kicker}${result ? "" : " · LIVE"}`, ...sides.map(line), result ? `🏆 ${result}` : null].filter(Boolean).join("\n");
+    const card: CardContent = {
+      kicker,
+      title: `${sides[0].name} vs ${sides[1].name}`,
+      subtitle: result ? `${day} · ${SEASON.city}` : "Live score",
+      rows: sides.map((x) => ({
+        label: x.name,
+        value: batted(x) ? `${x.runs}/${x.wkts}` : "—",
+        note: batted(x) ? `${x.overs} overs` : "Yet to bat",
+        strong: !winner || winner === x.name,
+      })),
+      highlight: result ?? undefined,
+    };
+    return { text, card };
+  })();
+
   return (
     <>
       <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -459,6 +489,14 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                   )}
                 </TabsContent>
               </Tabs>
+
+              {/* Sharing comes last: the scores come first */}
+              {share && (
+                <section className="mx-4 mt-8 border-t border-white/10 pt-5" aria-label="Share this match">
+                  <p className="mb-3 text-base font-semibold text-s4-lilac">Share this score</p>
+                  <ShareSave text={share.text} card={share.card} />
+                </section>
+              )}
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
