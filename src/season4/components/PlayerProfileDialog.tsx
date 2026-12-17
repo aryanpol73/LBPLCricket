@@ -251,7 +251,7 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
                 />
               </span>
               <DialogPrimitive.Title className="mt-3 font-display text-[30px] font-extrabold leading-tight">{player.name}</DialogPrimitive.Title>
-              {profile?.nickname && <p className="mt-0.5 text-lg font-semibold text-s4-sky">"{profile.nickname}"</p>}
+              {profile?.nickname && <p className="mt-0.5 text-base font-medium italic text-s4-sky">"{profile.nickname}"</p>}
               <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
                 {player.teams?.logo_url && (
                   <img src={player.teams.logo_url} alt="" width={26} height={26} className="h-[26px] w-[26px] rounded-full object-cover" />
@@ -267,9 +267,9 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
 
             {/* Details from the players' form; each row only when it was filled in */}
             {(profile?.city || profile?.s3_team_name || insta) && (
-              <div className="mx-4 mb-4 divide-y divide-white/10 overflow-hidden rounded-[18px] border border-transparent [background:linear-gradient(#131038,#131038)_padding-box,linear-gradient(120deg,rgba(45,85,255,0.7),rgba(138,63,224,0.5),rgba(224,35,78,0.7))_border-box]">
-                {profile?.city && <DetailRow icon={<MapPin size={20} />} label="City" value={profile.city} />}
-                {profile?.s3_team_name && <DetailRow icon={<History size={20} />} label="Season 3 team" value={profile.s3_team_name} />}
+              <div className="mx-auto mb-4 w-[calc(100%-2rem)] max-w-md divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+                {profile?.city && <DetailRow icon={<MapPin size={16} />} label="City" value={profile.city} />}
+                {profile?.s3_team_name && <DetailRow icon={<History size={16} />} label="Season 3 team" value={profile.s3_team_name} />}
                 {insta && profile?.instagram_url && (
                   <a
                     href={profile.instagram_url}
@@ -277,7 +277,7 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
                     rel="noopener noreferrer"
                     className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
                   >
-                    <DetailRow icon={<Instagram size={20} />} label="Instagram" value={insta} link />
+                    <DetailRow icon={<Instagram size={16} />} label="Instagram" value={insta} link />
                   </a>
                 )}
               </div>
@@ -504,12 +504,12 @@ const EmptyNote = ({ children }: { children: React.ReactNode }) => (
 );
 
 const DetailRow = ({ icon, label, value, link }: { icon: React.ReactNode; label: string; value: string; link?: boolean }) => (
-  <div className="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-s4-violet/20 text-s4-lilac" aria-hidden="true">
+  <div className="flex min-h-12 items-center gap-2.5 px-4 py-2">
+    <span className="shrink-0 text-s4-sky" aria-hidden="true">
       {icon}
     </span>
-    <span className="flex-1 text-base text-s4-lilac">{label}</span>
-    <span className={cn("min-w-0 truncate text-right text-[17px] font-bold", link ? "text-s4-sky" : "text-white")}>{value}</span>
-    {link && <ChevronRight size={18} className="shrink-0 text-s4-lilac/60" aria-hidden="true" />}
+    <span className="flex-1 text-[15px] text-s4-lilac/80">{label}</span>
+    <span className={cn("min-w-0 truncate text-right text-base font-semibold", link ? "text-s4-sky" : "text-white")}>{value}</span>
+    {link && <ChevronRight size={16} className="-mr-1 shrink-0 text-s4-lilac/50" aria-hidden="true" />}
   </div>
 );
