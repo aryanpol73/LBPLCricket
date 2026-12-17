@@ -23,6 +23,7 @@ import Teams from "@/season4/pages/Teams";
 import Stats from "@/season4/pages/Stats";
 import Gallery from "@/season4/pages/Gallery";
 import Admin from "@/season4/pages/Admin";
+import Awards from "@/season4/pages/Awards";
 import Auth from "@/season4/pages/Auth";
 import AuthCallback from "@/season4/pages/AuthCallback";
 import Community from "@/season4/pages/Community";
@@ -102,6 +103,7 @@ const AppContent = () => {
             <Route path="/" element={<Index />} />
             <Route path="/matches" element={<Matches />} />
             <Route path="/results" element={<Results />} />
+            <Route path="/awards" element={<Awards />} />
             <Route path="/points-table" element={<PointsTable />} />
             <Route path="/teams" element={<Teams />} />
             <Route path="/stats" element={<Stats />} />
