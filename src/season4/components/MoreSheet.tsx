@@ -1,5 +1,5 @@
 import { useRef, useCallback, useEffect } from "react";
-import { Settings, CalendarDays, ChevronDown } from "lucide-react";
+import { Settings, CalendarDays, ChevronDown, Bell } from "lucide-react";
 import { SeasonPicker } from "@/season4/components/s4/SeasonSwitch";
 import { SEASON } from "@/season4/config/season";
 
@@ -31,6 +31,7 @@ export default function MoreSheet({
   // Show Settings only in PWA mode
   const allItems = [
     ...items,
+    { label: "Match alerts", icon: Bell, path: "/alerts" },
     ...(isPwa ? [{ label: "Settings", icon: Settings, path: "/settings" }] : []),
   ];
   const sheetRef = useRef<HTMLDivElement>(null);

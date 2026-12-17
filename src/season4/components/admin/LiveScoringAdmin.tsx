@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { alertsForBall, resultAlert, startAlert } from "@/season4/lib/alerts";
+import { sendAlert } from "@/season4/data/push";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftRight, CircleDot, RotateCcw, Undo2, UserMinus, Zap } from "lucide-react";
 import { toast } from "sonner";
@@ -133,6 +135,12 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
       await saveScoring(matchId, next);
       refresh(newBalls, newScoring);
       await doSync(newBalls, newScoring, next);
+      if (match) {
+        const label = `Match ${match.match_no}: ${teamName(match.team_a_id)} vs ${teamName(match.team_b_id)}`;
+        for (const alert of alertsForBall(saved, after, { matchLabel: label, battingTeam: teamName(batting), outName: name, superOver: isSuperOver(saved.innings) })) {
+          sendAlert(match.id, [match.team_a_id, match.team_b_id], alert);
+        }
+      }
       if (after.ended) toast.success("Innings over");
       else if (after.overJustEnded && saved.extra_type !== "retired") toast.success(`End of over ${Math.floor(after.legalBalls / 6)}`);
     });
@@ -204,7 +212,9 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
         lbw_allowed: setup.lbw,
       };
       const s: Scoring = { match_id: match.id, rules, batting_first_team_id: battingFirst, current_innings: 1, striker_id: null, non_striker_id: null, bowler_id: null, penalties: {}, finished: false };
-      await startScoring(s, `${teamName(setup.tossWinner)} won the toss and chose to ${setup.choseTo}`);
+      const toss = `${teamName(setup.tossWinner)} won the toss and chose to ${setup.choseTo}`;
+      await startScoring(s, toss);
+      sendAlert(match.id, [match.team_a_id, match.team_b_id], startAlert(`Match ${match.match_no}: ${teamName(match.team_a_id)} vs ${teamName(match.team_b_id)}`, toss));
       refresh([], s);
       qc.invalidateQueries({ queryKey: ["s4-admin", "matches"] });
     });
@@ -212,7 +222,9 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   const finish = () =>
     act.mutate(async () => {
       if (!ms?.result) return;
-      await finishMatch(matchId, ms.result.winner_id, resultText.trim() || ms.result.text);
+      const text = resultText.trim() || ms.result.text;
+      await finishMatch(matchId, ms.result.winner_id, text);
+      if (match) sendAlert(match.id, [match.team_a_id, match.team_b_id], resultAlert(`Match ${match.match_no}: ${teamName(match.team_a_id)} vs ${teamName(match.team_b_id)}`, text));
       qc.invalidateQueries({ queryKey: ["s4-admin", "matches"] });
       qc.invalidateQueries({ queryKey: ["s4-live", "scoring", matchId] });
       toast.success("Match finished and saved");
