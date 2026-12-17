@@ -209,6 +209,14 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
   const fig = figuresFor(season, player, s3?.player ?? null);
   const shownBat = batting.filter((g) => season === "all" || String(g.season) === season);
   const shownBowl = bowling.filter((g) => season === "all" || String(g.season) === season);
+  // Overs and runs given, added up from the match-by-match bowling ("1.3" overs = 9 balls)
+  const ballsOf = (o: string) => {
+    const [ov, b] = String(o || "0").split(".");
+    return (Number(ov) || 0) * 6 + (Number(b) || 0);
+  };
+  const totalBalls = shownBowl.reduce((n, g) => n + ballsOf(g.overs), 0);
+  const bowlOvers = `${Math.floor(totalBalls / 6)}${totalBalls % 6 ? `.${totalBalls % 6}` : ""}`;
+  const bowlRunsGiven = shownBowl.reduce((n, g) => n + g.runs, 0);
 
   const bestBat = shownBat.reduce<BatGame | null>((best, g) => (!best || g.runs > best.runs ? g : best), null);
   const bestBowl = shownBowl.reduce<BowlGame | null>(
@@ -270,9 +278,20 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
 
             {/* Matches / Runs / Wickets */}
             <div className="mx-4 flex overflow-hidden rounded-[18px] border border-transparent [background:linear-gradient(#131038,#131038)_padding-box,linear-gradient(120deg,rgba(45,85,255,0.7),rgba(138,63,224,0.5),rgba(224,35,78,0.7))_border-box]">
-              <StripItem value={fig.matches} label="Matches" />
-              <StripItem value={fig.runs} label="Runs" className="text-s4-sky" />
-              <StripItem value={fig.wickets} label="Wickets" className="text-[#FF9AAE]" />
+              {tab === "bowling" ? (
+                <>
+                  {/* Bowling: what they bowled, not their batting runs */}
+                  <StripItem value={bowlOvers} label="Overs" />
+                  <StripItem value={bowlRunsGiven} label="Runs given" className="text-s4-sky" />
+                  <StripItem value={fig.wickets} label="Wickets" className="text-[#FF9AAE]" />
+                </>
+              ) : (
+                <>
+                  <StripItem value={fig.matches} label="Matches" />
+                  <StripItem value={fig.runs} label="Runs" className="text-s4-sky" />
+                  <StripItem value={fig.wickets} label="Wickets" className="text-[#FF9AAE]" />
+                </>
+              )}
             </div>
 
             <Tabs value={tab} onValueChange={setTab} className="mt-4 px-4">
