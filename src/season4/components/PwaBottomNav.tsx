@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Calendar, Users, Menu, Trophy, Image, BarChart3, Award } from "lucide-react";
+import { Home, Calendar, Users, Menu, Trophy, Image, BarChart3, Award, UserSearch } from "lucide-react";
 import { FEATURES } from "@/season4/config/features";
 import MoreSheet from "@/season4/components/MoreSheet";
 import { APP_VERSION } from "@/season4/lib/owner";
@@ -19,12 +19,14 @@ const moreItems: NavItem[] = FEATURES.community
       { label: "Points Table", icon: Trophy, path: "/points-table" },
       { label: "Season awards", icon: Award, path: "/awards" },
       { label: "Teams", icon: Users, path: "/teams" },
+      { label: "Players", icon: UserSearch, path: "/players" },
       { label: "Stats", icon: BarChart3, path: "/stats" },
       { label: "Gallery", icon: Image, path: "/gallery" },
     ]
   : [
       { label: "Season awards", icon: Award, path: "/awards" },
       { label: "Teams", icon: Users, path: "/teams" },
+      { label: "Players", icon: UserSearch, path: "/players" },
       { label: "Gallery", icon: Image, path: "/gallery" },
     ];
 

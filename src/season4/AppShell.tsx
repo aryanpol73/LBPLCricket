@@ -17,6 +17,7 @@ const Results = lazy(() => import("@/season4/pages/Results"));
 const PointsTable = lazy(() => import("@/season4/pages/PointsTable"));
 const Teams = lazy(() => import("@/season4/pages/Teams"));
 const Stats = lazy(() => import("@/season4/pages/Stats"));
+const Players = lazy(() => import("@/season4/pages/Players"));
 const Gallery = lazy(() => import("@/season4/pages/Gallery"));
 const Admin = lazy(() => import("@/season4/pages/Admin"));
 const Awards = lazy(() => import("@/season4/pages/Awards"));
@@ -57,6 +58,7 @@ const AppShell = ({ showRating, onRatingClose }: AppShellProps) => (
             <Route path="/points-table" element={<WithAppBar><PointsTable /></WithAppBar>} />
             <Route path="/teams" element={<WithAppBar><Teams /></WithAppBar>} />
             <Route path="/stats" element={<WithAppBar><Stats /></WithAppBar>} />
+            <Route path="/players" element={<WithAppBar><Players /></WithAppBar>} />
             <Route path="/gallery" element={<WithAppBar><Gallery /></WithAppBar>} />
             <Route
               path="/community"
