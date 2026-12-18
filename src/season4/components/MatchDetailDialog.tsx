@@ -523,8 +523,8 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                 </TabsContent>
               </Tabs>
 
-              {/* Sharing comes last: the scores come first */}
-              {share && (
+              {/* Sharing comes last (the scores come first), and only under Summary */}
+              {share && tab === "summary" && (
                 <section className="mx-4 mt-8 border-t border-white/10 pt-5" aria-label="Share this match">
                   <p className="mb-3 text-base font-semibold text-s4-lilac">Share this score</p>
                   <ShareSave text={share.text} card={share.card} />
