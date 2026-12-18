@@ -10,6 +10,7 @@ import { PlayerProfileDialog } from "@/season4/components/PlayerProfileDialog";
 import { SEASON } from "@/season4/config/season";
 import { usePeopleProfiles } from "@/season4/data/profiles";
 import { LeaderList, ListHeading, Podium, type LeaderEntry } from "@/season4/components/s4/StatsLeaderboard";
+import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 
 interface Player {
   id: string;
@@ -90,6 +91,9 @@ const Stats = () => {
   useEffect(() => {
     loadStats();
   }, []);
+
+  // Refresh while a match is being scored, so the leaders change with the score
+  useScoreUpdates(() => loadStats());
 
   const loadStats = async () => {
     try {

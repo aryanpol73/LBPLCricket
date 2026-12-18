@@ -334,12 +334,15 @@ const Index = () => {
       </section>
 
       {/* Player Stats Section */}
-      <section id="playerStats" className="reveal-rotate container mx-auto px-4 py-8">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="p-2 rounded-lg bg-s4-violet/15 border border-secondary/30">
-            <Trophy className="text-s4-gold" size={32} />
+      <section id="playerStats" className="reveal-rotate container mx-auto max-w-3xl px-4 py-8">
+        <div className="mb-5 flex items-center gap-3">
+          <div className="rounded-xl border border-s4-violet/40 bg-s4-violet/15 p-2">
+            <Trophy className="text-s4-sky" size={28} />
           </div>
-          <h2 className="text-4xl font-bold s4-heading">Player Statistics</h2>
+          <div>
+            <h2 className="text-3xl font-bold text-white md:text-4xl">Player Statistics</h2>
+            <p className="text-sm text-s4-sky">Top 5 this season</p>
+          </div>
         </div>
 
         <StatsPreview />
