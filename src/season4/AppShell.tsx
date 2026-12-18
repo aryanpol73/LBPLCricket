@@ -7,6 +7,7 @@ import PwaInstallPrompt from "@/season4/components/PwaInstallPrompt";
 import AppRatingDialog from "@/season4/components/AppRatingDialog";
 import Index from "@/season4/pages/Index";
 import { FEATURES } from "@/season4/config/features";
+import { WithAppBar } from "@/season4/components/s4/WithAppBar";
 
 // Everything behind the welcome screen. This file is loaded only once the fan goes past the
 // welcome screen (or opens a page directly), and every page except Home loads when it is opened,
@@ -52,17 +53,17 @@ const AppShell = ({ showRating, onRatingClose }: AppShellProps) => (
             <Route path="/" element={<Index />} />
             <Route path="/matches" element={<Matches />} />
             <Route path="/results" element={<Results />} />
-            <Route path="/awards" element={<Awards />} />
-            <Route path="/points-table" element={<PointsTable />} />
-            <Route path="/teams" element={<Teams />} />
-            <Route path="/stats" element={<Stats />} />
-            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/awards" element={<WithAppBar><Awards /></WithAppBar>} />
+            <Route path="/points-table" element={<WithAppBar><PointsTable /></WithAppBar>} />
+            <Route path="/teams" element={<WithAppBar><Teams /></WithAppBar>} />
+            <Route path="/stats" element={<WithAppBar><Stats /></WithAppBar>} />
+            <Route path="/gallery" element={<WithAppBar><Gallery /></WithAppBar>} />
             <Route
               path="/community"
               element={FEATURES.community ? <Community /> : <Navigate to="/" replace />}
             />
             <Route path="/sponsors" element={<Sponsors />} />
-            <Route path="/alerts" element={<Alerts />} />
+            <Route path="/alerts" element={<WithAppBar><Alerts /></WithAppBar>} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
@@ -75,7 +76,7 @@ const AppShell = ({ showRating, onRatingClose }: AppShellProps) => (
             <Route path="/settings/help" element={<SettingsHelp />} />
             <Route path="/settings/favorite-team" element={<SettingsFavoriteTeam />} />
             <Route path="/widget/live" element={<LiveScoreWidget />} />
-            <Route path="*" element={<NotFound />} />
+            <Route path="*" element={<WithAppBar><NotFound /></WithAppBar>} />
           </Routes>
         </Suspense>
       </div>
