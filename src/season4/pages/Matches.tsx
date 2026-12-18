@@ -9,6 +9,7 @@ import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
 import { TeamLogo } from "@/season4/components/s4/TeamLogo";
 import { AuroraHeader, auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
 import { cn } from "@/lib/utils";
+import { scoreFeed } from "@/season4/data/scoreFeedInstance";
 
 interface Match {
   id: string;
@@ -58,15 +59,8 @@ const Matches = () => {
 
   useEffect(() => {
     loadData();
-    const channel = supabase
-      .channel("matches-page-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "s4_matches" }, () => {
-        loadData();
-      })
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    // Scores follow the live match through the app's shared feed
+    return scoreFeed.subscribe(() => loadData());
   }, []);
 
   const loadData = async () => {

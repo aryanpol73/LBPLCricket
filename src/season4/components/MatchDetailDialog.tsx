@@ -22,6 +22,7 @@ import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 import { MatchCommentary } from "@/season4/components/s4/MatchCommentary";
 import { extrasByTeam, extrasText } from "@/season4/lib/commentary";
 import { useMatchBalls } from "@/season4/data/useMatchBalls";
+import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 
 interface Player {
   id: string;
@@ -219,19 +220,13 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   }, [open, matchNo, teamA, teamB]);
 
   // Live scoring: while the page is open, reload the scorecard whenever this match's score changes
-  useEffect(() => {
-    if (!open || !matchId) return;
-    const channel = supabase
-      .channel(`match-detail-${matchId}`)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "s4_matches", filter: `id=eq.${matchId}` }, async () => {
-        const { data: sc } = await supabase.from("match_scorecards").select("*").eq("match_no", matchNo).maybeSingle();
-        setScorecard((sc as unknown as Scorecard) ?? null);
-      })
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [open, matchId, matchNo]);
+  useScoreUpdates(
+    async () => {
+      const { data: sc } = await supabase.from("match_scorecards").select("*").eq("match_no", matchNo).maybeSingle();
+      setScorecard((sc as unknown as Scorecard) ?? null);
+    },
+    { matchId, enabled: open && !!matchId },
+  );
 
   const inningsList = useMemo<Innings[]>(() => {
     if (!scorecard) return [];

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase as db } from "@/integrations/supabase/client";
 import { computeStandings, formatFromRules, DEFAULT_FORMAT, type MatchFormat, type PointsOverride, type StandingsMatch, type StandingsRound } from "@/season4/lib/standings";
+import { scoreFeed } from "@/season4/data/scoreFeedInstance";
 
 export interface StandingsTeam {
   id: string;
@@ -20,7 +21,6 @@ export const useStandings = () => {
 
   useEffect(() => {
     let alive = true;
-    let timer = 0;
     const load = async () => {
       const [matchesRes, teamsRes, rulesRes, overridesRes] = await Promise.all([
         db.from("s4_matches")
@@ -41,18 +41,11 @@ export const useStandings = () => {
       setLoading(false);
     };
     load();
-    const channel = db
-      .channel(`s4-standings-${Math.random().toString(36).slice(2)}`)
-      // Every scored ball updates the match row: wait for a quiet moment before reloading
-      .on("postgres_changes", { event: "*", schema: "public", table: "s4_matches" }, () => {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(load, 3000);
-      })
-      .subscribe();
+    // Every scored ball updates the match row: the shared feed tells us (spread out, paused in the background)
+    const stop = scoreFeed.subscribe(() => load());
     return () => {
       alive = false;
-      window.clearTimeout(timer);
-      db.removeChannel(channel);
+      stop();
     };
   }, []);
 
