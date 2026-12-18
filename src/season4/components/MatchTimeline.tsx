@@ -4,6 +4,7 @@ import { Card } from "@/season4/components/ui/card";
 import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
 import { battedFirst, TOTAL_MATCHES, getMatchTimelineClasses, getMatchPhase, getMatchTextColors } from "@/season4/lib/matchUtils";
 import { supabase } from "@/season4/data/client";
+import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 
 interface Match {
   id: string;
@@ -33,6 +34,9 @@ export const MatchTimeline = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  // Fixtures and scores refresh when a match changes (teams set, live score, result)
+  useScoreUpdates(() => loadData());
 
   const loadData = async () => {
     // Load teams

@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
 import { getMatchPhase, getMatchStyle, getMatchTextColors } from "@/season4/lib/matchUtils";
 import { supabase } from "@/season4/data/client";
+import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 
 interface Match {
   id: string;
@@ -73,6 +74,9 @@ export const MatchesSection = ({ limit }: MatchesSectionProps) => {
   useEffect(() => {
     loadData();
   }, []);
+
+  // Fixtures and scores refresh when a match changes (teams set, live score, result)
+  useScoreUpdates(() => loadData());
 
   const loadData = async () => {
     // Load teams

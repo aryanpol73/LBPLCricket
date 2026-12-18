@@ -13,6 +13,7 @@ import { usePeopleProfiles } from "@/season4/data/profiles";
 import { instagramHandle } from "@/season4/lib/profile";
 import { OwnerBadge } from "@/season4/components/s4/OwnerBadge";
 import { isOwner } from "@/season4/lib/owner";
+import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 
 interface PlayerProfile {
   id: string;
@@ -152,7 +153,11 @@ const gamesFrom = (scorecards: Scorecard[], who: { id: string; name: string; tea
  * Matches, Runs and Wickets; then a Batting / Bowling switch, each with its season figures and
  * the player's match-by-match performances, read from the match scorecards.
  */
-export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfileDialogProps) => {
+export const PlayerProfileDialog = ({ player: openedPlayer, open, onOpenChange }: PlayerProfileDialogProps) => {
+  // While the page is open, the player's totals and match-by-match figures follow the live score
+  const [fresh, setFresh] = useState<PlayerProfile | null>(null);
+  const player = fresh && fresh.id === openedPlayer?.id ? fresh : openedPlayer;
+  useEffect(() => setFresh(null), [openedPlayer]);
   const [scorecards, setScorecards] = useState<Scorecard[] | null>(null);
   const [tab, setTab] = useState("batting");
   const [season, setSeason] = useState<"all" | "4" | "3">("all");
@@ -177,6 +182,20 @@ export const PlayerProfileDialog = ({ player, open, onOpenChange }: PlayerProfil
     };
   }, [open, s3Id]);
   const playerId = player?.id;
+
+  useScoreUpdates(() => {
+    if (!open || !playerId) return;
+    Promise.all([
+      supabase.from("players").select("*, teams(name, logo_url)").eq("id", playerId).maybeSingle(),
+      supabase
+        .from("match_scorecards")
+        .select("match_no, team_a_name, team_b_name, team_a_batting, team_b_batting, team_a_bowling, team_b_bowling")
+        .order("match_no", { ascending: true }),
+    ]).then(([p, sc]) => {
+      if (p.data) setFresh({ ...(openedPlayer ?? {}), ...(p.data as unknown as PlayerProfile) });
+      if (sc.data) setScorecards(sc.data as unknown as Scorecard[]);
+    });
+  });
 
   useEffect(() => {
     if (!open || !playerId) return;

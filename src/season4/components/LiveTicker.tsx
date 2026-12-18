@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/season4/data/client';
 import { ACTIVE_YEAR, SEASON } from "@/season4/config/season";
+import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 export const LiveTicker = () => {
   const [tickerMessage, setTickerMessage] = useState<string>('');
   useEffect(() => {
     loadLiveMatch();
 
-    // Refresh ticker every 30 seconds
+    // Fallback refresh every 30 seconds, on top of the live updates below
     const interval = setInterval(loadLiveMatch, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  // Update the ticker as soon as a match's score changes
+  useScoreUpdates(() => loadLiveMatch(), 1000);
   const loadLiveMatch = async () => {
     const {
       data: liveMatch
