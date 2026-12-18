@@ -14,6 +14,7 @@ import { SEASON } from "@/season4/config/season";
 import { getMatchPhase, getMatchStyle } from "@/season4/lib/matchUtils";
 import { cn } from "@/lib/utils";
 import { OwnerName } from "@/season4/components/s4/OwnerBadge";
+import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 
 interface Player {
   id: string;
@@ -79,12 +80,19 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
   const [tab, setTab] = useState("squad");
 
   const teamId = team?.id;
+  const [reload, setReload] = useState(0);
+  // The team's match cards follow the live score
+  useScoreUpdates(() => setReload((n) => n + 1));
 
   useEffect(() => {
     if (!open || !teamId) return;
     setTab("squad");
-    let cancelled = false;
     setMatchesLoaded(false);
+  }, [open, teamId]);
+
+  useEffect(() => {
+    if (!open || !teamId) return;
+    let cancelled = false;
     Promise.all([
       supabase.from("matches").select("*").order("match_no", { ascending: true }),
       supabase.from("teams").select("id, name, logo_url"),
@@ -98,7 +106,7 @@ export const TeamDetailDialog = ({ team, open, onOpenChange }: TeamDetailDialogP
     return () => {
       cancelled = true;
     };
-  }, [open, teamId]);
+  }, [open, teamId, reload]);
 
   const days = useMemo(() => groupMatchesByDay(matches).map(d => ({ ...d, items: d.matches })), [matches]);
 

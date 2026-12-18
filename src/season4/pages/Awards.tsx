@@ -7,6 +7,7 @@ import { TeamLogo } from "@/season4/components/s4/TeamLogo";
 import { ShareSave } from "@/season4/components/s4/ShareSave";
 import { computeAwards, type Award, type MatchFigures } from "@/season4/lib/awards";
 import { SEASON } from "@/season4/config/season";
+import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 
 interface Team {
   id: string;
@@ -31,6 +32,10 @@ const Awards = () => {
   const [final, setFinal] = useState<FinalMatch | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [reload, setReload] = useState(0);
+  // Awards change after every ball: reload when a match changes
+  useScoreUpdates(() => setReload((n) => n + 1));
+
   useEffect(() => {
     const load = async () => {
       const [figRes, peopleRes, teamsRes, matchesRes] = await Promise.all([
@@ -49,7 +54,7 @@ const Awards = () => {
       setLoading(false);
     };
     load();
-  }, []);
+  }, [reload]);
 
   const awards = useMemo(() => computeAwards(figures, potm), [figures, potm]);
   const team = (id: string | null) => teams.find((t) => t.id === id);
