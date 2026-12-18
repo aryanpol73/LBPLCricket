@@ -4,10 +4,11 @@ import { Trophy, Target, Shield, Star, TrendingUp } from "lucide-react";
 import { supabase } from "@/season4/data/client";
 import { loadSeason4Fielding } from "@/season4/data/fielding";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
-import { cn } from "@/lib/utils";
 import { Button } from "@/season4/components/ui/button";
-import { Link } from "react-router-dom";
-import { OwnerName } from "@/season4/components/s4/OwnerBadge";
+import { Link, useNavigate } from "react-router-dom";
+import { LeaderList, type LeaderEntry } from "@/season4/components/s4/StatsLeaderboard";
+import { usePeopleProfiles } from "@/season4/data/profiles";
+import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 
 interface Player {
   id: string;
@@ -32,46 +33,6 @@ interface FieldingStats {
   total: number;
 }
 
-const TopPlayerCard = ({ rank, name, teamName, value, label, isFirst }: { 
-  rank: number; 
-  name: string; 
-  teamName: string | null;
-  value: number | string; 
-  label: string;
-  isFirst?: boolean;
-}) => {
-  const getRankStyle = () => {
-    if (rank === 1) return "from-[#F7D774] to-[#C9962A] text-[#0D0B2A]";
-    if (rank === 2) return "from-[#E6ECFF] to-[#7FB2FF] text-[#0D0B2A]";
-    if (rank === 3) return "from-[#FF9AAE] to-[#E0234E] text-white";
-    return "from-s4-raised to-s4-card text-muted-foreground";
-  };
-
-  return (
-    <Card className={cn(
-      "p-3 hover:border-secondary/40 transition-all",
-      isFirst && "ring-1 ring-s4-gold/40"
-    )}>
-      <div className="flex items-center gap-3">
-        <div className={cn(
-          "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-lg bg-gradient-to-br",
-          getRankStyle()
-        )}>
-          {rank <= 3 ? <Trophy className="w-4 h-4" /> : rank}
-        </div>
-        <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-white text-sm truncate"><OwnerName name={name} /></h4>
-          <p className="text-[10px] text-muted-foreground truncate">{teamName}</p>
-        </div>
-        <div className="text-right">
-          <div className={cn("font-score text-lg font-bold", isFirst ? "text-s4-gold" : "text-white")}>{value}</div>
-          <div className="text-[10px] text-muted-foreground">{label}</div>
-        </div>
-      </div>
-    </Card>
-  );
-};
-
 export const StatsPreview = () => {
   const [battingLeaders, setBattingLeaders] = useState<Player[]>([]);
   const [bowlingLeaders, setBowlingLeaders] = useState<Player[]>([]);
@@ -79,10 +40,15 @@ export const StatsPreview = () => {
   const [mvpLeaders, setMvpLeaders] = useState<Player[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("batting");
+  const profiles = usePeopleProfiles().data;
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadStats();
   }, []);
+
+  // Refresh while a match is being scored, so the leaders change with the score
+  useScoreUpdates(() => loadStats());
 
   const calculateMVPScore = (p: Player) => {
     return (p.runs_scored ?? 0) + (p.wickets_taken ?? 0) * 25 + (p.catches ?? 0) * 10 + (p.stumpings ?? 0) * 10;
@@ -156,11 +122,42 @@ export const StatsPreview = () => {
   if (!hasData) {
     return (
       <Card className="p-8 text-center">
-        <Trophy className="mx-auto mb-4 text-s4-gold" size={48} />
+        <Trophy className="mx-auto mb-4 text-s4-sky" size={48} />
         <p className="text-muted-foreground text-lg">Statistics will be available once the tournament starts</p>
       </Card>
     );
   }
+
+  const photoByName = new Map<string, string>();
+  profiles?.forEach((pr) => {
+    if (pr.photo_url && pr.full_name) photoByName.set(pr.full_name.trim().toLowerCase(), pr.photo_url);
+  });
+  const photoOf = (id: string | null, name: string) =>
+    (id ? profiles?.get(id)?.photo_url : undefined) ?? photoByName.get(name.trim().toLowerCase()) ?? null;
+  const openStats = () => navigate("/stats");
+
+  const rows = (players: Player[], value: (p: Player) => number, label: string): LeaderEntry[] =>
+    players.map((p, i) => ({
+      key: p.id,
+      rank: i + 1,
+      name: p.name,
+      team: p.team_name ?? "",
+      value: value(p),
+      label,
+      photoUrl: photoOf(p.id, p.name),
+      onClick: openStats,
+    }));
+
+  const fieldingRows: LeaderEntry[] = fieldingStats.map((f, i) => ({
+    key: f.name,
+    rank: i + 1,
+    name: f.name,
+    team: `Catches ${f.catches} · Stumpings ${f.stumpings} · Run outs ${f.runOuts}`,
+    value: f.total,
+    label: "Dismissals",
+    photoUrl: photoOf(null, f.name),
+    onClick: openStats,
+  }));
 
   return (
     <div className="space-y-6">
@@ -200,45 +197,15 @@ export const StatsPreview = () => {
         </TabsList>
 
         <TabsContent value="batting" className="mt-0 space-y-2">
-          {battingLeaders.map((player, index) => (
-            <TopPlayerCard
-              key={player.id}
-              rank={index + 1}
-              name={player.name}
-              teamName={player.team_name}
-              value={player.runs_scored ?? 0}
-              label="Runs"
-              isFirst={index === 0}
-            />
-          ))}
+          <LeaderList fromBlue entries={rows(battingLeaders, (p) => p.runs_scored ?? 0, "Runs")} />
         </TabsContent>
 
         <TabsContent value="bowling" className="mt-0 space-y-2">
-          {bowlingLeaders.map((player, index) => (
-            <TopPlayerCard
-              key={player.id}
-              rank={index + 1}
-              name={player.name}
-              teamName={player.team_name}
-              value={player.wickets_taken ?? 0}
-              label="Wickets"
-              isFirst={index === 0}
-            />
-          ))}
+          <LeaderList fromBlue entries={rows(bowlingLeaders, (p) => p.wickets_taken ?? 0, "Wickets")} />
         </TabsContent>
 
         <TabsContent value="fielding" className="mt-0 space-y-2">
-          {fieldingStats.map((stats, index) => (
-            <TopPlayerCard
-              key={stats.name}
-              rank={index + 1}
-              name={stats.name}
-              teamName={`C: ${stats.catches} | St: ${stats.stumpings} | RO: ${stats.runOuts}`}
-              value={stats.total}
-              label="Dismissals"
-              isFirst={index === 0}
-            />
-          ))}
+          <LeaderList fromBlue entries={fieldingRows} />
           {fieldingStats.length === 0 && (
             <Card className="p-4 text-center">
               <p className="text-muted-foreground text-sm">No fielding stats available yet</p>
@@ -247,25 +214,13 @@ export const StatsPreview = () => {
         </TabsContent>
 
         <TabsContent value="mvp" className="mt-0 space-y-2">
-          {mvpLeaders.map((player, index) => (
-            <TopPlayerCard
-              key={player.id}
-              rank={index + 1}
-              name={player.name}
-              teamName={`R: ${player.runs_scored ?? 0} | W: ${player.wickets_taken ?? 0}`}
-              value={calculateMVPScore(player)}
-              label="Points"
-              isFirst={index === 0}
-            />
-          ))}
+          <LeaderList fromBlue entries={rows(mvpLeaders, calculateMVPScore, "Points")} />
         </TabsContent>
       </Tabs>
 
-      <div className="text-center">
-        <Button asChild size="lg" className="font-semibold">
-          <Link to="/stats">View Full Statistics</Link>
-        </Button>
-      </div>
+      <Button asChild size="lg" className="w-full font-semibold">
+        <Link to="/stats">View full statistics</Link>
+      </Button>
     </div>
   );
 };
