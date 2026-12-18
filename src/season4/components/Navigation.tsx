@@ -22,7 +22,12 @@ const allNavLinks = [
   { href: "#gallery", label: "Gallery" },
 ];
 
-const navLinks = allNavLinks.filter((l) => FEATURES.community || l.href !== "#community");
+const HIDDEN: Record<string, boolean> = {
+  "#community": !FEATURES.community,
+  "#sponsors": !FEATURES.sponsors,
+  "#gallery": !FEATURES.gallery,
+};
+const navLinks = allNavLinks.filter((l) => !HIDDEN[l.href]);
 
 export const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);

@@ -15,6 +15,7 @@ import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/season4/data/client";
 import { supabase as database } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
+import { FEATURES } from "@/season4/config/features";
 
 const TABS = ["squads", "profiles", "fixtures", "live", "points", "scorecards", "gallery"] as const;
 
@@ -146,7 +147,7 @@ const Admin = () => {
               <TabsTrigger value="live" className="h-10 px-4">Live Scoring</TabsTrigger>
               <TabsTrigger value="points" className="h-10 px-4">Points</TabsTrigger>
               <TabsTrigger value="scorecards" className="h-10 px-4">Scorecards</TabsTrigger>
-              <TabsTrigger value="gallery" className="h-10 px-4">Gallery</TabsTrigger>
+              {FEATURES.gallery && <TabsTrigger value="gallery" className="h-10 px-4">Gallery</TabsTrigger>}
             </TabsList>
           </div>
 
