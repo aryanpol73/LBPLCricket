@@ -4,6 +4,7 @@ import { Check, Star, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 import { STAGES, stageOf, stageRowBackground, type Stage } from "@/season4/lib/resultStages";
+import { scoreFeed } from "@/season4/data/scoreFeedInstance";
 
 type ResultRow = {
   id: string;
@@ -79,18 +80,8 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
 
   useEffect(() => {
     load();
-    const channel = supabase
-      .channel(`match-results:${limit ?? "all"}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "s4_matches" },
-        () => load()
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    // Results follow the live score through the app's shared feed
+    return scoreFeed.subscribe(() => load());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [limit]);
 

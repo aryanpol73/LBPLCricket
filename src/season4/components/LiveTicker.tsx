@@ -13,7 +13,7 @@ export const LiveTicker = () => {
   }, []);
 
   // Update the ticker as soon as a match's score changes
-  useScoreUpdates(() => loadLiveMatch(), 1000);
+  useScoreUpdates(() => loadLiveMatch());
   const loadLiveMatch = async () => {
     const {
       data: liveMatch
