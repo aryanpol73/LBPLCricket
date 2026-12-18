@@ -59,12 +59,12 @@ const AppShell = ({ showRating, onRatingClose }: AppShellProps) => (
             <Route path="/teams" element={<WithAppBar><Teams /></WithAppBar>} />
             <Route path="/stats" element={<WithAppBar><Stats /></WithAppBar>} />
             <Route path="/players" element={<WithAppBar><Players /></WithAppBar>} />
-            <Route path="/gallery" element={<WithAppBar><Gallery /></WithAppBar>} />
+            <Route path="/gallery" element={FEATURES.gallery ? <WithAppBar><Gallery /></WithAppBar> : <Navigate to="/" replace />} />
             <Route
               path="/community"
               element={FEATURES.community ? <Community /> : <Navigate to="/" replace />}
             />
-            <Route path="/sponsors" element={<Sponsors />} />
+            <Route path="/sponsors" element={FEATURES.sponsors ? <Sponsors /> : <Navigate to="/" replace />} />
             <Route path="/alerts" element={<WithAppBar><Alerts /></WithAppBar>} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/callback" element={<AuthCallback />} />

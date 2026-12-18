@@ -410,14 +410,18 @@ const Index = () => {
       )}
 
       {/* Sponsors Section */}
-      <section id="sponsors">
-        <SponsorsSection />
-      </section>
+      {FEATURES.sponsors && (
+        <section id="sponsors">
+          <SponsorsSection />
+        </section>
+      )}
 
       {/* Gallery Section */}
-      <section id="gallery">
-        <GallerySection />
-      </section>
+      {FEATURES.gallery && (
+        <section id="gallery">
+          <GallerySection />
+        </section>
+      )}
 
       <TeamDetailDialog team={selectedTeam} open={dialogOpen} onOpenChange={setDialogOpen} />
     </div>;

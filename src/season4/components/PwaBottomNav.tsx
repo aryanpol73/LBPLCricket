@@ -21,13 +21,13 @@ const moreItems: NavItem[] = FEATURES.community
       { label: "Teams", icon: Users, path: "/teams" },
       { label: "Players", icon: UserSearch, path: "/players" },
       { label: "Stats", icon: BarChart3, path: "/stats" },
-      { label: "Gallery", icon: Image, path: "/gallery" },
+      ...(FEATURES.gallery ? [{ label: "Gallery", icon: Image, path: "/gallery" }] : []),
     ]
   : [
       { label: "Season awards", icon: Award, path: "/awards" },
       { label: "Teams", icon: Users, path: "/teams" },
       { label: "Players", icon: UserSearch, path: "/players" },
-      { label: "Gallery", icon: Image, path: "/gallery" },
+      ...(FEATURES.gallery ? [{ label: "Gallery", icon: Image, path: "/gallery" }] : []),
     ];
 
 export default function PwaBottomNav() {
