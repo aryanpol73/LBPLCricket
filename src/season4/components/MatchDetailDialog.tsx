@@ -144,6 +144,18 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   const [matchId, setMatchId] = useState<string | null>(null);
   // Balls from live scoring: the Commentary tab shows only when the match was scored ball by ball
   const { balls } = useMatchBalls(matchId, open);
+  // A live match opens on the Live tab (once per opening; the viewer can still switch tabs)
+  const [autoLiveFor, setAutoLiveFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) {
+      setAutoLiveFor(null);
+      return;
+    }
+    if (matchId && matchStatus === "live" && balls.length > 0 && autoLiveFor !== matchId) {
+      setAutoLiveFor(matchId);
+      setTab("live");
+    }
+  }, [open, matchId, matchStatus, balls.length, autoLiveFor]);
   // Extras split (wd, nb, b, lb) of each batting team, counted like the scorer's screen
   const extrasSplit = useMemo(() => extrasByTeam(balls), [balls]);
   const extrasLine = (inn: Innings) => {
