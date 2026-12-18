@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 import { ShareSave } from "@/season4/components/s4/ShareSave";
 import type { CardContent } from "@/season4/lib/shareCard";
 import { OwnerName } from "@/season4/components/s4/OwnerBadge";
+import { MatchCommentary } from "@/season4/components/s4/MatchCommentary";
+import { useMatchBalls } from "@/season4/data/useMatchBalls";
 
 interface Player {
   id: string;
@@ -138,6 +140,8 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   const [matchDate, setMatchDate] = useState<string | null>(null);
   const [matchStatus, setMatchStatus] = useState<string | null>(null);
   const [matchId, setMatchId] = useState<string | null>(null);
+  // Balls from live scoring: the Commentary tab shows only when the match was scored ball by ball
+  const { balls } = useMatchBalls(matchId, open);
   const [scorecard, setScorecard] = useState<Scorecard | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [videoHighlightUrl, setVideoHighlightUrl] = useState<string | null>(null);
@@ -370,6 +374,11 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                   <TabsTrigger value="summary" className={auroraSwitchTrigger}>
                     Summary
                   </TabsTrigger>
+                  {balls.length > 0 && (
+                    <TabsTrigger value="live" className={auroraSwitchTrigger}>
+                      Live
+                    </TabsTrigger>
+                  )}
                   <TabsTrigger value="scorecard" className={auroraSwitchTrigger}>
                     Scorecard
                   </TabsTrigger>
@@ -377,6 +386,13 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                     Squads
                   </TabsTrigger>
                 </TabsList>
+
+                {/* Live: latest over and ball-by-ball commentary (Season 4 live scoring) */}
+                {balls.length > 0 && (
+                  <TabsContent value="live" className="mt-0">
+                    <MatchCommentary balls={balls} />
+                  </TabsContent>
+                )}
 
                 {/* Summary */}
                 <TabsContent value="summary" className="mt-2">
