@@ -1,17 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/season4/data/client";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/season4/components/ui/badge";
-import { Trophy, Star } from "lucide-react";
-
+import { Check, Star, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { OwnerName } from "@/season4/components/s4/OwnerBadge";
+import { STAGES, stageOf, stageRowBackground, type Stage } from "@/season4/lib/resultStages";
 
 type ResultRow = {
   id: string;
@@ -23,22 +15,12 @@ type ResultRow = {
   teamBScore: string | null;
   winner: string | null;
   playerOfMatch: string | null;
-  phase: string;
 };
 
 type Props = {
   limit?: number;
   grouped?: boolean;
   className?: string;
-};
-
-const toDisplayPhase = (matchNo: number | null): string => {
-  if (!matchNo) return "";
-  if (matchNo >= 1 && matchNo <= 18) return "League Phase";
-  if (matchNo >= 19 && matchNo <= 30) return "Knockouts";
-  if (matchNo >= 31 && matchNo <= 32) return "Semi-Finals";
-  if (matchNo === 33) return "Grand Final";
-  return "";
 };
 
 export function MatchResultsTable({ limit, grouped = false, className }: Props) {
@@ -64,7 +46,8 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
       `
       )
       .eq("status", "completed")
-      .order("match_no", { ascending: true });
+      // The home section shows the latest results first; the full page reads in match order
+      .order("match_no", { ascending: !limit });
 
     const { data, error } = limit ? await query.limit(limit) : await query;
 
@@ -87,7 +70,6 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
         teamBScore: (m.team_b_score ?? null) as string | null,
         winner: m.winner?.name || null,
         playerOfMatch: m.player?.name || null,
-        phase: toDisplayPhase(matchNo),
       };
     });
 
@@ -112,27 +94,11 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [limit]);
 
-  const groupedRows = useMemo(() => {
-    if (!grouped) return [{ key: "All", title: null as string | null, rows }];
-
-    const order = ["League Phase", "Knockouts", "Semi-Finals", "Grand Final"];
-    const buckets = new Map<string, ResultRow[]>();
-
-    for (const r of rows) {
-      const k = r.phase || "Other";
-      buckets.set(k, [...(buckets.get(k) || []), r]);
-    }
-
-    const keys = Array.from(buckets.keys()).sort((a, b) => {
-      const ai = order.indexOf(a);
-      const bi = order.indexOf(b);
-      if (ai === -1 && bi === -1) return a.localeCompare(b);
-      if (ai === -1) return 1;
-      if (bi === -1) return -1;
-      return ai - bi;
-    });
-
-    return keys.map((k) => ({ key: k, title: k, rows: buckets.get(k)! }));
+  const groups = useMemo(() => {
+    if (!grouped) return [{ stage: null as Stage | null, rows }];
+    return STAGES.map((stage) => ({ stage: stage as Stage | null, rows: rows.filter((r) => stageOf(r.matchNo).key === stage.key) })).filter(
+      (g) => g.rows.length > 0,
+    );
   }, [grouped, rows]);
 
   if (loading) {
@@ -146,173 +112,112 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
   if (!rows.length) {
     return (
       <div className={cn("text-center py-8", className)}>
-        <Trophy className="mx-auto mb-3 text-s4-gold" size={40} />
-        <p className="text-muted-foreground text-lg">
-          Results will be available once matches are completed
-        </p>
+        <Trophy className="mx-auto mb-3 text-s4-sky" size={40} />
+        <p className="text-muted-foreground text-lg">Results will be available once matches are completed</p>
       </div>
     );
   }
 
-  // Phase navigation config: Season 3 stage colours (league blue, Round 2 purple, semis orange, final gold),
-  // the same ones the Matches page and the home Match Timeline use
-  const phaseNav = [
-    { key: "League Phase", label: "League Phase", color: "bg-[#2a5298] hover:bg-[#2a5298]/90 text-white" },
-    { key: "Knockouts", label: "Knockouts", color: "bg-[#7c3aed] hover:bg-[#7c3aed]/90 text-white" },
-    { key: "Semi-Finals", label: "Semi-Finals", color: "bg-[#ea580c] hover:bg-[#ea580c]/90 text-white" },
-    { key: "Grand Final", label: "Grand Final", color: "bg-[#facc15] hover:bg-[#facc15]/90 text-[#0D0B2A]" },
-  ];
-
-  const scrollToPhase = (phaseKey: string) => {
-    const element = document.getElementById(`phase-${phaseKey.replace(/\s+/g, "-").toLowerCase()}`);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  // Check which phases have data
-  const availablePhases = new Set(groupedRows.map(g => g.key));
+  const available = new Set(groups.map((g) => g.stage?.key));
+  const scrollToStage = (key: string) =>
+    document.getElementById(`stage-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <div className={cn("space-y-6", className)}>
-      {/* Phase Quick Navigation Bar */}
       {grouped && (
-        <div className="flex flex-wrap justify-center gap-2 p-4 bg-s4-ground/80 rounded-xl border border-border sticky top-16 z-10 backdrop-blur-md">
-          {phaseNav.map((phase) => (
-            <button
-              key={phase.key}
-              onClick={() => scrollToPhase(phase.key)}
-              disabled={!availablePhases.has(phase.key)}
-              className={cn(
-                "px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200",
-                "disabled:opacity-40 disabled:cursor-not-allowed text-white",
-                availablePhases.has(phase.key) ? phase.color : "bg-s4-raised text-muted-foreground",
-                "shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95"
-              )}
-            >
-              {phase.label}
-            </button>
-          ))}
+        <div className="sticky top-16 z-10 -mx-1 grid grid-cols-4 gap-1.5 rounded-2xl bg-s4-ground/85 p-1.5 backdrop-blur-md sm:gap-2">
+          {STAGES.map((stage) => {
+            const on = available.has(stage.key);
+            return (
+              <button
+                key={stage.key}
+                type="button"
+                onClick={() => scrollToStage(stage.key)}
+                disabled={!on}
+                className="rounded-xl border px-1 py-2.5 text-[13px] font-bold transition-opacity disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+                style={
+                  on
+                    ? { background: stage.gradient, color: stage.onGradient, borderColor: "transparent" }
+                    : { borderColor: `${stage.colour}66`, color: stage.text }
+                }
+              >
+                {stage.short}
+              </button>
+            );
+          })}
         </div>
       )}
 
-      {groupedRows.map((group) => (
-        <div 
-          key={group.key} 
-          id={`phase-${group.key.replace(/\s+/g, "-").toLowerCase()}`}
-          className="space-y-3 scroll-mt-32"
-        >
-          {group.title && (
-            <div className="flex items-center gap-2">
-              <Trophy className="text-s4-gold" size={18} />
-              <h3 className="text-xl font-bold text-white">{group.title}</h3>
+      {groups.map((group) => {
+        const head = group.stage ?? STAGES[0];
+        return (
+          <section key={head.key} id={group.stage ? `stage-${head.key}` : undefined} className="scroll-mt-36">
+            {group.stage && (
+              <h3 className="mb-2 px-1 text-sm font-extrabold uppercase tracking-[0.06em]" style={{ color: head.text }}>
+                {head.title}
+              </h3>
+            )}
+            <div className="overflow-hidden rounded-2xl border" style={{ borderColor: `${head.colour}66` }}>
+              <div
+                className="grid grid-cols-[3rem_1fr_auto] gap-2 px-3 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.08em] sm:px-4"
+                style={{ background: head.gradient, color: head.onGradient }}
+              >
+                <span className="text-center">Match</span>
+                <span>Teams</span>
+                <span className="text-right">Score</span>
+              </div>
+              {group.rows.map((r) => (
+                <ResultLine key={r.id} row={r} />
+              ))}
             </div>
-          )}
-
-          <div className="s4-card rounded-2xl overflow-hidden">
-            <Table className="min-w-[980px]">
-              <TableHeader className="bg-s4-raised">
-                <TableRow className="hover:bg-s4-raised">
-                  <TableHead className="text-foreground">Round No.</TableHead>
-                  <TableHead className="text-foreground">Match No.</TableHead>
-                  <TableHead className="text-foreground">Teams</TableHead>
-                  <TableHead className="text-foreground">Score</TableHead>
-                  <TableHead className="text-foreground">Winner</TableHead>
-                  <TableHead className="text-foreground">Player of the Match</TableHead>
-                  <TableHead className="text-foreground">Phase</TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {group.rows.map((r) => {
-                  // Phase-specific row colors
-                  const getRowColorClass = (phase: string) => {
-                    switch (phase) {
-                      case "Knockouts":
-                        return "bg-[#7c3aed]/15 hover:bg-[#7c3aed]/25";
-                      case "Semi-Finals":
-                        return "bg-[#ea580c]/15 hover:bg-[#ea580c]/25";
-                      case "Grand Final":
-                        return "bg-[#facc15]/15 hover:bg-[#facc15]/25";
-                      default:
-                        return "hover:bg-s4-raised/60"; // League Phase
-                    }
-                  };
-
-                  // Phase-specific badge colors
-                  const getPhaseBadgeClass = (phase: string) => {
-                    switch (phase) {
-                      case "Knockouts":
-                        return "bg-s4-violet text-white border-transparent";
-                      case "Semi-Finals":
-                        return "bg-s4-ruby text-white border-transparent";
-                      case "Grand Final":
-                        return "bg-gradient-gold text-[#0D0B2A] border-transparent";
-                      default:
-                        return "bg-s4-royal text-white border-transparent"; // League Phase
-                    }
-                  };
-
-                  return (
-                    <TableRow key={r.id} className={getRowColorClass(r.phase)}>
-                      <TableCell className="font-semibold text-foreground">
-                        {r.roundNo ?? "-"}
-                      </TableCell>
-                      <TableCell className="font-semibold text-foreground">
-                        {r.matchNo ?? "-"}
-                      </TableCell>
-
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-foreground">{r.teamA}</span>
-                          <span className="text-muted-foreground">{r.teamB}</span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-foreground">{r.teamAScore || "-"}</span>
-                          <span className="text-muted-foreground">{r.teamBScore || "-"}</span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell>
-                        {r.winner ? (
-                          <Badge className="gap-1 border-s4-mint/30 bg-s4-mint/15 text-s4-mint hover:bg-s4-mint/20">
-                            <Trophy size={14} />
-                            <span>{r.winner}</span>
-                          </Badge>
-                        ) : (
-                          <span className="text-muted-foreground">-</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell>
-                        {r.playerOfMatch ? (
-                          <Badge variant="outline" className="gap-1">
-                            <Star size={14} />
-                            <span>{r.playerOfMatch}</span>
-                          </Badge>
-                        ) : (
-                          <span className="text-muted-foreground">-</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell>
-                        {r.phase ? (
-                          <Badge className={cn("whitespace-nowrap", getPhaseBadgeClass(r.phase))}>{r.phase}</Badge>
-                        ) : (
-                          <span className="text-muted-foreground">-</span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
-      ))}
+          </section>
+        );
+      })}
     </div>
   );
 }
+
+const ResultLine = ({ row }: { row: ResultRow }) => {
+  const stage = stageOf(row.matchNo);
+  const aWon = row.winner != null && row.winner === row.teamA;
+  const bWon = row.winner != null && row.winner === row.teamB;
+  const team = (won: boolean, other: boolean) => (won || !other ? "font-semibold text-white" : "text-white/65");
+  return (
+    <div
+      className="grid grid-cols-[3rem_1fr_auto] gap-x-2 gap-y-2 border-t border-white/[0.07] px-3 py-3 sm:px-4"
+      style={{ background: stageRowBackground(stage) }}
+    >
+      <div className="text-center">
+        <div className="font-score text-xl font-black leading-none text-white">{row.matchNo ?? "-"}</div>
+        <div className="mt-1 text-[10px] font-semibold uppercase text-white/70">
+          {stage.key === "league" && row.roundNo ? `R${row.roundNo}` : stage.tag}
+        </div>
+      </div>
+      <div className="min-w-0 text-[15px] leading-snug">
+        <div className={cn("truncate", team(aWon, bWon))}>{row.teamA}</div>
+        <div className={cn("truncate", team(bWon, aWon))}>{row.teamB}</div>
+      </div>
+      <div className="text-right text-[15px] leading-snug">
+        <div className={team(aWon, bWon)}>{row.teamAScore || "-"}</div>
+        <div className={team(bWon, aWon)}>{row.teamBScore || "-"}</div>
+      </div>
+      {(row.winner || row.playerOfMatch) && (
+        <div className="col-start-2 col-end-4 flex flex-wrap gap-1.5">
+          {row.winner && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-s4-mint/15 px-2.5 py-1 text-xs font-bold text-s4-mint">
+              <Check size={13} aria-hidden="true" />
+              Won: {row.winner}
+            </span>
+          )}
+          {row.playerOfMatch && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-s4-violet/25 px-2.5 py-1 text-xs font-bold text-s4-lilac">
+              <Star size={12} aria-hidden="true" className="fill-current" />
+              <span className="sr-only">Player of the Match: </span>
+              <OwnerName name={row.playerOfMatch} />
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

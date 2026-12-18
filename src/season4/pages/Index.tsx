@@ -16,7 +16,7 @@ import { useLocation, Link } from "react-router-dom";
 import { supabase } from "@/season4/data/client";
 import { Card } from "@/season4/components/ui/card";
 import { Button } from "@/season4/components/ui/button";
-import { Trophy, Users, Calendar, Crown } from "lucide-react";
+import { Trophy, Users, Calendar } from "lucide-react";
 import { useCountUp } from "@/hooks/useCountUp";
 import { TeamDetailDialog } from "@/season4/components/TeamDetailDialog";
 import { SEASON } from "@/season4/config/season";
@@ -315,28 +315,22 @@ const Index = () => {
       </section>
 
       {/* Results Section */}
-      <section id="results" className="reveal-blur container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <Trophy className="text-s4-gold" size={40} strokeWidth={2.5} />
-          <h2 className="text-5xl font-bold s4-heading">
-            Match Results
-          </h2>
-          <Crown className="text-s4-gold" size={40} strokeWidth={2.5} />
-        </div>
-
-        <div className="relative s4-card rounded-3xl p-8 shadow-premium">
-          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-s4-royal/10 via-transparent to-s4-ruby/5 pointer-events-none" />
-
-          <div className="relative">
-            <MatchResultsTable limit={3} />
+      <section id="results" className="reveal-blur container mx-auto max-w-3xl px-4 py-8">
+        <div className="mb-5 flex items-center gap-3">
+          <div className="rounded-xl border border-s4-violet/40 bg-s4-violet/15 p-2">
+            <Trophy className="text-s4-sky" size={28} />
           </div>
-
-          <div className="text-center mt-4">
-            <Button asChild size="lg" className="font-semibold">
-              <Link to="/results">View Results</Link>
-            </Button>
+          <div>
+            <h2 className="text-3xl font-bold text-white md:text-4xl">Match Results</h2>
+            <p className="text-sm text-s4-sky">Latest finished matches</p>
           </div>
         </div>
+
+        <MatchResultsTable limit={3} />
+
+        <Button asChild size="lg" className="mt-5 w-full font-semibold">
+          <Link to="/results">View all results</Link>
+        </Button>
       </section>
 
       {/* Player Stats Section */}
