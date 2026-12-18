@@ -10,6 +10,7 @@ import { Users, Mail, Loader2, Home, Lock, ArrowLeft, KeyRound } from "lucide-re
 import { z } from "zod";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { checkPasswordBreach } from "@/lib/passwordCheck";
+import { authFunctionError } from "@/season4/lib/authErrors";
 
 const emailSchema = z.string().email("Please enter a valid email address");
 const passwordSchema = z.string().min(6, "Password must be at least 6 characters");
@@ -23,6 +24,7 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
   const [otp, setOtp] = useState("");
+  const [otpError, setOtpError] = useState<string | undefined>();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | undefined>();
@@ -87,20 +89,17 @@ const Auth = () => {
         body: { email: email.toLowerCase() },
       });
 
-      if (response.error) {
-        toast.error(response.error.message || "Failed to send OTP");
-        setLoading(false);
-        return;
-      }
-
-      if (response.data?.error) {
-        toast.error(response.data.error);
+      const errorMessage = await authFunctionError(response, "Failed to send OTP");
+      if (errorMessage) {
+        toast.error(errorMessage);
         setLoading(false);
         return;
       }
 
       setLastOtpSentAt(Date.now());
       setCooldownRemaining(60);
+      setOtp("");
+      setOtpError(undefined);
       toast.success("OTP Sent! Check your email.");
       setStep("otp");
     } catch (error: any) {
@@ -117,21 +116,16 @@ const Auth = () => {
     }
 
     setLoading(true);
+    setOtpError(undefined);
 
     try {
       const response = await supabase.functions.invoke("verify-otp", {
         body: { email: email.toLowerCase(), otp },
       });
 
-      if (response.error) {
-        toast.error(response.error.message || "Failed to verify OTP");
-        setOtp("");
-        setLoading(false);
-        return;
-      }
-
-      if (response.data?.error) {
-        toast.error(response.data.error);
+      const errorMessage = await authFunctionError(response, "Failed to verify OTP");
+      if (errorMessage) {
+        setOtpError(errorMessage);
         setOtp("");
         setLoading(false);
         return;
@@ -148,7 +142,7 @@ const Auth = () => {
         navigate("/community", { replace: true });
       }
     } catch (error: any) {
-      toast.error(error.message || "Failed to verify OTP");
+      setOtpError(error.message || "Failed to verify OTP");
       setOtp("");
     }
     
@@ -227,14 +221,9 @@ const Auth = () => {
         body: { email: email.toLowerCase(), otp, password },
       });
 
-      if (response.error) {
-        toast.error(response.error.message || "Failed to create account");
-        setLoading(false);
-        return;
-      }
-
-      if (response.data?.error) {
-        toast.error(response.data.error);
+      const errorMessage = await authFunctionError(response, "Failed to create account");
+      if (errorMessage) {
+        toast.error(errorMessage);
         setLoading(false);
         return;
       }
@@ -275,9 +264,12 @@ const Auth = () => {
         body: { email: email.toLowerCase() },
       });
 
-      if (response.error || response.data?.error) {
-        toast.error(response.data?.error || response.error?.message || "Failed to resend OTP");
+      const errorMessage = await authFunctionError(response, "Failed to resend OTP");
+      if (errorMessage) {
+        setOtpError(errorMessage);
       } else {
+        setOtp("");
+        setOtpError(undefined);
         setLastOtpSentAt(Date.now());
         setCooldownRemaining(60);
         toast.success("New OTP sent!");
@@ -293,6 +285,7 @@ const Auth = () => {
     if (step === "otp") {
       setStep("email");
       setOtp("");
+      setOtpError(undefined);
     } else if (step === "enter-password") {
       setStep("otp");
       setPassword("");
@@ -400,7 +393,13 @@ const Auth = () => {
             <InputOTP
               maxLength={6}
               value={otp}
-              onChange={(value) => setOtp(value)}
+              aria-label="6-digit OTP"
+              aria-invalid={!!otpError}
+              aria-describedby={otpError ? "otp-error" : undefined}
+              onChange={(value) => {
+                setOtp(value);
+                setOtpError(undefined);
+              }}
             >
               <InputOTPGroup>
                 <InputOTPSlot index={0} />
@@ -412,6 +411,12 @@ const Auth = () => {
               </InputOTPGroup>
             </InputOTP>
           </div>
+
+          {otpError && (
+            <p id="otp-error" role="alert" className="text-sm text-destructive mb-4">
+              {otpError}
+            </p>
+          )}
 
           <Button
             onClick={handleVerifyOtp}
