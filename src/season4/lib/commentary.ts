@@ -1,4 +1,4 @@
-import { ballLabel, ballRuns, faced, isLegal, type Ball } from "@/season4/lib/liveScoring";
+import { LBPL_RULES, ballLabel, ballRuns, faced, inningsState, isLegal, type Ball } from "@/season4/lib/liveScoring";
 
 /** How a ball looks in an over bar: its short text and its colour group. */
 export type ChipKind = "dot" | "run" | "four" | "six" | "wicket" | "extra";
@@ -138,3 +138,34 @@ export const buildCommentary = (balls: Ball[], name: (id: string | null) => stri
 
 /** The over being bowled now (or the last one): the latest innings' last over. */
 export const currentOver = (overs: Over[]): Over | null => overs[overs.length - 1] ?? null;
+
+export type ExtrasSplit = { wides: number; noballs: number; byes: number; legbyes: number; total: number };
+
+/**
+ * Extras of each batting team's innings (innings 1 and 2; Super Overs aren't on the scorecard),
+ * counted the same way as the scorer's screen (inningsState): wides and no-ball penalty runs,
+ * byes (also those run off a no-ball) and leg byes.
+ */
+export const extrasByTeam = (balls: Ball[]): Map<string, ExtrasSplit> => {
+  const out = new Map<string, ExtrasSplit>();
+  for (const inn of [1, 2]) {
+    const first = balls.find((b) => b.innings === inn);
+    if (!first) continue;
+    const { extras } = inningsState(balls, inn, LBPL_RULES);
+    out.set(first.batting_team_id, { ...extras });
+  }
+  return out;
+};
+
+/** "wd 5, nb 2, b 1, lb 1, pen 5": only the kinds that happened. */
+export const extrasText = (e: ExtrasSplit, penaltyRuns = 0): string =>
+  [
+    ["wd", e.wides],
+    ["nb", e.noballs],
+    ["b", e.byes],
+    ["lb", e.legbyes],
+    ["pen", penaltyRuns],
+  ]
+    .filter(([, n]) => Number(n) > 0)
+    .map(([k, n]) => `${k} ${n}`)
+    .join(", ");

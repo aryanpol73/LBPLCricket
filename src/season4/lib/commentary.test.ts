@@ -62,3 +62,24 @@ describe("buildCommentary", () => {
     expect(overs[1].balls[0].label).toBe("0.1");
   });
 });
+
+describe("extras", () => {
+  it("splits extras per batting team like the scorer's screen", async () => {
+    const { extrasByTeam, extrasText } = await import("./commentary");
+    seq = 0;
+    const balls = [
+      ball({ extra_type: "wide", penalty: 1 }),
+      ball({ extra_type: "wide", penalty: 1, runs_extra: 2 }),
+      ball({ extra_type: "noball", penalty: 1, runs_bat: 4 }),
+      ball({ extra_type: "bye", runs_extra: 1 }),
+      ball({ extra_type: "legbye", runs_extra: 2 }),
+      { ...ball({ extra_type: "wide", penalty: 1 }), innings: 2, seq: 1, batting_team_id: "B" },
+    ];
+    const e = extrasByTeam(balls);
+    expect(e.get("A")).toEqual({ wides: 4, noballs: 1, byes: 1, legbyes: 2, total: 8 });
+    expect(e.get("B")?.total).toBe(1);
+    expect(extrasText(e.get("A")!)).toBe("wd 4, nb 1, b 1, lb 2");
+    expect(extrasText(e.get("B")!, 5)).toBe("wd 1, pen 5");
+    expect(extrasText({ wides: 0, noballs: 0, byes: 0, legbyes: 0, total: 0 })).toBe("");
+  });
+});
