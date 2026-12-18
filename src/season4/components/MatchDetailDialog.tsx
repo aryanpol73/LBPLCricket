@@ -19,6 +19,9 @@ import { cn } from "@/lib/utils";
 import { ShareSave } from "@/season4/components/s4/ShareSave";
 import type { CardContent } from "@/season4/lib/shareCard";
 import { OwnerName } from "@/season4/components/s4/OwnerBadge";
+import { MatchCommentary } from "@/season4/components/s4/MatchCommentary";
+import { extrasByTeam, extrasText } from "@/season4/lib/commentary";
+import { useMatchBalls } from "@/season4/data/useMatchBalls";
 
 interface Player {
   id: string;
@@ -131,6 +134,7 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   const [teamASquad, setTeamASquad] = useState<Player[]>([]);
   const [teamBSquad, setTeamBSquad] = useState<Player[]>([]);
   const [logos, setLogos] = useState<Record<string, string | null>>({});
+  const [teamIds, setTeamIds] = useState<Record<string, string>>({});
   const [scorerLink, setScorerLink] = useState("");
   const [savedScorerLink, setSavedScorerLink] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
@@ -138,6 +142,18 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   const [matchDate, setMatchDate] = useState<string | null>(null);
   const [matchStatus, setMatchStatus] = useState<string | null>(null);
   const [matchId, setMatchId] = useState<string | null>(null);
+  // Balls from live scoring: the Commentary tab shows only when the match was scored ball by ball
+  const { balls } = useMatchBalls(matchId, open);
+  // Extras split (wd, nb, b, lb) of each batting team, counted like the scorer's screen
+  const extrasSplit = useMemo(() => extrasByTeam(balls), [balls]);
+  const extrasLine = (inn: Innings) => {
+    const id = Object.entries(teamIds).find(([n]) => norm(n) === norm(inn.team))?.[1];
+    const split = id ? extrasSplit.get(id) : undefined;
+    if (!split) return undefined;
+    // Anything above the balls' extras is 5-run penalties (they count as extras on the scorecard)
+    const penalty = Math.max(0, (Number(inn.extras) || 0) - split.total);
+    return extrasText(split, penalty) || undefined;
+  };
   const [scorecard, setScorecard] = useState<Scorecard | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [videoHighlightUrl, setVideoHighlightUrl] = useState<string | null>(null);
@@ -178,6 +194,7 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
       setLoaded(true);
 
       const ids = Object.fromEntries((teams ?? []).map((t) => [t.name, t.id]));
+      setTeamIds(ids);
       const squad = async (id?: string) =>
         id ? ((await supabase.from("players").select("id, name, role, team_id").eq("team_id", id).order("role")).data ?? []) : [];
       const [sa, sb] = await Promise.all([squad(ids[teamA]), squad(ids[teamB])]);
@@ -370,6 +387,11 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                   <TabsTrigger value="summary" className={auroraSwitchTrigger}>
                     Summary
                   </TabsTrigger>
+                  {balls.length > 0 && (
+                    <TabsTrigger value="live" className={auroraSwitchTrigger}>
+                      Live
+                    </TabsTrigger>
+                  )}
                   <TabsTrigger value="scorecard" className={auroraSwitchTrigger}>
                     Scorecard
                   </TabsTrigger>
@@ -377,6 +399,13 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                     Squads
                   </TabsTrigger>
                 </TabsList>
+
+                {/* Live: latest over and ball-by-ball commentary (Season 4 live scoring) */}
+                {balls.length > 0 && (
+                  <TabsContent value="live" className="mt-0">
+                    <MatchCommentary balls={balls} />
+                  </TabsContent>
+                )}
 
                 {/* Summary */}
                 <TabsContent value="summary" className="mt-2">
@@ -473,6 +502,7 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                             onPlayer={openPlayer}
                             squad={norm(inn.team) === norm(teamA) ? teamASquad : norm(inn.team) === norm(teamB) ? teamBSquad : []}
                             finished={matchStatus === "completed"}
+                            extrasDetail={extrasLine(inn)}
                           />
                         </TabsContent>
                       ))}
@@ -493,8 +523,8 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                 </TabsContent>
               </Tabs>
 
-              {/* Sharing comes last: the scores come first */}
-              {share && (
+              {/* Sharing comes last (the scores come first), and only under Summary */}
+              {share && tab === "summary" && (
                 <section className="mx-4 mt-8 border-t border-white/10 pt-5" aria-label="Share this match">
                   <p className="mb-3 text-base font-semibold text-s4-lilac">Share this score</p>
                   <ShareSave text={share.text} card={share.card} />
@@ -526,11 +556,14 @@ const InningsView = ({
   onPlayer,
   squad,
   finished,
+  extrasDetail,
 }: {
   innings: Innings;
   onPlayer: (name: string, id?: string) => void;
   squad: Player[];
   finished: boolean;
+  /** "wd 5, nb 2, b 1, lb 1" when the match was scored ball by ball */
+  extrasDetail?: string;
 }) => {
   // Players of this team who haven't batted yet (Cricbuzz-style "Yet to bat")
   const batted = new Set(inn.batting.map((b) => b.player_id).filter(Boolean));
@@ -582,10 +615,13 @@ const InningsView = ({
         })}
       </tbody>
     </table>
-    {inn.extras && (
-      <div className="flex justify-between border-t border-white/10 px-1 py-3 text-[15px]">
+    {inn.extras !== null && inn.extras !== undefined && String(inn.extras) !== "" && (
+      <div className="flex items-baseline justify-between gap-3 border-t border-white/10 px-1 py-3 text-[15px]">
         <span className="text-s4-lilac/70">Extras</span>
-        <span className="font-semibold">{inn.extras}</span>
+        <span className="text-right">
+          <span className="font-semibold">{inn.extras}</span>
+          {extrasDetail && <span className="ml-1.5 text-s4-lilac/80">({extrasDetail})</span>}
+        </span>
       </div>
     )}
     <div className="flex justify-between border-t border-white/10 px-1 py-3">
