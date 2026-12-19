@@ -17,12 +17,35 @@ export type SeasonYear = 2026 | 2027;
 
 const STORAGE_KEY = "lbpl_season_year";
 
-const readYear = (): SeasonYear => {
+const URL_PARAM = "season";
+
+const savedYear = (): string | null => {
   try {
-    return typeof localStorage !== "undefined" && localStorage.getItem(STORAGE_KEY) === "2026" ? 2026 : 2027;
+    return localStorage.getItem(STORAGE_KEY);
   } catch {
-    return 2027;
+    return null;
   }
+};
+
+const saveYear = (year: string) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, year);
+  } catch {
+    /* storage blocked: the address still carries the season */
+  }
+};
+
+/**
+ * The season in the address (?season=2026) wins over the saved one. Switching puts it there
+ * because some windows, such as an editor preview, can lose saved settings on reload.
+ */
+const readYear = (): SeasonYear => {
+  const fromUrl = new URLSearchParams(window.location.search).get(URL_PARAM);
+  if (fromUrl === "2026" || fromUrl === "2027") {
+    saveYear(fromUrl);
+    return fromUrl === "2026" ? 2026 : 2027;
+  }
+  return savedYear() === "2026" ? 2026 : 2027;
 };
 
 /** The season being shown, fixed for this page load (switching reloads the app). */
@@ -61,11 +84,12 @@ export const matchDayLabel = (matchNo: number) => {
 
 /** Switch season and reload, so every page and query starts fresh in the chosen season. */
 export const setSeasonYear = (year: SeasonYear, goTo?: string) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, String(year));
-  } catch {
-    /* storage blocked: nothing to remember */
-  }
-  if (goTo) window.location.replace(goTo);
-  else if (year !== ACTIVE_YEAR) window.location.reload();
+  if (!goTo && year === ACTIVE_YEAR) return;
+  saveYear(String(year));
+  // Keep the rest of the address: previews can need their own parameters to open
+  const url = new URL(window.location.href);
+  if (goTo) url.pathname = goTo;
+  url.hash = "";
+  url.searchParams.set(URL_PARAM, String(year));
+  window.location.replace(url.href);
 };
