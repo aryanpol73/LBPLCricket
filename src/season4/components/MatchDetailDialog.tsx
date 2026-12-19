@@ -16,13 +16,15 @@ import { auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/A
 import { PlayerProfileDialog } from "@/season4/components/PlayerProfileDialog";
 import { SEASON, SEASON4_PREVIEW } from "@/season4/config/season";
 import { cn } from "@/lib/utils";
-import { ShareSave } from "@/season4/components/s4/ShareSave";
-import type { CardContent } from "@/season4/lib/shareCard";
+import { ScorecardSave } from "@/season4/components/s4/ScorecardSave";
+import { scorecardFileName, type ScorecardPicture } from "@/season4/lib/scorecardPicture";
 import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 import { MatchCommentary } from "@/season4/components/s4/MatchCommentary";
 import { extrasByTeam, extrasText } from "@/season4/lib/commentary";
 import { useMatchBalls } from "@/season4/data/useMatchBalls";
 import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
+import { battingTeamFor } from "@/season4/data/liveScoringDb";
+import { chaseInfo, chaseRates, chaseSentence } from "@/season4/lib/chase";
 
 interface Player {
   id: string;
@@ -144,7 +146,7 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   const [matchStatus, setMatchStatus] = useState<string | null>(null);
   const [matchId, setMatchId] = useState<string | null>(null);
   // Balls from live scoring: the Commentary tab shows only when the match was scored ball by ball
-  const { balls } = useMatchBalls(matchId, open);
+  const { balls, scoring } = useMatchBalls(matchId, open);
   // A live match opens on the Live tab (once per opening; the viewer can still switch tabs)
   const [autoLiveFor, setAutoLiveFor] = useState<string | null>(null);
   useEffect(() => {
@@ -313,6 +315,17 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
     }
   };
 
+  // While chasing: "Risers need 34 runs from 20 balls" and the run rates, under the two scores
+  const chase = matchStatus === "completed" ? null : chaseInfo(balls, scoring);
+  const chaseTeam = (() => {
+    if (!chase || !scoring?.batting_first_team_id) return null;
+    const ids = Object.values(teamIds);
+    const other = ids.find((id) => id !== scoring.batting_first_team_id);
+    if (!other) return null;
+    const id = battingTeamFor(chase.innings, scoring.batting_first_team_id, other);
+    return Object.entries(teamIds).find(([, v]) => v === id)?.[0] ?? null;
+  })();
+
   const time = matchStartTime(matchDate);
   const day = matchDayLabel(matchDate);
   const phase = getMatchPhase(matchNo);
@@ -322,9 +335,10 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   // Batting-first team on the left (and first in the scorecard)
   const bFirst = battedFirst(scorecard?.toss_text, nameA, nameB) === "b";
 
-  // Share and save: batting-first team first, "Yet to bat" until a side has batted
+  // Save full scorecard: WhatsApp text (when a phone can't share pictures) and the full scorecard picture
+  const squadFor = (team: string) => (norm(team) === norm(teamA) ? teamASquad : norm(team) === norm(teamB) ? teamBSquad : []);
   const share = (() => {
-    if (!scorecard || matchNo == null) return null;
+    if (!scorecard || matchNo == null || !inningsList.some((i) => i.batting.length > 0)) return null;
     const sides = [
       { name: nameA, runs: scorecard.team_a_runs, wkts: scorecard.team_a_wickets, overs: scorecard.team_a_overs },
       { name: nameB, runs: scorecard.team_b_runs, wkts: scorecard.team_b_wickets, overs: scorecard.team_b_overs },
@@ -335,19 +349,41 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
     const result = scorecard.result_text || null;
     const kicker = `LBPL ${SEASON.label} · Match ${matchNo}${phase ? ` · ${phase}` : ""}`;
     const text = [`🏏 ${kicker}${result ? "" : " · LIVE"}`, ...sides.map(line), result ? `🏆 ${result}` : null].filter(Boolean).join("\n");
-    const card: CardContent = {
+    const finished = matchStatus === "completed";
+    const picture = (): ScorecardPicture => ({
       kicker,
-      title: `${sides[0].name} vs ${sides[1].name}`,
-      subtitle: result ? `${day} · ${SEASON.city}` : "Live score",
-      rows: sides.map((x) => ({
-        label: x.name,
-        value: batted(x) ? `${x.runs}/${x.wkts}` : "—",
-        note: batted(x) ? `${x.overs} overs` : "Yet to bat",
-        strong: !winner || winner === x.name,
-      })),
-      highlight: result ?? undefined,
-    };
-    return { text, card };
+      teams: sides.map((x) => ({
+        name: x.name,
+        logo: logos[x.name],
+        score: batted(x) ? `${x.runs}/${x.wkts}` : null,
+        overs: x.overs,
+        dim: !!winner && winner !== x.name,
+      })) as ScorecardPicture["teams"],
+      result,
+      sub: [day, SEASON.city].filter(Boolean).join(" · "),
+      innings: inningsList
+        .filter((inn) => inn.batting.length > 0)
+        .map((inn, i) => {
+          const detail = extrasLine(inn);
+          const hasExtras = inn.extras !== null && inn.extras !== undefined && String(inn.extras) !== "";
+          return {
+            team: inn.team,
+            logo: logos[inn.team],
+            label: i === 0 ? "1st innings" : i === 1 ? "2nd innings" : `Super Over ${i - 1}`,
+            score: `${inn.runs}/${inn.wickets}`,
+            overs: inn.overs,
+            batting: inn.batting.map((b) => {
+              const how = (b.how_out ?? b.dismissal ?? "").trim();
+              return { name: parseName(b.player_name).name, how, runs: b.runs, balls: b.balls, fours: b.fours, sixes: b.sixes, notOut: how.toLowerCase().includes("not out") };
+            }),
+            extras: hasExtras ? `${inn.extras}${detail ? ` (${detail})` : ""}` : undefined,
+            notBatted: notBattedFor(inn, squadFor(inn.team)).map((p) => p.name),
+            notBattedLabel: finished ? "Did not bat" : "Yet to bat",
+            bowling: inn.bowling.map((w) => ({ name: parseName(w.player_name).name, overs: String(w.overs), runs: w.runs, wickets: w.wickets, economy: Number(w.economy ?? 0) })),
+          };
+        }),
+    });
+    return { text, picture, fileName: scorecardFileName(sides[0].name, sides[1].name) };
   })();
 
   return (
@@ -381,6 +417,12 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                   <span className="mt-7 font-display text-lg font-extrabold text-s4-lilac/60">VS</span>
                   <TeamSide name={nameB} logo={logos[nameB]} score={scorecard ? `${scorecard.team_b_runs}/${scorecard.team_b_wickets}` : null} overs={scorecard?.team_b_overs} dim={!!winner && winner !== nameB} />
                 </div>
+                {chase && (
+                  <div className="mx-1 mt-4 rounded-[18px] border border-white/20 bg-[linear-gradient(110deg,rgba(45,85,255,0.35),rgba(138,63,224,0.35)_55%,rgba(224,35,78,0.45))] px-4 py-3 text-center" role="status">
+                    <p className="text-lg font-extrabold leading-snug [text-wrap:balance]">{chaseSentence(chaseTeam ?? "They", chase)}</p>
+                    <p className="mt-0.5 text-sm font-semibold text-s4-lilac">{chaseRates(chase)}</p>
+                  </div>
+                )}
                 {scorecard?.result_text && (
                   <div className="mx-1 mt-4 rounded-[18px] border border-s4-gold/40 bg-[linear-gradient(110deg,rgba(245,197,66,0.18),rgba(245,197,66,0.06))] px-4 py-3 text-center">
                     <p className="text-lg font-extrabold leading-snug text-s4-gold">🏆 {scorecard.result_text}</p>
@@ -532,9 +574,9 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
 
               {/* Sharing comes last (the scores come first), and only under Summary */}
               {share && tab === "summary" && (
-                <section className="mx-4 mt-8 border-t border-white/10 pt-5" aria-label="Share this match">
-                  <p className="mb-3 text-base font-semibold text-s4-lilac">Share this score</p>
-                  <ShareSave text={share.text} card={share.card} />
+                <section className="mx-4 mt-8 border-t border-white/10 pt-5" aria-label="Save full scorecard">
+                  <p className="mb-3 text-base font-semibold text-s4-lilac">Save full scorecard</p>
+                  <ScorecardSave picture={share.picture} fileName={share.fileName} text={share.text} />
                 </section>
               )}
             </div>
@@ -558,6 +600,13 @@ const TeamSide = ({ name, logo, score, overs, dim }: { name: string; logo?: stri
   </div>
 );
 
+/** Players of this team who haven't batted yet (Cricbuzz-style "Yet to bat") */
+const notBattedFor = (inn: Innings, squad: Player[]) => {
+  const batted = new Set(inn.batting.map((b) => b.player_id).filter(Boolean));
+  const battedNames = new Set(inn.batting.map((b) => norm(b.player_name)));
+  return squad.filter((p) => !batted.has(p.id) && !battedNames.has(norm(p.name)));
+};
+
 const InningsView = ({
   innings: inn,
   onPlayer,
@@ -572,10 +621,7 @@ const InningsView = ({
   /** "wd 5, nb 2, b 1, lb 1" when the match was scored ball by ball */
   extrasDetail?: string;
 }) => {
-  // Players of this team who haven't batted yet (Cricbuzz-style "Yet to bat")
-  const batted = new Set(inn.batting.map((b) => b.player_id).filter(Boolean));
-  const battedNames = new Set(inn.batting.map((b) => norm(b.player_name)));
-  const yetToBat = squad.filter((p) => !batted.has(p.id) && !battedNames.has(norm(p.name)));
+  const yetToBat = notBattedFor(inn, squad);
   return (
   <div>
     <div className="flex items-baseline justify-between px-1 pb-1 pt-3">
