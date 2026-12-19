@@ -78,8 +78,11 @@ const pathOf = (url: string | null) => {
 };
 
 /** Uploads a person's new photo, saves its link, and removes their old photo file. Returns the link. */
-export const savePhoto = async (personId: string, file: File, oldUrl: string | null) => {
-  const blob = await preparePhoto(file);
+export const savePhoto = async (personId: string, file: File, oldUrl: string | null) =>
+  savePreparedPhoto(personId, await preparePhoto(file), oldUrl);
+
+/** Same as savePhoto, for a photo that preparePhoto has already cropped and shrunk. */
+export const savePreparedPhoto = async (personId: string, blob: Blob, oldUrl: string | null) => {
   const path = `${personId}/${Date.now()}.jpg`;
   const up = await database.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
   if (up.error) throw up.error;
