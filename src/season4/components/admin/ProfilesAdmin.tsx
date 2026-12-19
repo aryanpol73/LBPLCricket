@@ -11,6 +11,7 @@ import { PROFILE_COLUMNS, PROFILES_KEY, removePhoto, savePhoto, type PersonProfi
 import { instagramHandle, instagramUrl } from "@/season4/lib/profile";
 import { Field, fieldClass, errorText, type S4Team } from "./adminUi";
 import { OwnerName } from "@/season4/components/s4/OwnerBadge";
+import { DrivePhotoImport } from "./DrivePhotoImport";
 
 type Draft = { full_name: string; nickname: string; s3_team_name: string; city: string; instagram: string };
 type Membership = { person_id: string; team_id: string };
@@ -140,6 +141,10 @@ export const ProfilesAdmin = ({ teams }: { teams: S4Team[] }) => {
           <input id="pr-search" className={fieldClass} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Type a name" autoComplete="off" />
         </Field>
       </div>
+
+      {people.data && !missingColumns ? (
+        <DrivePhotoImport people={people.data} teamLabel={(id) => teamName(teamOf(id)) ?? ""} onSaved={refresh} />
+      ) : null}
 
       {missingColumns ? (
         <p className="mt-4 rounded-lg border border-destructive/50 p-3 text-sm">The profile fields aren't in the database yet. Run the player profiles SQL in Lovable first.</p>
