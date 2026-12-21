@@ -1,10 +1,24 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Code, User, Lightbulb, Layers } from "lucide-react";
 import { OwnerBadge } from "@/season4/components/s4/OwnerBadge";
+import { PlayerAvatar } from "@/season4/components/s4/PlayerAvatar";
+import { supabase as db } from "@/integrations/supabase/client";
+import { APP_VERSION, OWNER_NAME } from "@/season4/lib/owner";
 
 const SettingsDeveloper = () => {
   const navigate = useNavigate();
+  // The same photo as the owner's Season 4 player page (admin Profiles tab)
+  const [photo, setPhoto] = useState<string | null>(null);
+  useEffect(() => {
+    db.from("s4_people")
+      .select("photo_url")
+      .ilike("full_name", OWNER_NAME)
+      .not("photo_url", "is", null)
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => setPhoto(data?.photo_url ?? null));
+  }, []);
 
   useEffect(() => {
     const isPwa =
@@ -44,12 +58,20 @@ const SettingsDeveloper = () => {
         <div className="bg-white/5 rounded-xl p-6 border border-white/10">
           {/* Developer Profile */}
           <div className="text-center mb-6">
-            <div className="w-24 h-24 mx-auto s4-foil rounded-full flex items-center justify-center mb-4">
-              <Code size={40} className="text-white" />
-            </div>
+            {photo ? (
+              <PlayerAvatar
+                name={OWNER_NAME}
+                photoUrl={photo}
+                className="mx-auto mb-4 h-28 w-28 shadow-[0_0_0_3px_#0D0B2A,0_0_0_6px_#8A3FE0,0_0_24px_rgba(138,63,224,0.7)]"
+                textClassName="text-3xl font-bold text-white"
+              />
+            ) : (
+              <div className="w-24 h-24 mx-auto s4-foil rounded-full flex items-center justify-center mb-4">
+                <Code size={40} className="text-white" />
+              </div>
+            )}
             <h2 className="text-2xl font-bold text-white">Aryan Pol</h2>
             <OwnerBadge size="md" className="mt-2" />
-            <p className="text-s4-lilac font-medium mt-1">AI Product Developer</p>
           </div>
 
           {/* Info Cards */}
@@ -107,7 +129,7 @@ const SettingsDeveloper = () => {
           {/* App Version */}
           <div className="mt-4 text-center">
             <p className="text-sm text-muted-foreground">LBPL Official App</p>
-            <p className="text-xs text-muted-foreground mt-1">Version 1.0.0</p>
+            <p className="text-xs text-muted-foreground mt-1">Version {APP_VERSION}</p>
           </div>
         </div>
       </div>
