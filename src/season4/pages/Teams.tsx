@@ -7,6 +7,7 @@ import { supabase } from "@/season4/data/client";
 import { Users, Search, User } from "lucide-react";
 import { TeamDetailDialog } from "@/season4/components/TeamDetailDialog";
 import { PlayerProfileDialog } from "@/season4/components/PlayerProfileDialog";
+import { YourTeamCard } from "@/season4/components/s4/YourTeamCard";
 
 const Teams = () => {
   const [teams, setTeams] = useState<any[]>([]);
@@ -91,6 +92,13 @@ const Teams = () => {
           <Users className="text-secondary" size={32} />
           <h1 className="text-4xl font-bold s4-heading">All Teams</h1>
         </div>
+
+        <YourTeamCard
+          onOpenTeam={(id) => {
+            const team = teams.find((t) => t.id === id);
+            if (team) handleTeamClick(team);
+          }}
+        />
 
         {/* Search Bar */}
         <div className="mb-8 max-w-2xl mx-auto">

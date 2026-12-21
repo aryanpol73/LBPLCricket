@@ -5,6 +5,8 @@ import { supabase as db } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/season4/components/ui/switch";
 import { TeamLogo } from "@/season4/components/s4/TeamLogo";
+import { TeamPicker } from "@/season4/components/s4/TeamPicker";
+import { getMyTeam, setMyTeam } from "@/season4/lib/myTeam";
 import { defaultPrefs, type AlertKind, type AlertPrefs } from "@/season4/lib/alerts";
 import { alertsAsked, markAlertsAsked, pushSupport, savedPrefs, turnOffAlerts, turnOnAlerts } from "@/season4/data/push";
 import { cn } from "@/lib/utils";
@@ -27,14 +29,17 @@ const bigButton =
   "flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-lg font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-s4-lilac disabled:opacity-60";
 
 /**
- * The match alerts screen: pick your team (or All matches), choose which alerts, turn on/off.
+ * The match alerts screen: uses the fan's team from the Teams page (or All matches),
+ * choose which alerts, turn on/off. The team is chosen in the same full-screen picker as Teams.
  * Opened from the home card, the More menu and Settings > Notifications.
  */
 export const MatchAlertsPanel = ({ onDone }: { onDone?: () => void }) => {
   const [teams, setTeams] = useState<Team[]>([]);
   const current = savedPrefs();
-  const [prefs, setPrefs] = useState<AlertPrefs>(current ?? defaultPrefs(null));
-  const [teamChosen, setTeamChosen] = useState<boolean>(!!current);
+  const myTeam = getMyTeam();
+  const [prefs, setPrefs] = useState<AlertPrefs>(current ?? defaultPrefs(myTeam));
+  const [teamChosen, setTeamChosen] = useState<boolean>(!!current || !!myTeam);
+  const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const support = pushSupport();
 
@@ -46,8 +51,16 @@ export const MatchAlertsPanel = ({ onDone }: { onDone?: () => void }) => {
     // Keep "every over" if they had turned it on; the rest follow the team choice
     setPrefs({ ...defaultPrefs(teamId), over: prefs.over });
     setTeamChosen(true);
-    window.scrollTo({ top: 0 });
   };
+
+  const pickedTeam = (teamId: string) => {
+    setMyTeam(teamId);
+    chooseTeam(teamId);
+    setPicking(false);
+  };
+  const picker = (
+    <TeamPicker open={picking} initial={prefs.team_id ?? myTeam} closeLabel="Cancel" onSave={pickedTeam} onClose={() => setPicking(false)} />
+  );
 
   const save = async () => {
     setBusy(true);
@@ -105,24 +118,14 @@ export const MatchAlertsPanel = ({ onDone }: { onDone?: () => void }) => {
   if (!teamChosen) {
     return (
       <div className="space-y-3">
-        <p className="text-lg text-white">Which team do you support? You'll get every wicket of their matches.</p>
-        <button type="button" className={cn(bigButton, "border border-s4-lilac/40 bg-transparent text-white")} onClick={() => chooseTeam(null)}>
-          Skip: no team, just start and result of every match
+        <p className="text-lg text-white">Choose your team to get every wicket of their matches.</p>
+        <button type="button" className={cn(bigButton, "bg-s4-royal text-white")} onClick={() => setPicking(true)}>
+          Choose my team
         </button>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {teams.map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                onClick={() => chooseTeam(t.id)}
-                className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 text-left text-lg font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-s4-lilac"
-              >
-                <TeamLogo name={t.name} src={t.logo_url} size={36} />
-                <span className="min-w-0 flex-1 truncate">{t.name}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <button type="button" className={cn(bigButton, "border border-s4-lilac/40 bg-transparent text-white")} onClick={() => chooseTeam(null)}>
+          No team: just start and result of every match
+        </button>
+        {picker}
       </div>
     );
   }
@@ -136,7 +139,7 @@ export const MatchAlertsPanel = ({ onDone }: { onDone?: () => void }) => {
           <p className="text-sm text-s4-lilac">Alerts for</p>
           <p className="truncate text-lg font-bold text-white">{team ? team.name : "All matches"}</p>
         </div>
-        <button type="button" onClick={() => setTeamChosen(false)} className="min-h-[48px] rounded-full border border-white/25 px-4 text-base font-semibold text-white">
+        <button type="button" onClick={() => setPicking(true)} className="min-h-[48px] rounded-full border border-white/25 px-4 text-base font-semibold text-white">
           Change
         </button>
       </div>
@@ -163,6 +166,7 @@ export const MatchAlertsPanel = ({ onDone }: { onDone?: () => void }) => {
           <BellOff aria-hidden="true" /> Turn off all alerts
         </button>
       )}
+      {picker}
     </div>
   );
 };
@@ -190,11 +194,11 @@ export const MatchAlertsCard = () => {
         <Bell className="hidden shrink-0 text-s4-blush sm:block" size={36} aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <p className="text-xl font-bold text-white">Get match alerts</p>
-          <p className="text-base text-s4-lilac">Pick your team for wickets and results on your phone.</p>
+          <p className="text-base text-s4-lilac">Wickets and results on your phone.</p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => setOpen(true)} className={cn(bigButton, "bg-s4-royal text-white sm:w-auto")}>
-            Pick my team
+            Turn on alerts
           </button>
           <button type="button" onClick={() => { markAlertsAsked(); setHidden(true); }} className={cn(bigButton, "bg-white/10 text-white sm:w-auto")}>
             Not now
