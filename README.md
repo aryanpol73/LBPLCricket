@@ -105,7 +105,7 @@ big text, big buttons with plain labels, and no gesture-only controls.
 - 🧑‍💼 **Admin**: squads, fixtures, live scoring, scorecards, points corrections,
   player profiles with photo upload and **bulk photo import from Google Drive**
 
-> Season 4 screenshots come from the preview build with practice-match data, ahead of the real matches on 2–3 January 2027.
+> Season 4 screenshots come from the preview build with practice-match data and sample player numbers, ahead of the real matches on 2–3 January 2027.
 
 ---
 
