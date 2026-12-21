@@ -8,6 +8,7 @@ import AppRatingDialog from "@/season4/components/AppRatingDialog";
 import Index from "@/season4/pages/Index";
 import { FEATURES } from "@/season4/config/features";
 import { WithAppBar } from "@/season4/components/s4/WithAppBar";
+import { PickTeamPrompt } from "@/season4/components/s4/PickTeamPrompt";
 
 // Everything behind the welcome screen. This file is loaded only once the fan goes past the
 // welcome screen (or opens a page directly), and every page except Home loads when it is opened,
@@ -85,6 +86,7 @@ const AppShell = ({ showRating, onRatingClose }: AppShellProps) => (
       <Footer />
       <PwaInstallPrompt />
       <PwaBottomNav />
+      <PickTeamPrompt />
     </div>
     <AppRatingDialog open={showRating} onClose={onRatingClose} />
   </>

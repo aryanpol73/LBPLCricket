@@ -115,3 +115,14 @@ export const sendAlert = (matchId: string, teamIds: (string | null)[], alert: Al
     console.warn("Alert not sent", e);
   });
 };
+
+/**
+ * The fan changed "Your team" on the Teams page: alerts already on follow the new team.
+ * Only when the phone already allowed notifications, so no permission question appears.
+ */
+export const alertsFollowTeam = (teamId: string) => {
+  const prefs = savedPrefs();
+  if (!prefs || prefs.team_id === teamId || pushSupport() !== "ok" || Notification.permission !== "granted") return;
+  const next: AlertPrefs = prefs.team_id ? { ...prefs, team_id: teamId } : { ...prefs, team_id: teamId, wicket: true, innings: true };
+  turnOnAlerts(next).catch((e) => console.warn("Alerts not moved to the new team", e));
+};
