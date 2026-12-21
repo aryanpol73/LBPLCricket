@@ -1,5 +1,7 @@
 import { matchDayLabel, matchStartTime } from "@/season4/lib/matchSchedule";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { timelineOrder } from "@/season4/lib/timeline";
 import { Card } from "@/season4/components/ui/card";
 import { MatchDetailDialog } from "@/season4/components/MatchDetailDialog";
 import { battedFirst, TOTAL_MATCHES, getMatchTimelineClasses, getMatchPhase, getMatchTextColors } from "@/season4/lib/matchUtils";
@@ -81,6 +83,16 @@ export const MatchTimeline = () => {
     return { teamA: 'TBD', teamB: 'TBD', group: '', matchDate: null, status: 'upcoming' };
   };
 
+  // Finished matches are hidden and a live match sits on the far left
+  const shown = timelineOrder(TOTAL_MATCHES, matches);
+  const loaded = matches.length > 0;
+  const rowRef = useRef<HTMLDivElement>(null);
+  const first = shown[0];
+  useEffect(() => {
+    // When a match finishes or goes live, bring the row back to the start
+    rowRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+  }, [first]);
+
   const handleMatchClick = (matchNo: number) => {
     const matchData = getMatchData(matchNo);
     setSelectedTeamA(matchData.teamA);
@@ -94,15 +106,21 @@ export const MatchTimeline = () => {
       <h2 className="text-3xl font-bold mb-6 text-center s4-heading">Match Timeline</h2>
       
       <div className="relative">
+        {loaded && shown.length === 0 && (
+          <p className="text-center text-lg text-s4-lilac">
+            All matches are done.{" "}
+            <Link to="/results" className="font-semibold text-white underline underline-offset-4">See match results</Link>
+          </p>
+        )}
         <div 
+          ref={rowRef}
           className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory"
           style={{ 
             scrollbarWidth: 'thin',
             scrollbarColor: '#8A3FE0 #0D0B2A'
           }}
         >
-          {Array.from({ length: TOTAL_MATCHES }, (_, index) => {
-            const matchNo = index + 1;
+          {shown.map((matchNo) => {
             const phase = getMatchPhase(matchNo);
             const colors = getMatchTextColors(matchNo);
             const matchData = getMatchData(matchNo);
