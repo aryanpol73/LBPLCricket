@@ -36,10 +36,10 @@ export const TeamPicker = ({ open, initial = null, closeLabel, onSave, onClose }
 
   useEffect(() => {
     if (!open || teams.length) return;
-    // Season 4 teams only, in the league's own order
+    // Season 4 teams only, A to Z
     db.from("s4_teams")
       .select("id, name, logo_url")
-      .order("display_order")
+      .order("name", { ascending: true })
       .then(({ data }) => setTeams(data ?? []));
   }, [open, teams.length]);
 
