@@ -72,7 +72,6 @@ const SettingsDeveloper = () => {
             )}
             <h2 className="text-2xl font-bold text-white">Aryan Pol</h2>
             <OwnerBadge size="md" className="mt-2" />
-            <p className="text-s4-lilac font-medium mt-1">AI Product Developer</p>
           </div>
 
           {/* Info Cards */}
