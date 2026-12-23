@@ -1,17 +1,33 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { rowColour } from "@/season4/lib/statsGlow";
 
 /** Shared look for the Season 4 admin forms: large touch targets, 16px text (no zoom on iPhone). */
 export const fieldClass =
-  "h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+  "s4-admin-field h-12 w-full rounded-xl px-3 text-base text-white placeholder:text-s4-lilac/60 focus-visible:outline-none disabled:opacity-60";
+
+/** Aurora look of the admin screens (styles in index.css): the main panel, a pop-up and a boxed group of fields. */
+export const panelClass = "s4-admin-panel rounded-2xl p-4 hover:translate-y-0 sm:p-6";
+export const dialogClass = "s4-admin-dialog";
+export const groupClass = "rounded-xl border border-s4-lilac/25 bg-s4-ground/45 p-3";
+
+/** List row that glows in from the left; the colours flow blue → violet → ruby down the list. */
+export const rowClass = "s4-admin-row rounded-xl p-3";
+export const rowStyle = (index: number, count: number) => ({ "--row": rowColour(index, count, 0) }) as CSSProperties;
+
+/** Edit button at the end of a row. */
+export const rowButtonClass = "h-11 w-11 shrink-0 border-white/40 bg-s4-ground/50 text-white";
+
+/** A choice button: aurora filled when chosen, quiet when not. */
+export const choiceClass = (chosen: boolean) => (chosen ? "s4-admin-chosen text-white" : "s4-admin-key text-white");
 
 export const Field = ({ label, htmlFor, hint, className, children }: { label: string; htmlFor: string; hint?: string; className?: string; children: ReactNode }) => (
   <div className={cn("space-y-1", className)}>
-    <label htmlFor={htmlFor} className="block text-xs font-medium text-muted-foreground">
+    <label htmlFor={htmlFor} className="block text-sm font-semibold text-s4-lilac">
       {label}
     </label>
     {children}
-    {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
   </div>
 );
 

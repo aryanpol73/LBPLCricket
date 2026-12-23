@@ -15,9 +15,14 @@ import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/season4/data/client";
 import { supabase as database } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/season4/components/ui/tabs";
+import { auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
+import { panelClass } from "@/season4/components/admin/adminUi";
+import { cn } from "@/lib/utils";
 import { FEATURES } from "@/season4/config/features";
 
 const TABS = ["squads", "profiles", "fixtures", "live", "points", "scorecards", "gallery"] as const;
+
+const tabClass = cn(auroraSwitchTrigger, "min-h-11 px-1 text-sm sm:text-base");
 
 const Admin = () => {
   // The open tab lives in the address, so a refresh or the back button keeps the admin's place
@@ -124,11 +129,11 @@ const Admin = () => {
 
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-6 flex items-center gap-3">
-          <Shield className="text-secondary" size={32} />
-          <h1 className="text-4xl font-bold s4-heading">Admin Panel</h1>
+    <div className="s4-admin-bg min-h-screen">
+      <div className="container mx-auto max-w-5xl px-4 pb-10 pt-4 md:pt-6">
+        <div className="mb-3 flex items-center gap-3 md:mb-5">
+          <Shield className="size-7 text-white" />
+          <h1 className="s4-heading text-2xl font-extrabold md:text-4xl">Admin Panel</h1>
         </div>
 
 
@@ -139,17 +144,16 @@ const Admin = () => {
           onValueChange={(v) => setParams((prev) => { const next = new URLSearchParams(prev); next.set("tab", v); return next; }, { replace: true })}
           className="w-full"
         >
-          <div className="-mx-4 mb-6 overflow-x-auto px-4" style={{ touchAction: "pan-x pan-y" }}>
-            <TabsList className="h-12 w-max">
-              <TabsTrigger value="squads" className="h-10 px-4">Squads</TabsTrigger>
-              <TabsTrigger value="profiles" className="h-10 px-4">Profiles</TabsTrigger>
-              <TabsTrigger value="fixtures" className="h-10 px-4">Fixtures</TabsTrigger>
-              <TabsTrigger value="live" className="h-10 px-4">Live Scoring</TabsTrigger>
-              <TabsTrigger value="points" className="h-10 px-4">Points</TabsTrigger>
-              <TabsTrigger value="scorecards" className="h-10 px-4">Scorecards</TabsTrigger>
-              {FEATURES.gallery && <TabsTrigger value="gallery" className="h-10 px-4">Gallery</TabsTrigger>}
-            </TabsList>
-          </div>
+          {/* Every tab is in view on a phone: nothing to swipe for */}
+          <TabsList className="mb-3 md:mb-5 grid h-auto w-full grid-cols-3 gap-1 rounded-2xl border-white/15 bg-s4-ground/70 md:grid-flow-col md:auto-cols-fr md:grid-cols-none">
+            <TabsTrigger value="squads" className={tabClass}>Squads</TabsTrigger>
+            <TabsTrigger value="profiles" className={tabClass}>Profiles</TabsTrigger>
+            <TabsTrigger value="fixtures" className={tabClass}>Fixtures</TabsTrigger>
+            <TabsTrigger value="live" className={tabClass}>Live Scoring</TabsTrigger>
+            <TabsTrigger value="points" className={tabClass}>Points</TabsTrigger>
+            <TabsTrigger value="scorecards" className={tabClass}>Scorecards</TabsTrigger>
+            {FEATURES.gallery && <TabsTrigger value="gallery" className={tabClass}>Gallery</TabsTrigger>}
+          </TabsList>
 
           <TabsContent value="squads"><SquadsAdmin teams={teams.data ?? []} /></TabsContent>
           <TabsContent value="profiles"><ProfilesAdmin teams={teams.data ?? []} /></TabsContent>
@@ -160,7 +164,7 @@ const Admin = () => {
 
           {/* Gallery Tab */}
           <TabsContent value="gallery">
-            <Card className="p-6">
+            <Card className={panelClass}>
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-2xl font-bold">Manage Gallery</h2>
                 <div>

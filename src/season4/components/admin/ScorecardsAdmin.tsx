@@ -8,7 +8,8 @@ import { Button } from "@/season4/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ballsToOvers, oversToBalls } from "@/season4/lib/overs";
 import { STAT_ROW_KEY, buildStatRow, emptyStatForm, statRowToForm, type StatForm } from "@/season4/lib/statRow";
-import { Field, fieldClass, errorText, wholeNumber, type S4Team } from "./adminUi";
+import { cn } from "@/lib/utils";
+import { Field, fieldClass, errorText, wholeNumber, choiceClass, dialogClass, groupClass, panelClass, rowButtonClass, rowClass, rowStyle, type S4Team } from "./adminUi";
 import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 
 type Innings = { runs: string; wickets: string; overs: string; extras: string };
@@ -157,22 +158,22 @@ export const ScorecardsAdmin = ({ teams }: { teams: S4Team[] }) => {
     const typedBalls = i.overs.trim() === "" ? null : oversToBalls(i.overs);
     if (bowled > 0 && typedBalls !== null && typedBalls !== bowled) warnings.push(`The bowlers' overs come to ${ballsToOvers(bowled)}, but overs says ${i.overs.trim()}.`);
     return (
-      <fieldset className="rounded-lg border border-border p-3">
-        <legend className="px-1 text-sm font-medium">{teamName(teamId)} innings</legend>
+      <fieldset className={groupClass}>
+        <legend className="px-1 text-base font-bold text-white">{teamName(teamId)} innings</legend>
         <div className="grid grid-cols-4 gap-2">
           <Field label="Runs" htmlFor={`sc-${s}-runs`}><input id={`sc-${s}-runs`} inputMode="numeric" className={fieldClass} value={i.runs} onChange={setInnings(s, "runs")} /></Field>
           <Field label="Wkts" htmlFor={`sc-${s}-wk`}><input id={`sc-${s}-wk`} inputMode="numeric" className={fieldClass} value={i.wickets} onChange={setInnings(s, "wickets")} /></Field>
           <Field label="Overs" htmlFor={`sc-${s}-ov`}><input id={`sc-${s}-ov`} inputMode="decimal" className={fieldClass} value={i.overs} onChange={setInnings(s, "overs")} placeholder="9.4" /></Field>
           <Field label="Extras" htmlFor={`sc-${s}-ex`}><input id={`sc-${s}-ex`} inputMode="numeric" className={fieldClass} value={i.extras} onChange={setInnings(s, "extras")} /></Field>
         </div>
-        {warnings.map((w) => <p key={w} className="mt-2 text-xs text-s4-blush">{w}</p>)}
+        {warnings.map((w) => <p key={w} className="mt-2 text-sm text-s4-blush">{w}</p>)}
       </fieldset>
     );
   };
 
   return (
-    <Card className="p-4 sm:p-6">
-      <h2 className="mb-4 text-xl font-bold">Scorecards</h2>
+    <Card className={panelClass}>
+      <h2 className="s4-heading mb-4 text-2xl font-bold">Scorecards</h2>
       <Field label="Match" htmlFor="sc-match">
         <select id="sc-match" className={fieldClass} value={matchId} onChange={(e) => { setMatchId(e.target.value); setSide("a"); }}>
           <option value="">Choose a match</option>
@@ -219,7 +220,7 @@ export const ScorecardsAdmin = ({ teams }: { teams: S4Team[] }) => {
           <h3 className="mb-2 mt-6 text-lg font-semibold">Player figures</h3>
           <div className="grid grid-cols-2 gap-2">
             {(["a", "b"] as const).map((s) => (
-              <Button key={s} type="button" variant={side === s ? "secondary" : "outline"} className="h-11 truncate" aria-pressed={side === s} onClick={() => setSide(s)}>
+              <Button key={s} type="button" variant="outline" className={cn("h-11 truncate", choiceClass(side === s))} aria-pressed={side === s} onClick={() => setSide(s)}>
                 <span className="truncate">{teamName(teamIdOf(s))}</span>
               </Button>
             ))}
@@ -227,19 +228,19 @@ export const ScorecardsAdmin = ({ teams }: { teams: S4Team[] }) => {
           {stats.isError ? <p className="mt-3 text-sm text-destructive">Couldn't load the saved figures.</p> : null}
           {playersOf(teamIdOf(side)).length === 0 ? <p className="mt-3 text-sm text-muted-foreground">This team has no squad yet. Add players in Squads first.</p> : null}
           <ul className="mt-3 space-y-2">
-            {playersOf(teamIdOf(side)).map((p) => {
+            {playersOf(teamIdOf(side)).map((p, i, all) => {
               const r = rowOf(p.person_id);
               return (
-                <li key={p.person_id} className="flex items-center gap-3 rounded-lg border border-border bg-background/40 p-3">
+                <li key={p.person_id} style={rowStyle(i, all.length)} className={cn(rowClass, "flex items-center gap-3")}>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium"><OwnerName name={p.name} /></p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-s4-lilac">
                       {r
                         ? [r.batted ? `${r.bat_runs}${r.is_out ? "" : "*"} (${r.bat_balls})` : "did not bat", r.bowl_balls > 0 ? `${r.bowl_wickets}/${r.bowl_runs} (${ballsToOvers(r.bowl_balls)})` : null, r.catches + r.stumpings + r.run_outs > 0 ? `C ${r.catches} · St ${r.stumpings} · RO ${r.run_outs}` : null].filter(Boolean).join(" · ")
                         : "Not entered for this match"}
                     </p>
                   </div>
-                  <Button size="icon" variant="outline" className="h-11 w-11" aria-label={`Enter figures for ${p.name}`}
+                  <Button size="icon" variant="outline" className={rowButtonClass} aria-label={`Enter figures for ${p.name}`}
                     onClick={() => setEditing({ player: p, teamId: teamIdOf(side), form: r ? statRowToForm(r) : emptyStatForm(), saved: !!r })}>
                     <Edit />
                   </Button>
@@ -251,13 +252,13 @@ export const ScorecardsAdmin = ({ teams }: { teams: S4Team[] }) => {
       ) : null}
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogContent className={cn(dialogClass, "max-h-[90dvh] overflow-y-auto")}>
           <DialogHeader><DialogTitle>{editing?.player.name}</DialogTitle></DialogHeader>
           {editing ? (
             <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); savePlayer.mutate(editing); }}>
-              {editing.saved ? <p className="text-xs text-muted-foreground">Saving replaces this player's earlier figures for this match.</p> : null}
-              <fieldset className="space-y-3 rounded-lg border border-border p-3">
-                <legend className="px-1 text-sm font-medium">Batting</legend>
+              {editing.saved ? <p className="text-sm text-s4-lilac">Saving replaces this player's earlier figures for this match.</p> : null}
+              <fieldset className={cn(groupClass, "space-y-3")}>
+                <legend className="px-1 text-base font-bold text-white">Batting</legend>
                 <label className="flex min-h-11 items-center gap-3 text-sm">
                   <input type="checkbox" className="size-5" checked={editing.form.batted} onChange={(e) => setEditing({ ...editing, form: { ...editing.form, batted: e.target.checked } })} /> Batted
                 </label>
@@ -277,8 +278,8 @@ export const ScorecardsAdmin = ({ teams }: { teams: S4Team[] }) => {
                   </>
                 ) : null}
               </fieldset>
-              <fieldset className="rounded-lg border border-border p-3">
-                <legend className="px-1 text-sm font-medium">Bowling</legend>
+              <fieldset className={groupClass}>
+                <legend className="px-1 text-base font-bold text-white">Bowling</legend>
                 <div className="grid grid-cols-3 gap-2">
                   <Field label="Overs" htmlFor="st-ov"><input id="st-ov" inputMode="decimal" className={fieldClass} value={editing.form.bowl_overs} onChange={setF("bowl_overs")} placeholder="1.3" /></Field>
                   <Field label="Runs" htmlFor="st-br"><input id="st-br" inputMode="numeric" className={fieldClass} value={editing.form.bowl_runs} onChange={setF("bowl_runs")} /></Field>
@@ -286,10 +287,10 @@ export const ScorecardsAdmin = ({ teams }: { teams: S4Team[] }) => {
                   <Field label="Maidens" htmlFor="st-bm"><input id="st-bm" inputMode="numeric" className={fieldClass} value={editing.form.bowl_maidens} onChange={setF("bowl_maidens")} /></Field>
                   <Field label="Order" htmlFor="st-bo"><input id="st-bo" inputMode="numeric" className={fieldClass} value={editing.form.bowling_position} onChange={setF("bowling_position")} /></Field>
                 </div>
-                <p className="mt-2 text-xs text-muted-foreground">Overs: the part after the dot is balls, so 1.3 is 1 over and 3 balls.</p>
+                <p className="mt-2 text-sm text-s4-lilac">Overs: the part after the dot is balls, so 1.3 is 1 over and 3 balls.</p>
               </fieldset>
-              <fieldset className="rounded-lg border border-border p-3">
-                <legend className="px-1 text-sm font-medium">Fielding</legend>
+              <fieldset className={groupClass}>
+                <legend className="px-1 text-base font-bold text-white">Fielding</legend>
                 <div className="grid grid-cols-3 gap-2">
                   <Field label="Catches" htmlFor="st-c"><input id="st-c" inputMode="numeric" className={fieldClass} value={editing.form.catches} onChange={setF("catches")} /></Field>
                   <Field label="Stumpings" htmlFor="st-s"><input id="st-s" inputMode="numeric" className={fieldClass} value={editing.form.stumpings} onChange={setF("stumpings")} /></Field>

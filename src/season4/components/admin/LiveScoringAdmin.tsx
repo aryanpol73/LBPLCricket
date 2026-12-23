@@ -19,14 +19,14 @@ import {
   battingTeamFor, clearMatch, deleteBall, finishMatch, insertBall, loadBalls, loadScoring, saveScoring, startScoring, sync,
   type Scoring,
 } from "@/season4/data/liveScoringDb";
-import { Field, fieldClass, errorText, type S4Team } from "./adminUi";
+import { Field, choiceClass, dialogClass, fieldClass, errorText, groupClass, panelClass, type S4Team } from "./adminUi";
 import { OwnerBadge, OwnerName } from "@/season4/components/s4/OwnerBadge";
 import { isOwner } from "@/season4/lib/owner";
 
 type Member = { team_id: string; role: string | null; person: { id: string; full_name: string } };
 
 /** Big tap target used for every scoring button (audience 30–65: large, plain words). */
-const pad = "flex min-h-16 items-center justify-center rounded-xl border text-2xl font-bold transition active:scale-95 disabled:opacity-40";
+const pad = "flex min-h-16 items-center justify-center rounded-xl text-2xl font-bold transition active:scale-95 disabled:opacity-40";
 
 type Pending =
   | { kind: "wide" }
@@ -246,7 +246,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   // ---------------------------------------------------------------- screens
   const header = (
     <>
-      <h2 className="mb-1 text-xl font-bold">Live Scoring</h2>
+      <h2 className="s4-heading mb-1 text-2xl font-bold">Live Scoring</h2>
       <p className="mb-4 text-sm text-muted-foreground">Every tap saves straight away. Everyone's app updates in a second or two, with no need to publish.</p>
       <Field label="Match" htmlFor="live-match">
         <select id="live-match" className={fieldClass} value={matchId} onChange={(e) => { setMatchId(e.target.value); setOpenerStep(null); }}>
@@ -259,23 +259,23 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
     </>
   );
 
-  if (!match) return <Card className="p-4 sm:p-6">{header}</Card>;
-  if (!match.team_a_id || !match.team_b_id) return <Card className="p-4 sm:p-6">{header}<p className="mt-4 text-base text-muted-foreground">Set both teams for this match in Fixtures first.</p></Card>;
-  if (scoringQ.isLoading || ballsQ.isLoading) return <Card className="p-4 sm:p-6">{header}<p className="mt-4">Loading…</p></Card>;
+  if (!match) return <Card className={panelClass}>{header}</Card>;
+  if (!match.team_a_id || !match.team_b_id) return <Card className={panelClass}>{header}<p className="mt-4 text-base text-muted-foreground">Set both teams for this match in Fixtures first.</p></Card>;
+  if (scoringQ.isLoading || ballsQ.isLoading) return <Card className={panelClass}>{header}<p className="mt-4">Loading…</p></Card>;
   if (scoringQ.isError || ballsQ.isError)
-    return <Card className="p-4 sm:p-6">{header}<p className="mt-4 text-destructive">Couldn't load live scoring. If this is the first time, the database tables for live scoring may not have been added yet.</p></Card>;
+    return <Card className={panelClass}>{header}<p className="mt-4 text-destructive">Couldn't load live scoring. If this is the first time, the database tables for live scoring may not have been added yet.</p></Card>;
 
   // ---- Setup: toss and rules
   if (!scoring) {
     const t = [match.team_a_id, match.team_b_id];
     return (
-      <Card className="space-y-5 p-4 sm:p-6">
+      <Card className={cn(panelClass, "space-y-5")}>
         {header}
         <div>
           <p className="mb-2 text-base font-semibold">Who won the toss?</p>
           <div className="grid grid-cols-2 gap-3">
             {t.map((id) => (
-              <button key={id} type="button" className={cn(pad, "text-lg", setup.tossWinner === id ? "border-s4-sky bg-s4-royal/40" : "border-border bg-background/40")} onClick={() => setSetup({ ...setup, tossWinner: id })}>
+              <button key={id} type="button" className={cn(pad, "text-lg", choiceClass(setup.tossWinner === id))} onClick={() => setSetup({ ...setup, tossWinner: id })}>
                 {teamName(id)}
               </button>
             ))}
@@ -285,7 +285,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           <p className="mb-2 text-base font-semibold">They chose to</p>
           <div className="grid grid-cols-2 gap-3">
             {(["bat", "bowl"] as const).map((c) => (
-              <button key={c} type="button" className={cn(pad, "text-lg", setup.choseTo === c ? "border-s4-sky bg-s4-royal/40" : "border-border bg-background/40")} onClick={() => setSetup({ ...setup, choseTo: c })}>
+              <button key={c} type="button" className={cn(pad, "text-lg", choiceClass(setup.choseTo === c))} onClick={() => setSetup({ ...setup, choseTo: c })}>
                 {c === "bat" ? "Bat first" : "Bowl first"}
               </button>
             ))}
@@ -295,13 +295,13 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           <p className="mb-2 text-base font-semibold">Overs per innings</p>
           <div className="grid grid-cols-2 gap-3">
             {[10, 8].map((o) => (
-              <button key={o} type="button" className={cn(pad, "text-lg", setup.overs === o ? "border-s4-sky bg-s4-royal/40" : "border-border bg-background/40")} onClick={() => setSetup({ ...setup, overs: o, minBowlers: o === 8 ? "5" : "6" })}>
+              <button key={o} type="button" className={cn(pad, "text-lg", choiceClass(setup.overs === o))} onClick={() => setSetup({ ...setup, overs: o, minBowlers: o === 8 ? "5" : "6" })}>
                 {o} overs{o === 8 ? " (shortened)" : ""}
               </button>
             ))}
           </div>
         </div>
-        <details className="rounded-lg border border-border p-3">
+        <details className={groupClass}>
           <summary className="cursor-pointer text-base font-medium">Match rules (LBPL 2027 rule book)</summary>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
             <li>Wide = 1 run, no free hit. No-ball = 1 run + free hit (D3.13).</li>
@@ -319,7 +319,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
     );
   }
 
-  if (!ms || !cur || !batting || !bowling) return <Card className="p-4 sm:p-6">{header}</Card>;
+  if (!ms || !cur || !batting || !bowling) return <Card className={panelClass}>{header}</Card>;
 
   const rules = cur.rules;
   const outIds = new Set(cur.out);
@@ -334,10 +334,10 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   const inningsTitle = superOver ? `Super Over · ${teamName(batting)} batting` : `${cur.innings === 1 ? "1st" : "2nd"} innings · ${teamName(batting)} batting`;
 
   const scoreBox = (
-    <div className="rounded-xl border border-s4-violet/40 bg-gradient-to-br from-s4-royal/30 via-s4-violet/20 to-s4-ruby/20 p-4">
+    <div className="s4-admin-score rounded-2xl p-4">
       <p className="text-sm text-s4-lilac">{inningsTitle}</p>
-      <p className="mt-1 text-5xl font-extrabold tabular-nums">{cur.runs}/{cur.wickets}</p>
-      <p className="text-lg text-s4-sky">{cur.overs} of {rules.overs_per_innings} overs</p>
+      <p className="font-score mt-1 text-5xl font-bold tabular-nums">{cur.runs}/{cur.wickets}</p>
+      <p className="text-lg font-semibold text-white">{cur.overs} of {rules.overs_per_innings} overs</p>
       {cur.target != null && !cur.ended ? (
         <p className="mt-1 text-lg font-semibold">Need {Math.max(0, cur.target - cur.runs)} from {rules.overs_per_innings * 6 - cur.legalBalls} balls</p>
       ) : null}
@@ -355,7 +355,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           const why = blocked?.(p.id) ?? null;
           return (
             <button key={p.id} type="button" disabled={busy || !!why} onClick={() => onPick(p.id)}
-              className="flex min-h-14 flex-col items-start justify-center rounded-xl border border-border bg-background/40 px-4 text-left text-lg font-medium active:scale-[0.98] disabled:opacity-40">
+              className="flex min-h-14 flex-col items-start justify-center s4-admin-key rounded-xl px-4 text-left text-lg font-medium active:scale-[0.98] disabled:opacity-40">
               <span>{p.full_name}{isOwner(p.full_name.split(" · ")[0]) && <OwnerBadge className="ml-1.5" />}</span>
               {why ? <span className="text-xs font-normal text-muted-foreground">{why}</span> : null}
             </button>
@@ -369,7 +369,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   if (cur.ended || scoring.finished) {
     const decided = ms.result;
     return (
-      <Card className="space-y-4 p-4 sm:p-6">
+      <Card className={cn(panelClass, "space-y-4")}>
         {header}
         {scoreBox}
         <p className="text-lg font-semibold">
@@ -407,7 +407,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   if (needBatter) {
     const opening = cur.balls.filter((b) => b.extra_type !== "retired").length === 0 && !crease.striker_id && !crease.non_striker_id;
     return (
-      <Card className="space-y-4 p-4 sm:p-6">
+      <Card className={cn(panelClass, "space-y-4")}>
         {header}
         {scoreBox}
         {opening ? (
@@ -439,7 +439,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   if (needBowler) {
     const done = bowlerBalls(cur);
     return (
-      <Card className="space-y-4 p-4 sm:p-6">
+      <Card className={cn(panelClass, "space-y-4")}>
         {header}
         {scoreBox}
         {pickList(
@@ -469,7 +469,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   };
   const runBtn = (r: number) => (
     <button key={r} type="button" disabled={busy} onClick={() => record({ runs_bat: r })}
-      className={cn(pad, r === 4 ? "border-s4-sky bg-s4-sky/20 text-s4-sky" : r === 6 ? "border-s4-blush bg-s4-blush/20 text-s4-blush" : "border-border bg-background/50")}>
+      className={cn(pad, r === 4 ? "s4-admin-four" : r === 6 ? "s4-admin-six" : "s4-admin-key")}>
       {r === 0 ? "0 · Dot" : r}
     </button>
   );
@@ -479,13 +479,13 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   };
 
   return (
-    <Card className="space-y-4 p-4 sm:p-6">
+    <Card className={cn(panelClass, "space-y-4")}>
       {header}
       {scoreBox}
 
       <div className="space-y-2">
         {[crease.striker_id, crease.non_striker_id].map((id, i) => (
-          <div key={id ?? i} className={cn("flex min-h-14 items-center justify-between rounded-xl border px-4", i === 0 ? "border-s4-sky bg-s4-royal/25" : "border-border bg-background/40")}>
+          <div key={id ?? i} className={cn("flex min-h-14 items-center justify-between rounded-xl px-4", i === 0 ? "s4-admin-strike" : "s4-admin-key")}>
             <span className="flex items-center gap-2 text-lg font-semibold">{i === 0 ? <CircleDot className="size-5 text-s4-sky" aria-label="On strike" /> : <span className="size-5" />}<OwnerName name={name(id)} /></span>
             <span className="text-lg tabular-nums">{stat(id)}</span>
           </div>
@@ -499,7 +499,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           {cur.thisOver.length === 0 ? <span className="text-sm text-muted-foreground">No balls yet</span> : null}
           {cur.thisOver.map((b, i) => (
             <span key={b.id ?? i} className={cn("flex h-10 min-w-10 items-center justify-center rounded-full border px-2 text-base font-bold",
-              b.is_wicket ? "border-s4-ruby bg-s4-ruby text-white" : b.runs_bat === 4 ? "border-s4-sky text-s4-sky" : b.runs_bat === 6 ? "border-s4-blush text-s4-blush" : b.extra_type ? "border-s4-violet text-s4-lilac" : "border-border")}>
+              b.is_wicket ? "border-s4-ruby bg-s4-ruby text-white" : b.runs_bat === 4 ? "border-s4-sky text-s4-sky" : b.runs_bat === 6 ? "border-s4-blush text-s4-blush" : b.extra_type ? "border-s4-violet bg-s4-violet/30 text-white" : "border-s4-lilac/40")}>
               {ballLabel(b)}
             </span>
           ))}
@@ -509,14 +509,14 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
       <div className="grid grid-cols-3 gap-3">{[0, 1, 2, 3, 4, 6].map(runBtn)}</div>
       <div className="grid grid-cols-4 gap-2">
         {([["wide", "Wide"], ["noball", "No-ball"], ["bye", "Bye"], ["legbye", "Leg bye"]] as const).map(([k, label]) => (
-          <button key={k} type="button" disabled={busy} onClick={() => setPending({ kind: k })} className={cn(pad, "min-h-14 border-s4-violet/60 bg-s4-violet/15 text-base text-s4-lilac")}>{label}</button>
+          <button key={k} type="button" disabled={busy} onClick={() => setPending({ kind: k })} className={cn(pad, "s4-admin-extra min-h-14 text-base text-white")}>{label}</button>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" disabled={busy} onClick={() => openWicket()} className={cn(pad, "border-s4-ruby bg-s4-ruby text-white")}>
+        <button type="button" disabled={busy} onClick={() => openWicket()} className={cn(pad, "s4-admin-wicket text-white")}>
           <span className="mr-2" aria-hidden>☝</span> Wicket
         </button>
-        <button type="button" disabled={busy || cur.balls.length === 0} onClick={undo} className={cn(pad, "border-border bg-background/50 text-xl")}>
+        <button type="button" disabled={busy || cur.balls.length === 0} onClick={undo} className={cn(pad, "s4-admin-key text-xl")}>
           <Undo2 className="mr-2 size-6" /> Undo
         </button>
       </div>
@@ -532,7 +532,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
 
       {/* Wide / no-ball / byes: how many runs */}
       <Dialog open={!!pending && ["wide", "noball", "bye", "legbye"].includes(pending.kind)} onOpenChange={(o) => !o && setPending(null)}>
-        <DialogContent>
+        <DialogContent className={dialogClass}>
           <DialogHeader>
             <DialogTitle className="text-2xl">
               {pending?.kind === "wide" ? "Wide: extra runs taken?" : pending?.kind === "noball" ? "No-ball: runs off the bat?" : pending?.kind === "bye" ? "Byes: how many runs?" : "Leg byes: how many runs?"}
@@ -543,7 +543,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           </p>
           <div className="grid grid-cols-3 gap-3">
             {(pending?.kind === "noball" ? [0, 1, 2, 3, 4, 6] : pending?.kind === "wide" ? [0, 1, 2, 3, 4] : [1, 2, 3, 4]).map((r) => (
-              <button key={r} type="button" disabled={busy} className={cn(pad, "border-border bg-background/50")}
+              <button key={r} type="button" disabled={busy} className={cn(pad, "s4-admin-key")}
                 onClick={() => {
                   const k = pending!.kind as ExtraType;
                   if (k === "wide") record({ extra_type: "wide", penalty: rules.wide_runs, runs_extra: r });
@@ -556,19 +556,19 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
             ))}
           </div>
           {pending?.kind === "wide" || pending?.kind === "noball" ? (
-            <Button variant="outline" className="h-12 w-full border-s4-ruby text-s4-ruby" onClick={() => openWicket(pending.kind as ExtraType)}>Someone was out on this ball</Button>
+            <Button variant="outline" className="h-12 w-full border-s4-ruby text-s4-blush" onClick={() => openWicket(pending.kind as ExtraType)}>Someone was out on this ball</Button>
           ) : null}
         </DialogContent>
       </Dialog>
 
       {/* Wicket */}
       <Dialog open={pending?.kind === "wicket"} onOpenChange={(o) => !o && setPending(null)}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto">
+        <DialogContent className={cn(dialogClass, "max-h-[92dvh] overflow-y-auto")}>
           <DialogHeader><DialogTitle className="text-2xl">{wicket.extra ? `Out on a ${wicket.extra === "wide" ? "wide" : "no-ball"}` : "Wicket"}{cur.freeHitNext ? " (free hit)" : ""}</DialogTitle></DialogHeader>
           <p className="text-base font-semibold">How out?</p>
           <div className="grid grid-cols-2 gap-2">
             {allowedWickets({ extra: wicket.extra, freeHit: cur.freeHitNext, rules }).map((w) => (
-              <button key={w} type="button" className={cn(pad, "min-h-14 text-lg", wicket.type === w ? "border-s4-ruby bg-s4-ruby/30" : "border-border bg-background/50")}
+              <button key={w} type="button" className={cn(pad, "min-h-14 text-lg", wicket.type === w ? "s4-admin-wicket text-white" : "s4-admin-key")}
                 onClick={() => setWicket({ ...wicket, type: w, outId: w === "run_out" ? wicket.outId : crease.striker_id, fielderId: w === "stumped" || w === "caught" || w === "run_out" ? wicket.fielderId : null })}>
                 {WICKET_LABEL[w]}
               </button>
@@ -581,13 +581,13 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
               <p className="text-base font-semibold">Who is out?</p>
               <div className="grid grid-cols-2 gap-2">
                 {[crease.striker_id, crease.non_striker_id].map((id) => (
-                  <button key={id} type="button" className={cn(pad, "min-h-14 text-lg", wicket.outId === id ? "border-s4-ruby bg-s4-ruby/30" : "border-border bg-background/50")} onClick={() => setWicket({ ...wicket, outId: id })}>{short(id)}</button>
+                  <button key={id} type="button" className={cn(pad, "min-h-14 text-lg", wicket.outId === id ? "s4-admin-wicket text-white" : "s4-admin-key")} onClick={() => setWicket({ ...wicket, outId: id })}>{short(id)}</button>
                 ))}
               </div>
               <p className="text-base font-semibold">Runs completed before the run out</p>
               <div className="grid grid-cols-4 gap-2">
                 {[0, 1, 2, 3].map((r) => (
-                  <button key={r} type="button" className={cn(pad, "min-h-12 text-xl", wicket.runs === r ? "border-s4-sky bg-s4-royal/40" : "border-border bg-background/50")} onClick={() => setWicket({ ...wicket, runs: r })}>{r}</button>
+                  <button key={r} type="button" className={cn(pad, "min-h-12 text-xl", choiceClass(wicket.runs === r))} onClick={() => setWicket({ ...wicket, runs: r })}>{r}</button>
                 ))}
               </div>
             </>
@@ -598,7 +598,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
               <p className="text-base font-semibold">{wicket.type === "caught" ? "Caught by" : wicket.type === "stumped" ? "Wicketkeeper" : "Run out by (optional)"}</p>
               <div className="grid max-h-64 grid-cols-2 gap-2 overflow-y-auto">
                 {squadOf(bowling).map((p) => (
-                  <button key={p.id} type="button" className={cn("min-h-12 rounded-xl border px-3 text-left text-base", wicket.fielderId === p.id ? "border-s4-ruby bg-s4-ruby/30" : "border-border bg-background/50")}
+                  <button key={p.id} type="button" className={cn("min-h-12 rounded-xl px-3 text-left text-base", wicket.fielderId === p.id ? "s4-admin-wicket text-white" : "s4-admin-key")}
                     onClick={() => setWicket({ ...wicket, fielderId: p.id })}>
                     <OwnerName name={p.full_name} />{p.id === crease.bowler_id ? " (bowler)" : ""}
                   </button>
@@ -626,12 +626,12 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
 
       {/* Retire */}
       <Dialog open={pending?.kind === "retire"} onOpenChange={(o) => !o && setPending(null)}>
-        <DialogContent>
+        <DialogContent className={dialogClass}>
           <DialogHeader><DialogTitle className="text-2xl">Which batter is retiring?</DialogTitle></DialogHeader>
           <p className="text-sm text-muted-foreground">Not a wicket. If not injured, they can only bat again at the end, after everyone else (D1.9).</p>
           <div className="grid grid-cols-2 gap-3">
             {[crease.striker_id, crease.non_striker_id].map((id) => (
-              <button key={id} type="button" disabled={busy} className={cn(pad, "text-lg border-border bg-background/50")} onClick={() => { record({ extra_type: "retired", out_player_id: id }); setPending(null); }}>{short(id)}</button>
+              <button key={id} type="button" disabled={busy} className={cn(pad, "s4-admin-key text-lg")} onClick={() => { record({ extra_type: "retired", out_player_id: id }); setPending(null); }}>{short(id)}</button>
             ))}
           </div>
         </DialogContent>
@@ -645,7 +645,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
     if (!match) return null;
     return (
       <Dialog open={pending?.kind === "penalty"} onOpenChange={(o) => !o && setPending(null)}>
-        <DialogContent>
+        <DialogContent className={dialogClass}>
           <DialogHeader><DialogTitle className="text-2xl">Penalty runs</DialogTitle></DialogHeader>
           <p className="text-sm text-muted-foreground">For a slow innings (over 23 minutes, D1.8) or arguing with the umpire (D6.6). Choose the team that gets the runs.</p>
           {[match.team_a_id!, match.team_b_id!].map((id) => (

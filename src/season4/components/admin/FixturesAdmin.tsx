@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/season4/components/ui/card";
 import { Button } from "@/season4/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, fieldClass, errorText, type S4Team } from "./adminUi";
+import { cn } from "@/lib/utils";
+import { Field, fieldClass, errorText, dialogClass, panelClass, rowButtonClass, rowClass, rowStyle, type S4Team } from "./adminUi";
 
 /** ISO timestamp -> "2027-01-02T07:00" in India time, for a datetime-local box. */
 export const toIstInput = (iso: string) => new Date(new Date(iso).getTime() + 5.5 * 3600 * 1000).toISOString().slice(0, 16);
@@ -58,19 +59,19 @@ export const FixturesAdmin = ({ teams }: { teams: S4Team[] }) => {
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => (f ? { ...f, [k]: e.target.value } : f));
 
   return (
-    <Card className="p-4 sm:p-6">
-      <h2 className="mb-4 text-xl font-bold">Fixtures</h2>
+    <Card className={panelClass}>
+      <h2 className="s4-heading mb-4 text-2xl font-bold">Fixtures</h2>
       {matches.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
       {matches.isError ? <p className="text-sm text-destructive">Couldn't load the fixtures.</p> : null}
       <ul className="space-y-2">
-        {matches.data?.map((m) => (
-          <li key={m.id} className="flex items-center gap-3 rounded-lg border border-border bg-background/40 p-3">
+        {matches.data?.map((m, i, all) => (
+          <li key={m.id} style={rowStyle(i, all.length)} className={cn(rowClass, "flex items-center gap-3")}>
             <span className="font-score w-8 shrink-0 text-center text-lg text-white">{m.match_no}</span>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{teamName(m.team_a_id)} vs {teamName(m.team_b_id)}</p>
-              <p className="text-xs text-muted-foreground">{istLabel(m.match_date)} · {m.status}{m.group_name ? ` · Group ${m.group_name}` : ""}</p>
+              <p className="font-semibold leading-snug">{teamName(m.team_a_id)} vs {teamName(m.team_b_id)}</p>
+              <p className="text-sm text-s4-lilac">{istLabel(m.match_date)} · {m.status}{m.group_name ? ` · Group ${m.group_name}` : ""}</p>
             </div>
-            <Button size="icon" variant="outline" className="h-11 w-11" aria-label={`Edit match ${m.match_no}`} onClick={() => open(m)}>
+            <Button size="icon" variant="outline" className={rowButtonClass} aria-label={`Edit match ${m.match_no}`} onClick={() => open(m)}>
               <Edit />
             </Button>
           </li>
@@ -78,13 +79,13 @@ export const FixturesAdmin = ({ teams }: { teams: S4Team[] }) => {
       </ul>
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogContent className={cn(dialogClass, "max-h-[90dvh] overflow-y-auto")}>
           <DialogHeader>
             <DialogTitle>Match {form?.match_no}</DialogTitle>
           </DialogHeader>
           {form ? (
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(form); }}>
-              {form.hasStats ? <p className="text-xs text-muted-foreground">This match has a scorecard, winner or player of the match, so its teams can't be changed. Clear those in Scorecards first.</p> : null}
+              {form.hasStats ? <p className="text-sm text-s4-lilac">This match has a scorecard, winner or player of the match, so its teams can't be changed. Clear those in Scorecards first.</p> : null}
               <Field label="Team A" htmlFor="fx-a">
                 <select id="fx-a" className={fieldClass} value={form.team_a_id} onChange={set("team_a_id")} disabled={form.hasStats}>
                   <option value="">TBD</option>
