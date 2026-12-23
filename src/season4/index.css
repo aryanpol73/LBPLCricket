@@ -889,3 +889,66 @@ html.tv-mode .tv-focusable:focus-visible {
     linear-gradient(rgba(13, 11, 42, 0.42), rgba(13, 11, 42, 0.42)),
     linear-gradient(100deg, #2d55ff 0%, #6a3bf0 35%, #b42fb0 65%, #e0234e 100%);
 }
+
+/* ============================================
+   ADMIN PAGE (Season 4)
+   Aurora glow on the page, panels and rows; typing boxes stay dark and plain so they are easy to read.
+   ============================================ */
+.s4-admin-bg {
+  background:
+    linear-gradient(transparent, #0d0b2a) 0 100% / 100% 160px no-repeat,
+    radial-gradient(85% 460px at 0% 0, rgba(45, 85, 255, 0.8), transparent 72%),
+    radial-gradient(85% 460px at 100% 0, rgba(224, 35, 78, 0.7), transparent 72%),
+    radial-gradient(70% 420px at 50% 180px, rgba(138, 63, 224, 0.5), transparent 76%),
+    radial-gradient(85% 620px at 100% 1000px, rgba(224, 35, 78, 0.4), transparent 72%),
+    radial-gradient(85% 620px at 0% 1700px, rgba(45, 85, 255, 0.45), transparent 72%),
+    #0D0B2A;
+}
+.s4-admin-panel,
+.s4-admin-dialog {
+  background:
+    radial-gradient(90% 260px at 0% 0, rgba(45, 85, 255, 0.42), transparent 75%) padding-box,
+    radial-gradient(90% 260px at 100% 0, rgba(224, 35, 78, 0.34), transparent 75%) padding-box,
+    linear-gradient(#17123f, #17123f) padding-box,
+    linear-gradient(135deg, #2d55ff, #8a3fe0 50%, #e0234e) border-box;
+  border: 1.5px solid transparent;
+}
+.s4-admin-dialog { box-shadow: 0 0 60px -10px rgba(138, 63, 224, 0.8); }
+.s4-admin-field {
+  background-color: #0d0b2a;
+  border: 1.5px solid rgba(178, 150, 255, 0.5);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.s4-admin-field:focus-visible {
+  border-color: #7fb2ff;
+  box-shadow: 0 0 0 3px rgba(138, 63, 224, 0.55);
+}
+.s4-admin-row {
+  background: radial-gradient(130% 220% at 0% 50%, color-mix(in srgb, var(--row) 93%, transparent) 0%, color-mix(in srgb, var(--row) 53%, transparent) 30%, transparent 72%), #16123c;
+  border: 1px solid color-mix(in srgb, var(--row) 60%, transparent);
+}
+/* Quiet button (not chosen, 0 to 3 runs, Undo) */
+.s4-admin-key {
+  background: linear-gradient(160deg, #2c2470, #1d1750);
+  border: 1.5px solid rgba(178, 150, 255, 0.4);
+  color: #fff;
+}
+.s4-admin-chosen {
+  background: linear-gradient(110deg, #2d55ff, #8a3fe0, #e0234e);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 6px 20px -8px rgba(224, 35, 78, 0.7);
+}
+.s4-admin-score {
+  background:
+    linear-gradient(rgba(13, 11, 42, 0.25), rgba(13, 11, 42, 0.25)),
+    linear-gradient(110deg, #2d55ff, #8a3fe0 52%, #e0234e);
+  box-shadow: 0 10px 30px -10px rgba(138, 63, 224, 0.8);
+}
+.s4-admin-strike {
+  background: radial-gradient(130% 220% at 0% 50%, #2d55ffee 0%, #2d55ff88 30%, transparent 78%), #16123c;
+  border: 1.5px solid #7fb2ff;
+}
+.s4-admin-four { background: linear-gradient(160deg, #2d55ff, #1d3cc4); border: 1.5px solid #7fb2ff; color: #fff; }
+.s4-admin-six { background: linear-gradient(160deg, #8a3fe0, #6327b0); border: 1.5px solid #dccfff; color: #fff; }
+.s4-admin-extra { background: rgba(138, 63, 224, 0.32); border: 1.5px solid rgba(178, 120, 255, 0.7); }
+.s4-admin-wicket { background: linear-gradient(160deg, #e0234e, #b3143a); border: 1.5px solid #ff9aae; }

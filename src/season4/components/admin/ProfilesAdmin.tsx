@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { PlayerAvatar } from "@/season4/components/s4/PlayerAvatar";
 import { PROFILE_COLUMNS, PROFILES_KEY, removePhoto, savePhoto, type PersonProfile } from "@/season4/data/profiles";
 import { instagramHandle, instagramUrl } from "@/season4/lib/profile";
-import { Field, fieldClass, errorText, type S4Team } from "./adminUi";
+import { cn } from "@/lib/utils";
+import { Field, fieldClass, errorText, dialogClass, panelClass, rowClass, rowStyle, type S4Team } from "./adminUi";
 import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 import { DrivePhotoImport } from "./DrivePhotoImport";
 
@@ -125,8 +126,8 @@ export const ProfilesAdmin = ({ teams }: { teams: S4Team[] }) => {
   const missingColumns = people.isError && /column|photo_url|nickname/i.test(String((people.error as Error)?.message));
 
   return (
-    <Card className="p-4 sm:p-6">
-      <h2 className="text-xl font-bold">Player profiles</h2>
+    <Card className={panelClass}>
+      <h2 className="s4-heading text-2xl font-bold">Player profiles</h2>
       <p className="mb-4 mt-1 text-sm text-muted-foreground">Fill in each player's details and photo from the form. New players are added in the Squads tab first.</p>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -157,13 +158,13 @@ export const ProfilesAdmin = ({ teams }: { teams: S4Team[] }) => {
       ) : null}
 
       <ul className="mt-3 space-y-2">
-        {list.map((p) => (
+        {list.map((p, i) => (
           <li key={p.id}>
-            <button type="button" onClick={() => open(p)} className="flex min-h-16 w-full items-center gap-3 rounded-lg border border-border bg-background/40 p-3 text-left transition-colors hover:border-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <PlayerAvatar name={p.full_name} photoUrl={p.photo_url} className="h-12 w-12 bg-primary/20" textClassName="text-base font-bold" />
+            <button type="button" onClick={() => open(p)} style={rowStyle(i, list.length)} className={cn(rowClass, "flex min-h-16 w-full items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>
+              <PlayerAvatar name={p.full_name} photoUrl={p.photo_url} className="h-12 w-12 bg-s4-ground/60" textClassName="text-base font-bold" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium"><OwnerName name={p.full_name} />{p.nickname ? <span className="text-muted-foreground"> · "{p.nickname}"</span> : null}</span>
-                <span className="block truncate text-xs text-muted-foreground">
+                <span className="block truncate text-sm text-s4-lilac">
                   {teamName(teamOf(p.id)) ?? "No team"} · {p.photo_url ? "Photo added" : "No photo yet"}
                 </span>
               </span>
@@ -175,7 +176,7 @@ export const ProfilesAdmin = ({ teams }: { teams: S4Team[] }) => {
       {people.data && list.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No players match.</p> : null}
 
       <Dialog open={!!current} onOpenChange={(o) => !o && close()}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogContent className={cn(dialogClass, "max-h-[90dvh] overflow-y-auto")}>
           <DialogHeader><DialogTitle>{current ? <OwnerName name={current.full_name} /> : null}</DialogTitle></DialogHeader>
           {current && draft ? (
             <div className="space-y-4">
@@ -193,7 +194,7 @@ export const ProfilesAdmin = ({ teams }: { teams: S4Team[] }) => {
                     </Button>
                   ) : null}
                 </div>
-                <p className="text-center text-xs text-muted-foreground">The photo is cropped to a square around the face area and saved straight away.</p>
+                <p className="text-center text-sm text-s4-lilac">The photo is cropped to a square around the face area and saved straight away.</p>
               </div>
 
               <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>

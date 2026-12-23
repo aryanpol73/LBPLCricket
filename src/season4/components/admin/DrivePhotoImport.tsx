@@ -8,7 +8,7 @@ import { driveImportReady } from "@/season4/config/googleDrive";
 import { preparePhoto, savePreparedPhoto, type PersonProfile } from "@/season4/data/profiles";
 import { downloadDrivePhoto, downloadDrivePreview, pickDrivePhotos, prepareGoogleDrive, type PickedDoc } from "@/season4/lib/googleDrive";
 import { doubleChosen, guessPlayer, uploaderName } from "@/season4/lib/photoMatch";
-import { errorText, fieldClass } from "./adminUi";
+import { dialogClass, errorText, fieldClass, groupClass } from "./adminUi";
 
 type Row = {
   key: string;
@@ -147,8 +147,8 @@ export const DrivePhotoImport = ({ people, teamLabel, onSaved }: { people: Perso
   };
 
   return (
-    <div className="mt-4 rounded-lg border border-border bg-background/40 p-3">
-      <Button type="button" variant="secondary" className="h-12 w-full text-base" disabled={!ready || opening} onClick={start}>
+    <div className={`mt-4 ${groupClass}`}>
+      <Button type="button" className="h-12 w-full text-base" disabled={!ready || opening} onClick={start}>
         <CloudDownload /> {opening ? "Opening Google Drive…" : "Import photos from Google Drive"}
       </Button>
       <p className="mt-2 text-xs text-muted-foreground">
@@ -158,7 +158,7 @@ export const DrivePhotoImport = ({ people, teamLabel, onSaved }: { people: Perso
       </p>
 
       <Dialog open={!!rows} onOpenChange={(o) => !o && close()}>
-        <DialogContent className="flex max-h-[92dvh] flex-col gap-3 p-4 sm:max-w-2xl sm:p-6">
+        <DialogContent className={`${dialogClass} flex max-h-[92dvh] flex-col gap-3 p-4 sm:max-w-2xl sm:p-6`}>
           <DialogHeader>
             <DialogTitle>Check the photos</DialogTitle>
             <DialogDescription>
@@ -203,11 +203,11 @@ export const DrivePhotoImport = ({ people, teamLabel, onSaved }: { people: Perso
                         ) : person && twice.has(person.id) ? (
                           <p className="flex items-center gap-1.5 text-sm text-destructive"><AlertTriangle className="size-4 shrink-0" /> {person.full_name} is chosen for more than one photo. Pick one.</p>
                         ) : !person && r.sameName ? (
-                          <p className="flex items-center gap-1.5 text-sm text-orange-300"><HelpCircle className="size-4 shrink-0" /> Two players have this name. Choose the one in the right team.</p>
+                          <p className="flex items-center gap-1.5 text-sm text-s4-blush"><HelpCircle className="size-4 shrink-0" /> Two players have this name. Choose the one in the right team.</p>
                         ) : !person ? (
-                          <p className="flex items-center gap-1.5 text-sm text-orange-300"><HelpCircle className="size-4 shrink-0" /> Choose the player, or leave it on Skip.</p>
+                          <p className="flex items-center gap-1.5 text-sm text-s4-blush"><HelpCircle className="size-4 shrink-0" /> Choose the player, or leave it on Skip.</p>
                         ) : !r.sure ? (
-                          <p className="flex items-center gap-1.5 text-sm text-orange-300"><HelpCircle className="size-4 shrink-0" /> Best guess: please check the name.</p>
+                          <p className="flex items-center gap-1.5 text-sm text-s4-blush"><HelpCircle className="size-4 shrink-0" /> Best guess: please check the name.</p>
                         ) : null}
                         {person?.photo_url && !twice.has(person.id) ? (
                           <p className="flex items-center gap-2 text-xs text-muted-foreground">

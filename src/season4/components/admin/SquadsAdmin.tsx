@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/season4/components/ui/card";
 import { Button } from "@/season4/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, fieldClass, errorText, type S4Team } from "./adminUi";
+import { cn } from "@/lib/utils";
+import { Field, fieldClass, errorText, dialogClass, groupClass, panelClass, rowButtonClass, rowClass, rowStyle, type S4Team } from "./adminUi";
 import { OwnerName } from "@/season4/components/s4/OwnerBadge";
 
 const ROLES = ["Batsman", "Bowler", "All-Rounder", "Wicket Keeper", "Captain", "Vice-Captain"];
@@ -134,8 +135,8 @@ export const SquadsAdmin = ({ teams }: { teams: S4Team[] }) => {
   );
 
   return (
-    <Card className="p-4 sm:p-6">
-      <h2 className="mb-4 text-xl font-bold">Squads</h2>
+    <Card className={panelClass}>
+      <h2 className="s4-heading mb-4 text-2xl font-bold">Squads</h2>
       <Field label="Team" htmlFor="sq-team">
         <select id="sq-team" className={fieldClass} value={teamId} onChange={(e) => setTeamId(e.target.value)}>
           <option value="">Choose a team</option>
@@ -155,16 +156,16 @@ export const SquadsAdmin = ({ teams }: { teams: S4Team[] }) => {
           </div>
           {members.length === 0 && !squads.isLoading ? <p className="mt-3 text-sm text-muted-foreground">No players in this squad yet.</p> : null}
           <ul className="mt-3 space-y-2">
-            {members.map((m) => (
-              <li key={m.id} className="flex items-center gap-3 rounded-lg border border-border bg-background/40 p-3">
+            {members.map((m, i) => (
+              <li key={m.id} style={rowStyle(i, members.length)} className={cn(rowClass, "flex items-center gap-3")}>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 truncate font-medium">
-                    {m.is_key_player ? <Star className="size-4 shrink-0 text-s4-gold" aria-label="Key player" /> : null}
+                    {m.is_key_player ? <Star className="size-4 shrink-0 fill-s4-sky text-s4-sky" aria-label="Key player" /> : null}
                     <span className="truncate"><OwnerName name={m.person.full_name} /></span>
                   </p>
-                  <p className="text-xs text-muted-foreground">{m.role || "No role set"} · {m.person.s3_player_id ? "Returning from Season 3" : "New in Season 4"}</p>
+                  <p className="text-sm text-s4-lilac">{m.role || "No role set"} · {m.person.s3_player_id ? "Returning from Season\u00a03" : "New in Season\u00a04"}</p>
                 </div>
-                <Button size="icon" variant="outline" className="h-11 w-11" aria-label={`Edit ${m.person.full_name}`} onClick={() => setEditing({ ...m, name: m.person.full_name, newTeamId: m.team_id })}>
+                <Button size="icon" variant="outline" className={rowButtonClass} aria-label={`Edit ${m.person.full_name}`} onClick={() => setEditing({ ...m, name: m.person.full_name, newTeamId: m.team_id })}>
                   <Edit />
                 </Button>
               </li>
@@ -177,7 +178,7 @@ export const SquadsAdmin = ({ teams }: { teams: S4Team[] }) => {
 
       {/* Add player */}
       <Dialog open={!!adding} onOpenChange={(o) => !o && closeAdd()}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogContent className={cn(dialogClass, "max-h-[90dvh] overflow-y-auto")}>
           <DialogHeader><DialogTitle>Add to {teamName(teamId)}</DialogTitle></DialogHeader>
           {roleList}
           {adding === "choose" ? (
@@ -185,7 +186,7 @@ export const SquadsAdmin = ({ teams }: { teams: S4Team[] }) => {
               <Button className="h-12 w-full" onClick={() => setAdding("season3")}>Returning from Season 3</Button>
               <Button className="h-12 w-full" variant="outline" onClick={() => setAdding("new")}>New player</Button>
               {unassigned.length > 0 ? <Button className="h-12 w-full" variant="outline" onClick={() => setAdding("unassigned")}>Already added, without a team ({unassigned.length})</Button> : null}
-              <p className="text-xs text-muted-foreground">Players are never matched by name automatically. For a returning player, you pick the Season 3 person yourself.</p>
+              <p className="text-sm text-s4-lilac">Players are never matched by name automatically. For a returning player, you pick the Season 3 person yourself.</p>
             </div>
           ) : null}
 
@@ -202,10 +203,10 @@ export const SquadsAdmin = ({ teams }: { teams: S4Team[] }) => {
                   const sq = linked ? squadOf(linked.id) : undefined;
                   return (
                     <li key={p.id}>
-                      <button type="button" disabled={!!sq} className="min-h-11 w-full rounded-lg border border-border bg-background/40 p-3 text-left transition-colors hover:border-secondary/60 disabled:opacity-50"
+                      <button type="button" disabled={!!sq} className="s4-admin-key min-h-11 w-full rounded-xl p-3 text-left disabled:opacity-50"
                         onClick={() => { setPicked(p); setName(linked?.full_name ?? p.name); setRole(p.role ?? ""); }}>
                         <span className="block font-medium">{p.name}</span>
-                        <span className="block text-xs text-muted-foreground">Season 3: {p.teams?.name ?? "no team"}{p.role ? ` · ${p.role}` : ""}{sq ? ` · already in ${teamName(sq.team_id)}` : ""}</span>
+                        <span className="block text-sm text-s4-lilac">Season 3: {p.teams?.name ?? "no team"}{p.role ? ` · ${p.role}` : ""}{sq ? ` · already in ${teamName(sq.team_id)}` : ""}</span>
                       </button>
                     </li>
                   );
@@ -230,7 +231,7 @@ export const SquadsAdmin = ({ teams }: { teams: S4Team[] }) => {
           {adding === "new" || (adding === "season3" && picked) ? (
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
               {picked ? (
-                <p className="rounded-lg border border-border bg-background/40 p-3 text-sm">
+                <p className={cn(groupClass, "text-sm")}>
                   Returning player: <span className="font-medium">{picked.name}</span> (Season 3: {picked.teams?.name ?? "no team"}).{" "}
                   <button type="button" className="underline" onClick={() => setPicked(null)}>Pick someone else</button>
                 </p>
@@ -248,7 +249,7 @@ export const SquadsAdmin = ({ teams }: { teams: S4Team[] }) => {
 
       {/* Edit / move / remove */}
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogContent className={cn(dialogClass, "max-h-[90dvh] overflow-y-auto")}>
           <DialogHeader><DialogTitle>Edit player</DialogTitle></DialogHeader>
           {roleList}
           {editing ? (
