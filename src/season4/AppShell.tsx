@@ -23,6 +23,7 @@ const Gallery = lazy(() => import("@/season4/pages/Gallery"));
 const Admin = lazy(() => import("@/season4/pages/Admin"));
 const Awards = lazy(() => import("@/season4/pages/Awards"));
 const Alerts = lazy(() => import("@/season4/pages/Alerts"));
+const Rules = lazy(() => import("@/season4/pages/Rules"));
 const Auth = lazy(() => import("@/season4/pages/Auth"));
 const AuthCallback = lazy(() => import("@/season4/pages/AuthCallback"));
 const Community = lazy(() => import("@/season4/pages/Community"));
@@ -67,6 +68,7 @@ const AppShell = ({ showRating, onRatingClose }: AppShellProps) => (
             />
             <Route path="/sponsors" element={FEATURES.sponsors ? <Sponsors /> : <Navigate to="/" replace />} />
             <Route path="/alerts" element={<WithAppBar><Alerts /></WithAppBar>} />
+            <Route path="/rules" element={<WithAppBar><Rules /></WithAppBar>} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
