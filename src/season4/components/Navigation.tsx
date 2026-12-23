@@ -9,6 +9,7 @@ import { ACTIVE_YEAR, SEASON } from "@/season4/config/season";
 
 const lbplLogo = ACTIVE_YEAR === 2026 ? season3Logo : season4Logo;
 import { FEATURES } from "@/season4/config/features";
+import { isInstalledApp } from "@/season4/lib/installedApp";
 
 const allNavLinks = [
   { href: "#home", label: "Home" },
@@ -29,13 +30,26 @@ const HIDDEN: Record<string, boolean> = {
 };
 const navLinks = allNavLinks.filter((l) => !HIDDEN[l.href]);
 
+// Pages with no section on Home. The installed app reaches them from More and Settings,
+// so its side menu stays as it is; on the website this menu is the way in.
+const websiteLinks = [
+  { href: "/players", label: "Players" },
+  { href: "/awards", label: "Season awards" },
+  { href: "/rules", label: "Rules" },
+];
+
 export const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const menuLinks = isInstalledApp() ? navLinks : [...navLinks, ...websiteLinks];
 
   const handleNavClick = (href: string) => {
     setIsOpen(false);
+    if (href.startsWith("/")) {
+      navigate(href);
+      return;
+    }
     const targetId = href.replace("#", "");
     
     // If not on homepage, navigate to homepage with hash
@@ -94,8 +108,8 @@ export const Navigation = () => {
                 className="w-72 border-r border-secondary/20 s4-page-glow"
               >
                 <div className="flex flex-col h-full">
-                  <div className="flex flex-col gap-2 mt-8 flex-1">
-                    {navLinks.map((link) => (
+                  <div className="flex flex-col gap-2 mt-8 flex-1 min-h-0 overflow-y-auto">
+                    {menuLinks.map((link) => (
                       <button
                         key={link.href}
                         onClick={() => handleNavClick(link.href)}
