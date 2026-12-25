@@ -5,7 +5,6 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "next-themes";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import Footer from "@/components/Footer";
@@ -20,7 +19,6 @@ import PointsTable from "./pages/PointsTable";
 import Teams from "./pages/Teams";
 import Stats from "./pages/Stats";
 import Gallery from "./pages/Gallery";
-import Admin from "./pages/Admin";
 import Auth from "./pages/Auth";
 import AuthCallback from "./pages/AuthCallback";
 import Community from "./pages/Community";
@@ -96,7 +94,6 @@ const AppContent = () => {
             <Route path="/sponsors" element={<Sponsors />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
-            <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
             <Route path="/settings" element={<SettingsHome />} />
             <Route path="/settings/about" element={<SettingsAbout />} />
             <Route path="/settings/rules" element={<SettingsRules />} />
