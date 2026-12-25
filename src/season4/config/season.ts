@@ -17,7 +17,19 @@ export type SeasonYear = 2026 | 2027;
 
 const STORAGE_KEY = "lbpl_season_year";
 
+/** The admin page exists for Season 4 only, so its link opens Season 4 whatever was chosen before. */
+const isAdminLink = () => typeof window !== "undefined" && /^\/admin\/?$/i.test(window.location.pathname);
+
 const readYear = (): SeasonYear => {
+  if (isAdminLink()) {
+    try {
+      // Remembered, so signing in and going Home from the admin page stay in Season 4
+      localStorage.setItem(STORAGE_KEY, "2027");
+    } catch {
+      /* storage blocked: Season 4 is the default anyway */
+    }
+    return 2027;
+  }
   try {
     return typeof localStorage !== "undefined" && localStorage.getItem(STORAGE_KEY) === "2026" ? 2026 : 2027;
   } catch {
@@ -57,6 +69,15 @@ export const SEASON = SEASONS[ACTIVE_YEAR];
 export const matchDayLabel = (matchNo: number) => {
   const iso = matchNo <= 18 ? SEASON.days[0] : SEASON.days[1];
   return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso));
+};
+
+/** Save the season already on screen, in case another tab has chosen the other one since. */
+export const keepActiveSeason = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, String(ACTIVE_YEAR));
+  } catch {
+    /* storage blocked: nothing to remember */
+  }
 };
 
 /** Switch season and reload, so every page and query starts fresh in the chosen season. */

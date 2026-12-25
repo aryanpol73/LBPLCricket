@@ -3,7 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Check } from "lucide-react";
 import season3Logo from "@/assets/lbpl-logo-new.jpg";
 import season4Logo from "@/season4/assets/lbpl-season4-logo.webp";
-import { ACTIVE_YEAR, setSeasonYear, type SeasonYear } from "@/season4/config/season";
+import { ACTIVE_YEAR, keepActiveSeason, setSeasonYear, type SeasonYear } from "@/season4/config/season";
 import { cn } from "@/lib/utils";
 
 const OPTIONS: { year: SeasonYear; season: string; city: string; logo: string }[] = [
@@ -38,7 +38,11 @@ export const SeasonChooser = ({ children }: { children: ReactNode }) => {
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  onClick={() => (on ? setOpen(false) : setSeasonYear(o.year, "/"))}
+                  onClick={() => {
+                    if (!on) return setSeasonYear(o.year, "/");
+                    keepActiveSeason();
+                    setOpen(false);
+                  }}
                   className={cn(
                     "flex min-h-[88px] w-full items-center gap-4 rounded-xl border-2 p-4 text-left transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
                     on ? "border-secondary bg-primary/10 shadow-gold" : "border-border bg-background hover:border-primary",

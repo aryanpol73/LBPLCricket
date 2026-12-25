@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import season4Logo from "@/season4/assets/lbpl-season4-logo.webp";
-import { ACTIVE_YEAR, setSeasonYear } from "@/season4/config/season";
+import { ACTIVE_YEAR, keepActiveSeason, setSeasonYear } from "@/season4/config/season";
 
 /**
  * Season 4 "Halo Stage" welcome screen.
@@ -18,7 +18,10 @@ const Welcome = ({ onDone }: WelcomeProps) => {
   const enterSeason4 = () => {
     onDone?.();
     if (ACTIVE_YEAR !== 2027) setSeasonYear(2027, "/");
-    else navigate("/", { replace: true });
+    else {
+      keepActiveSeason();
+      navigate("/", { replace: true });
+    }
   };
 
   // Opens the app in the Season 3 (2026) archive; the top-bar switch goes back to 2027
