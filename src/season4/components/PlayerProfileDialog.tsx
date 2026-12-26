@@ -495,8 +495,7 @@ const GameRow = ({
   best: boolean;
   bestClass: string;
 }) => {
-  // Match stages are numbered the same way in both seasons
-  const phase = getMatchPhase(game.matchNo);
+  const phase = getMatchPhase(game.matchNo, game.season);
   return (
     <li className="flex items-center justify-between gap-3 border-b border-white/10 px-1 py-3">
       <div className="min-w-0">

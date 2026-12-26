@@ -7,10 +7,11 @@ import { Card } from "@/season4/components/ui/card";
 import { Button } from "@/season4/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { TABLE_STAGES, tableName } from "@/season4/lib/standings";
 import { Field, fieldClass, errorText, wholeNumber, dialogClass, panelClass, rowButtonClass, rowClass, rowStyle, type S4Team } from "./adminUi";
 
-type Form = { id?: string; team_id: string; round: string; group_name: string; matches_played: string; wins: string; losses: string; ties: string; net_run_rate: string; points: string };
-const blank: Form = { team_id: "", round: "1", group_name: "", matches_played: "0", wins: "0", losses: "0", ties: "0", net_run_rate: "0", points: "0" };
+type Form = { id?: string; team_id: string; round: string; matches_played: string; wins: string; losses: string; ties: string; net_run_rate: string; points: string };
+const blank: Form = { team_id: "", round: "1", matches_played: "0", wins: "0", losses: "0", ties: "0", net_run_rate: "0", points: "0" };
 
 export const PointsAdmin = ({ teams }: { teams: S4Team[] }) => {
   const qc = useQueryClient();
@@ -19,7 +20,7 @@ export const PointsAdmin = ({ teams }: { teams: S4Team[] }) => {
   const rows = useQuery({
     queryKey: ["s4-admin", "points"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("s4_points_table").select("*").order("round").order("group_name").order("points", { ascending: false }).order("id");
+      const { data, error } = await supabase.from("s4_points_table").select("*").order("round").order("points", { ascending: false }).order("id");
       if (error) throw error;
       return data;
     },
@@ -31,11 +32,11 @@ export const PointsAdmin = ({ teams }: { teams: S4Team[] }) => {
       const nums = { round: wholeNumber(f.round), matches_played: wholeNumber(f.matches_played), wins: wholeNumber(f.wins), losses: wholeNumber(f.losses), ties: wholeNumber(f.ties), points: wholeNumber(f.points) };
       const nrr = Number(f.net_run_rate.trim() === "" ? "0" : f.net_run_rate);
       if (!f.team_id) throw new Error("Choose a team");
-      if (Object.values(nums).some((n) => n === null) || !nums.round) throw new Error("Round, played, won, lost, tied and points must be whole numbers");
+      if (Object.values(nums).some((n) => n === null) || !nums.round) throw new Error("Played, won, lost, tied and points must be whole numbers");
       if (!Number.isFinite(nrr)) throw new Error("Net run rate must be a number, e.g. 1.25 or -0.4");
       if (nums.wins! + nums.losses! + nums.ties! > nums.matches_played!) throw new Error("Won + lost + tied can't be more than played");
-      const row = { team_id: f.team_id, group_name: f.group_name.trim() || null, net_run_rate: nrr, round: nums.round!, matches_played: nums.matches_played!, wins: nums.wins!, losses: nums.losses!, ties: nums.ties!, points: nums.points! };
-      // one row per team per round: saving again replaces that row
+      const row = { team_id: f.team_id, net_run_rate: nrr, round: nums.round!, matches_played: nums.matches_played!, wins: nums.wins!, losses: nums.losses!, ties: nums.ties!, points: nums.points! };
+      // one row per team per stage: saving again replaces that row
       const { error } = await supabase.from("s4_points_table").upsert(row, { onConflict: "team_id,round" });
       if (error) throw error;
     },
@@ -71,8 +72,9 @@ export const PointsAdmin = ({ teams }: { teams: S4Team[] }) => {
       </div>
       <p className="mb-4 rounded-lg border border-s4-mint/40 bg-s4-mint/10 p-3 text-base">
         The points table now fills in by itself from finished matches: points, won, lost and net run rate.
-        Groups come from the fixtures. You don't need to type anything here. Add a correction only to change a
-        team's numbers (for example a points penalty). A correction replaces that team's numbers for that round,
+        Stage 1 has one table of 18 teams and the Super 12 has its own new table of 12. You don't need to type
+        anything here. Add a correction only to change a team's numbers (for example a points penalty). A
+        correction replaces that team's numbers for that stage,
         so delete it to go back to the automatic numbers.
       </p>
 
@@ -86,16 +88,16 @@ export const PointsAdmin = ({ teams }: { teams: S4Team[] }) => {
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{teamName(r.team_id)}</p>
               <p className="text-sm text-s4-lilac">
-                Round {r.round}{r.group_name ? ` · Group ${r.group_name}` : ""} · P {r.matches_played} · W {r.wins} · L {r.losses} · T {r.ties} · NRR {Number(r.net_run_rate).toFixed(2)}
+                {tableName(r.round)} · P {r.matches_played} · W {r.wins} · L {r.losses} · T {r.ties} · NRR {Number(r.net_run_rate).toFixed(2)}
               </p>
             </div>
             <span className="font-score text-lg text-white">{r.points}</span>
-            <Button size="icon" variant="outline" className={rowButtonClass} aria-label={`Edit ${teamName(r.team_id)} round ${r.round}`}
-              onClick={() => setForm({ id: r.id, team_id: r.team_id, round: String(r.round), group_name: r.group_name ?? "", matches_played: String(r.matches_played), wins: String(r.wins), losses: String(r.losses), ties: String(r.ties), net_run_rate: String(r.net_run_rate), points: String(r.points) })}>
+            <Button size="icon" variant="outline" className={rowButtonClass} aria-label={`Edit ${teamName(r.team_id)}, ${tableName(r.round)}`}
+              onClick={() => setForm({ id: r.id, team_id: r.team_id, round: String(r.round), matches_played: String(r.matches_played), wins: String(r.wins), losses: String(r.losses), ties: String(r.ties), net_run_rate: String(r.net_run_rate), points: String(r.points) })}>
               <Edit />
             </Button>
-            <Button size="icon" variant="destructive" className="h-11 w-11" aria-label={`Delete ${teamName(r.team_id)} round ${r.round}`}
-              onClick={() => confirm(`Delete the round ${r.round} row for ${teamName(r.team_id)}?`) && remove.mutate(r.id)}>
+            <Button size="icon" variant="destructive" className="h-11 w-11" aria-label={`Delete ${teamName(r.team_id)}, ${tableName(r.round)}`}
+              onClick={() => confirm(`Delete the ${tableName(r.round)} correction for ${teamName(r.team_id)}?`) && remove.mutate(r.id)}>
               <Trash2 />
             </Button>
           </li>
@@ -115,9 +117,12 @@ export const PointsAdmin = ({ teams }: { teams: S4Team[] }) => {
                   {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
               </Field>
+              <Field label="Stage" htmlFor="pt-round">
+                <select id="pt-round" className={fieldClass} value={form.round} onChange={set("round")} disabled={!!form.id}>
+                  {Object.entries(TABLE_STAGES).map(([round, stage]) => <option key={round} value={round}>{stage.name}</option>)}
+                </select>
+              </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Round" htmlFor="pt-round"><input id="pt-round" inputMode="numeric" className={fieldClass} value={form.round} onChange={set("round")} disabled={!!form.id} /></Field>
-                <Field label="Group" htmlFor="pt-group"><input id="pt-group" className={fieldClass} value={form.group_name} onChange={set("group_name")} placeholder="e.g. A" /></Field>
                 <Field label="Played" htmlFor="pt-played"><input id="pt-played" inputMode="numeric" className={fieldClass} value={form.matches_played} onChange={set("matches_played")} /></Field>
                 <Field label="Won" htmlFor="pt-won"><input id="pt-won" inputMode="numeric" className={fieldClass} value={form.wins} onChange={set("wins")} /></Field>
                 <Field label="Lost" htmlFor="pt-lost"><input id="pt-lost" inputMode="numeric" className={fieldClass} value={form.losses} onChange={set("losses")} /></Field>

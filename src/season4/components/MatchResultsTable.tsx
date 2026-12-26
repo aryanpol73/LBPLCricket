@@ -8,7 +8,6 @@ import { scoreFeed } from "@/season4/data/scoreFeedInstance";
 
 type ResultRow = {
   id: string;
-  roundNo: number | null;
   matchNo: number | null;
   teamA: string;
   teamB: string;
@@ -35,7 +34,6 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
       .select(
         `
         id,
-        round_no,
         match_no,
         team_a_score,
         team_b_score,
@@ -63,7 +61,6 @@ export function MatchResultsTable({ limit, grouped = false, className }: Props) 
       const matchNo = (m.match_no ?? null) as number | null;
       return {
         id: m.id,
-        roundNo: (m.round_no ?? null) as number | null,
         matchNo,
         teamA: m.team_a?.name || "TBD",
         teamB: m.team_b?.name || "TBD",
@@ -181,7 +178,7 @@ const ResultLine = ({ row }: { row: ResultRow }) => {
       <div className="text-center">
         <div className="font-score text-xl font-black leading-none text-white">{row.matchNo ?? "-"}</div>
         <div className="mt-1 text-[10px] font-semibold uppercase text-white/70">
-          {stage.key === "league" && row.roundNo ? `R${row.roundNo}` : stage.tag}
+          {stage.tag}
         </div>
       </div>
       <div className="min-w-0 text-[15px] leading-snug">

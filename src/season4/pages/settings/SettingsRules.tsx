@@ -2,6 +2,33 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Trophy, Users, Target, Award, Circle } from "lucide-react";
 
+/** Season 4 format, from the official "Tournament Format" PDF: each stage and what decides who goes through. */
+const FORMAT_STAGES = [
+  {
+    name: "Stage 1",
+    when: "Day 1 · 18 matches",
+    points: [
+      "18 teams in 6 groups of 3 (A to F). Last season's top 4 teams start Groups A to D, and a lucky draw fills the other places",
+      "Each team plays the other 2 teams in its group",
+      "All 18 teams are ranked in one points table. The top 12 go to the Super 12",
+    ],
+  },
+  {
+    name: "Super 12",
+    when: "Day 2 · 12 matches",
+    points: [
+      "12 teams in 4 groups of 3 (1 to 4). A random draw gives each group one team ranked 1–4, one ranked 5–8 and one ranked 9–12",
+      "Each team plays the other 2 teams in its group",
+      "All 12 teams start from zero in one new points table. The top 4 go to the semi-finals",
+    ],
+  },
+  {
+    name: "Semi-finals and Final",
+    when: "Day 2 · 3 matches",
+    points: ["Semi-final 1: 1st v 4th in the Super 12 table", "Semi-final 2: 2nd v 3rd in the Super 12 table", "The two winners play the final"],
+  },
+];
+
 /** The Season 4 rule book, shared by the app (Settings) and the website (/rules). */
 export const RulesContent = () => (
   <div className="px-4 py-6 pb-32 space-y-6">
@@ -13,10 +40,22 @@ export const RulesContent = () => (
         <h2 className="text-lg font-bold text-s4-lilac">Tournament Format</h2>
       </div>
       
-      {/* Season 4 rulebook, section A: the format is not published yet */}
-      <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-        <p className="text-white font-semibold">LBPL Season 4 · Malkapur · 2–3 January 2027 · 18 teams</p>
-        <p className="text-s4-lilac/80 text-sm mt-1">The tournament format will be announced in the coming days.</p>
+      <div className="space-y-3">
+        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+          <p className="text-white font-semibold">LBPL Season 4 · Malkapur · 2–3 January 2027</p>
+          <p className="text-s4-lilac/80 text-sm mt-1">18 teams · 33 matches. Groups only decide who plays whom. Tables are ranked by points, then net run rate (NRR).</p>
+        </div>
+        {FORMAT_STAGES.map((stage) => (
+          <div key={stage.name} className="bg-white/5 rounded-xl p-4 border border-white/10">
+            <h3 className="font-semibold text-white">{stage.name}</h3>
+            <p className="text-s4-sky text-sm mb-3">{stage.when}</p>
+            <ul className="space-y-1.5 text-s4-lilac/80 text-sm">
+              {stage.points.map((point) => (
+                <li key={point} className="flex items-start gap-2"><Circle size={6} className="mt-1.5 shrink-0 text-s4-lilac" />{point}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
 

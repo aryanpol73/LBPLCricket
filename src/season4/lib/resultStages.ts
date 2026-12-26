@@ -1,6 +1,6 @@
 /** Stages of the Season 4 results table and their aurora-style colours. */
 
-export type StageKey = "league" | "round2" | "semis" | "final";
+export type StageKey = "stage1" | "super12" | "semis" | "final";
 
 export type Stage = {
   key: StageKey;
@@ -22,20 +22,20 @@ export type Stage = {
 
 export const STAGES: Stage[] = [
   {
-    key: "league",
-    title: "League Phase",
-    short: "League",
-    tag: "League",
+    key: "stage1",
+    title: "Stage 1",
+    short: "Stage 1",
+    tag: "Stage 1",
     gradient: "linear-gradient(100deg,#2D55FF,#8A3FE0,#E0234E)",
     colour: "#8A3FE0",
     text: "#7FB2FF",
     onGradient: "#FFFFFF",
   },
   {
-    key: "round2",
-    title: "Round 2",
-    short: "Round 2",
-    tag: "R2",
+    key: "super12",
+    title: "Super 12",
+    short: "Super 12",
+    tag: "Super 12",
     gradient: "linear-gradient(100deg,#1E3FD8,#2D8BFF,#5FB4FF)",
     colour: "#2D8BFF",
     text: "#7FC4FF",

@@ -88,7 +88,7 @@ export const season4MatchRows = () =>
       status: "upcoming",
       winner_id: null,
       player_of_match_id: null,
-      match_phase: phase === "League Stage" ? "league1" : phase === "Round 2" ? "league2" : phase === "Semi Final" ? "semifinal" : "final",
+      match_phase: phase === "Stage 1" ? "league1" : phase === "Super 12" ? "league2" : phase === "Semi Final" ? "semifinal" : "final",
       group_name: null,
       round_no: no <= 18 ? 1 : no <= 30 ? 2 : no <= 32 ? 3 : 4,
       venue: "Malkapur",
