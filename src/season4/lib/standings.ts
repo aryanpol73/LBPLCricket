@@ -36,6 +36,8 @@ export interface MatchFormat {
   overs: number;
   /** Wickets that end an innings (players per side − 1, as the last man can't bat alone) */
   allOutWickets: number;
+  /** Players each team had (team id → count), for a team that played with fewer than 11 */
+  sideSizes?: Record<string, number>;
 }
 
 export interface PointsOverride {
@@ -86,8 +88,11 @@ const isLeague = (m: StandingsMatch) =>
 const isDone = (m: StandingsMatch) => m.status === "completed";
 
 /** Balls that count for net run rate: the full overs when the side was all out. */
-export const nrrBalls = (balls: number, wickets: number, format: MatchFormat) =>
-  wickets >= format.allOutWickets ? format.overs * 6 : balls;
+export const nrrBalls = (balls: number, wickets: number, format: MatchFormat, teamId?: string | null) => {
+  const side = teamId ? format.sideSizes?.[teamId] : undefined;
+  const allOut = side ? Math.min(side - 1, format.allOutWickets) : format.allOutWickets;
+  return wickets >= allOut ? format.overs * 6 : balls;
+};
 
 export const netRunRate = (runsFor: number, ballsFaced: number, runsAgainst: number, ballsBowled: number) => {
   const forRate = ballsFaced > 0 ? (runsFor * 6) / ballsFaced : 0;
@@ -192,8 +197,8 @@ export const computeStandings = (
         const bBalls = m.team_b_balls ?? 0;
         if (m.team_a_runs != null && m.team_b_runs != null && aBalls + (m.team_a_wickets ?? 0) > 0 && bBalls + (m.team_b_wickets ?? 0) > 0) {
           const f = formatOf(m.id);
-          const aFaced = nrrBalls(aBalls, m.team_a_wickets ?? 0, f);
-          const bFaced = nrrBalls(bBalls, m.team_b_wickets ?? 0, f);
+          const aFaced = nrrBalls(aBalls, m.team_a_wickets ?? 0, f, m.team_a_id);
+          const bFaced = nrrBalls(bBalls, m.team_b_wickets ?? 0, f, m.team_b_id);
           a.runsFor += m.team_a_runs;
           a.ballsFaced += aFaced;
           a.runsAgainst += m.team_b_runs;
@@ -236,8 +241,16 @@ export const computeStandings = (
     .filter((r) => r.groups.length > 0);
 };
 
+/** The parts of a match's live-scoring rules that the points table needs. */
+export interface MatchFormatRules {
+  overs_per_innings?: number | null;
+  players_per_side?: number | null;
+  side_sizes?: Record<string, number> | null;
+}
+
 /** Match format from the live-scoring rules saved for a match. */
-export const formatFromRules = (rules: { overs_per_innings?: number; players_per_side?: number } | null | undefined): MatchFormat => ({
+export const formatFromRules = (rules: MatchFormatRules | null | undefined): MatchFormat => ({
   overs: rules?.overs_per_innings || DEFAULT_FORMAT.overs,
   allOutWickets: rules?.players_per_side ? rules.players_per_side - 1 : DEFAULT_FORMAT.allOutWickets,
+  sideSizes: rules?.side_sizes ?? undefined,
 });

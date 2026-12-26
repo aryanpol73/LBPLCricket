@@ -11,15 +11,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { cn } from "@/lib/utils";
 import {
   LBPL_RULES, NEEDS_FIELDER, WICKET_LABEL, allowedWickets, ballLabel, bowlerBalls, bowlerBlocked, creaseAfter, inningsState,
-  isSuperOver, matchState, maxWickets,
+  isSuperOver, matchState, maxWickets, onlyPlaying, tookPart, withPlaying,
   type Ball, type Crease, type ExtraType, type MatchRules, type WicketType,
 } from "@/season4/lib/liveScoring";
 import { ballsToOvers } from "@/season4/lib/overs";
 import {
-  battingTeamFor, clearMatch, deleteBall, finishMatch, insertBall, loadBalls, loadScoring, saveScoring, startScoring, sync,
+  battingTeamFor, clearMatch, deleteBall, finishMatch, insertBall, loadBalls, loadPlayingLists, loadScoring, savePlaying, saveScoring, startScoring, sync,
   type Scoring,
 } from "@/season4/data/liveScoringDb";
 import { Field, choiceClass, dialogClass, fieldClass, errorText, groupClass, panelClass, type S4Team } from "./adminUi";
+import { FULL_SIDE, PlayingElevenPicker } from "./PlayingElevenPicker";
 import { OwnerBadge, OwnerName } from "@/season4/components/s4/OwnerBadge";
 import { isOwner } from "@/season4/lib/owner";
 
@@ -37,13 +38,28 @@ type Pending =
   | { kind: "retire" }
   | { kind: "penalty" };
 
-type WicketForm = { type: WicketType | null; outId: string | null; fielderId: string | null; runs: number; extra: ExtraType | null };
+/** sub = caught by a substitute: someone outside the Playing 11, so no player gets the catch or the match. */
+type WicketForm = { type: WicketType | null; outId: string | null; fielderId: string | null; sub: boolean; runs: number; extra: ExtraType | null };
+const NO_WICKET: WicketForm = { type: null, outId: null, fielderId: null, sub: false, runs: 0, extra: null };
+
+/** Ticks made before "Start scoring", kept on this phone so opening Squads or another app doesn't lose them. */
+type PlayingDraft = { matchId: string; playing: Record<string, string[]> };
+const DRAFT_KEY = "s4_playing_draft";
+const readDraft = (): PlayingDraft => {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "") as PlayingDraft;
+    if (d?.matchId && d.playing) return d;
+  } catch { /* nothing saved */ }
+  return { matchId: "", playing: {} };
+};
 
 export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   const qc = useQueryClient();
   const [matchId, setMatchId] = useState(() => localStorage.getItem("s4_live_match") ?? "");
   const [pending, setPending] = useState<Pending | null>(null);
-  const [wicket, setWicket] = useState<WicketForm>({ type: null, outId: null, fielderId: null, runs: 0, extra: null });
+  const [wicket, setWicket] = useState<WicketForm>(NO_WICKET);
+  const [draft, setDraft] = useState<PlayingDraft>(readDraft);
+  const [confirmShort, setConfirmShort] = useState(false);
   const [setup, setSetup] = useState({ tossWinner: "", choseTo: "bat" as "bat" | "bowl", overs: 10, maxOvers: "2", minBowlers: "6", lbw: false });
   const [openerStep, setOpenerStep] = useState<string | null>(null);
   const [resultText, setResultText] = useState("");
@@ -87,7 +103,23 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   const otherTeam = (t: string | null) => (match && t ? (t === match.team_a_id ? match.team_b_id : match.team_a_id) : null);
   const batting = scoring?.batting_first_team_id && match ? battingTeamFor(scoring.current_innings, scoring.batting_first_team_id, otherTeam(scoring.batting_first_team_id)!) : null;
   const bowling = otherTeam(batting);
-  const squadOf = (teamId: string | null) => (squads.data ?? []).filter((m) => m.team_id === teamId).map((m) => m.person);
+  const squadOf = (teamId: string | null) => (squads.data ?? []).filter((m) => m.team_id === teamId).map((m) => ({ ...m.person, role: m.role }));
+  /** Who can bat, bowl and field in this match: the ticked Playing 11 */
+  const playersOf = (teamId: string | null) => onlyPlaying(squadOf(teamId), scoring?.rules, teamId);
+
+  // Before the start: the ticks on this phone. A squad of 11 or fewer starts fully ticked.
+  const tickedFor = (teamId: string) => {
+    const squad = squadOf(teamId).map((p) => p.id);
+    const saved = draft.matchId === matchId ? draft.playing[teamId] : undefined;
+    return saved ? squad.filter((id) => saved.includes(id)) : squad.length <= FULL_SIDE ? squad : [];
+  };
+  const saveDraft = (teamId: string, ids: string[]) => {
+    const next = { matchId, playing: { ...(draft.matchId === matchId ? draft.playing : {}), [teamId]: ids } };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(next));
+    setDraft(next);
+  };
+  const playingLists = useQuery({ queryKey: ["s4-live", "playing-lists"], queryFn: loadPlayingLists });
+  const lastPlaying = (teamId: string) => playingLists.data?.find((l) => l.match_id !== matchId && l.playing?.[teamId]?.length)?.playing?.[teamId];
 
   const ms = useMemo(
     () => (scoring ? matchState(balls, scoring.rules, scoring.penalties, scoring.current_innings, teamName) : null),
@@ -205,19 +237,33 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
     act.mutate(async () => {
       if (!match || !setup.tossWinner) throw new Error("Choose who won the toss");
       const battingFirst = setup.choseTo === "bat" ? setup.tossWinner : otherTeam(setup.tossWinner)!;
-      const rules: MatchRules = {
+      const base: MatchRules = {
         ...LBPL_RULES,
         overs_per_innings: setup.overs,
         max_overs_per_bowler: setup.maxOvers.trim() === "" ? null : Number(setup.maxOvers),
         min_bowlers: Number(setup.minBowlers) || 0,
         lbw_allowed: setup.lbw,
       };
+      const rules = [match.team_a_id!, match.team_b_id!].reduce((r, id) => withPlaying(r, id, tickedFor(id)), base);
       const s: Scoring = { match_id: match.id, rules, batting_first_team_id: battingFirst, current_innings: 1, striker_id: null, non_striker_id: null, bowler_id: null, penalties: {}, finished: false };
       const toss = `${teamName(setup.tossWinner)} won the toss and chose to ${setup.choseTo}`;
       await startScoring(s, toss);
       sendAlert(match.id, [match.team_a_id, match.team_b_id], startAlert(`Match ${match.match_no}: ${teamName(match.team_a_id)} vs ${teamName(match.team_b_id)}`, toss));
       refresh([], s);
       qc.invalidateQueries({ queryKey: ["s4-admin", "matches"] });
+      qc.invalidateQueries({ queryKey: ["s4-live", "playing-lists"] });
+      localStorage.removeItem(DRAFT_KEY);
+      setDraft({ matchId: "", playing: {} });
+    });
+
+  /** Playing 11 changed after the start (a wrong tick, or someone replaced). */
+  const changePlaying = (teamId: string, ids: string[]) =>
+    act.mutate(async () => {
+      if (!scoring) return;
+      refresh(balls, await savePlaying(scoring, teamId, ids));
+      qc.invalidateQueries({ queryKey: ["s4-live", "playing-lists"] });
+      qc.invalidateQueries({ queryKey: ["s4-admin", "stats", matchId] });
+      toast.success(`Playing ${ids.length} saved for ${teamName(teamId)}`);
     });
 
   const finish = () =>
@@ -268,6 +314,13 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   // ---- Setup: toss and rules
   if (!scoring) {
     const t = [match.team_a_id, match.team_b_id];
+    // Enough players for the "at least 6 bowlers" rule, or the scorer would get stuck in the last overs
+    const fewest = Math.max(2, Number(setup.minBowlers) || 0);
+    const tooFew = t.filter((id) => tickedFor(id).length < fewest);
+    const shortTeams = t.filter((id) => tickedFor(id).length < FULL_SIDE);
+    const startNote = !setup.tossWinner ? "Choose who won the toss to start."
+      : tooFew.length ? `Tick the Playing 11 for ${tooFew.map(teamName).join(" and ")} to start.`
+      : null;
     return (
       <Card className={cn(panelClass, "space-y-5")}>
         {header}
@@ -301,6 +354,10 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
             ))}
           </div>
         </div>
+        {squads.isError ? <p className="text-base text-destructive">Couldn't load the squads. Check the internet and open this page again.</p> : null}
+        {squads.isLoading ? <p className="text-base">Loading the squads…</p> : (
+          <PlayingElevenPicker teams={t.map((id) => ({ id, name: teamName(id) }))} squadOf={squadOf} ticked={Object.fromEntries(t.map((id) => [id, tickedFor(id)]))} lastUsed={lastPlaying} disabled={busy} onSave={saveDraft} />
+        )}
         <details className={groupClass}>
           <summary className="cursor-pointer text-base font-medium">Match rules (LBPL 2027 rule book)</summary>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
@@ -314,7 +371,21 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           </div>
           <label className="mt-3 flex min-h-11 items-center gap-3 text-base"><input type="checkbox" className="size-5" checked={setup.lbw} onChange={(e) => setSetup({ ...setup, lbw: e.target.checked })} /> LBW allowed</label>
         </details>
-        <Button className="h-14 w-full text-lg" disabled={busy || !setup.tossWinner} onClick={start}>Start scoring</Button>
+        <div className="space-y-2">
+          <Button className="h-14 w-full text-lg" disabled={busy || !!startNote} onClick={() => (shortTeams.length ? setConfirmShort(true) : start())}>Start scoring</Button>
+          {startNote ? <p className="text-center text-base text-s4-lilac">{startNote}</p> : null}
+        </div>
+        <Dialog open={confirmShort} onOpenChange={setConfirmShort}>
+          <DialogContent className={dialogClass}>
+            <DialogHeader><DialogTitle className="text-2xl">Start with fewer than {FULL_SIDE}?</DialogTitle></DialogHeader>
+            {shortTeams.map((id) => {
+              const n = tickedFor(id).length;
+              return <p key={id} className="text-lg"><b>{teamName(id)}</b> has {n} ticked, so they are all out at {n - 1} wickets.</p>;
+            })}
+            <Button className="h-14 w-full text-lg" onClick={() => setConfirmShort(false)}>Go back and tick more</Button>
+            <Button variant="outline" className="h-14 w-full text-lg" disabled={busy} onClick={() => { setConfirmShort(false); start(); }}>Yes, start with fewer</Button>
+          </DialogContent>
+        </Dialog>
       </Card>
     );
   }
@@ -324,14 +395,28 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
   const rules = cur.rules;
   const outIds = new Set(cur.out);
   const inIds = new Set([crease.striker_id, crease.non_striker_id].filter(Boolean) as string[]);
-  const fresh = squadOf(batting).filter((p) => !cur.battedOrder.includes(p.id) && !inIds.has(p.id));
+  const fresh = playersOf(batting).filter((p) => !cur.battedOrder.includes(p.id) && !inIds.has(p.id));
   // D1.9: a retired batter comes back only after everyone else has batted
-  const returners = squadOf(batting).filter((p) => cur.retired.includes(p.id) && !inIds.has(p.id));
+  const returners = playersOf(batting).filter((p) => cur.retired.includes(p.id) && !inIds.has(p.id));
   const canBatNext = fresh.length > 0 ? fresh : returners;
   const needBatter = !cur.ended && (!crease.striker_id || !crease.non_striker_id);
   const needBowler = !cur.ended && !needBatter && !crease.bowler_id;
   const superOver = isSuperOver(cur.innings);
   const inningsTitle = superOver ? `Super Over · ${teamName(batting)} batting` : `${cur.innings === 1 ? "1st" : "2nd"} innings · ${teamName(batting)} batting`;
+
+  // Can be changed at any time: a wrong tick, or a player who arrives late or is replaced
+  const matchTeams = [match.team_a_id, match.team_b_id];
+  const playingBox = (
+    <PlayingElevenPicker
+      teams={matchTeams.map((id) => ({ id, name: teamName(id) }))}
+      squadOf={squadOf}
+      ticked={Object.fromEntries(matchTeams.map((id) => [id, scoring.rules.playing?.[id] ?? []]))}
+      locked={tookPart(balls, crease)}
+      lastUsed={lastPlaying}
+      disabled={busy}
+      onSave={changePlaying}
+    />
+  );
 
   const scoreBox = (
     <div className="s4-admin-score rounded-2xl p-4">
@@ -398,6 +483,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           <Button variant="outline" className="h-12" disabled={busy} onClick={() => setPending({ kind: "penalty" })}>Penalty runs</Button>
         </div>
         {penaltyDialog()}
+        {playingBox}
         <Button variant="ghost" className="h-11 w-full text-destructive" onClick={reset}><RotateCcw /> Clear this match (practice reset)</Button>
       </Card>
     );
@@ -412,11 +498,11 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
         {scoreBox}
         {opening ? (
           openerStep === null ? (
-            pickList(`Opening batter on strike (${teamName(batting)})`, squadOf(batting), (id) => setOpenerStep(id))
+            pickList(`Opening batter on strike (${teamName(batting)})`, playersOf(batting), (id) => setOpenerStep(id))
           ) : (
             <>
               <p className="text-base">On strike: <b>{name(openerStep)}</b> <button type="button" className="ml-2 underline" onClick={() => setOpenerStep(null)}>change</button></p>
-              {pickList("Other opening batter (non-striker)", squadOf(batting).filter((p) => p.id !== openerStep), (id) => { setCrease({ striker_id: openerStep, non_striker_id: id }); setOpenerStep(null); })}
+              {pickList("Other opening batter (non-striker)", playersOf(batting).filter((p) => p.id !== openerStep), (id) => { setCrease({ striker_id: openerStep, non_striker_id: id }); setOpenerStep(null); })}
             </>
           )
         ) : (
@@ -431,6 +517,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           </>
         )}
         <Button variant="outline" className="h-12 w-full" disabled={busy} onClick={undo}><Undo2 /> Undo</Button>
+        {playingBox}
       </Card>
     );
   }
@@ -444,11 +531,12 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
         {scoreBox}
         {pickList(
           `Who bowls over ${Math.floor(cur.legalBalls / 6) + 1}? (${teamName(bowling)})`,
-          squadOf(bowling).map((p) => ({ ...p, full_name: done.get(p.id) ? `${p.full_name} · ${ballsToOvers(done.get(p.id))} ov` : p.full_name })),
+          playersOf(bowling).map((p) => ({ ...p, full_name: done.get(p.id) ? `${p.full_name} · ${ballsToOvers(done.get(p.id))} ov` : p.full_name })),
           (id) => setCrease({ bowler_id: id }),
           (id) => bowlerBlocked(id, cur),
         )}
         <Button variant="outline" className="h-12 w-full" disabled={busy} onClick={undo}><Undo2 /> Undo last ball</Button>
+        {playingBox}
       </Card>
     );
   }
@@ -474,7 +562,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
     </button>
   );
   const openWicket = (extra: ExtraType | null = null) => {
-    setWicket({ type: null, outId: crease.striker_id, fielderId: null, runs: 0, extra });
+    setWicket({ ...NO_WICKET, outId: crease.striker_id, extra });
     setPending({ kind: "wicket" });
   };
 
@@ -528,6 +616,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
         <Button variant="outline" className="h-12" disabled={busy} onClick={() => setPending({ kind: "retire" })}><UserMinus /> Retire batter</Button>
         <Button variant="outline" className="h-12" disabled={busy} onClick={() => setPending({ kind: "penalty" })}>Penalty runs</Button>
       </div>
+      {playingBox}
       <Button variant="ghost" className="h-11 w-full text-destructive" onClick={reset}><RotateCcw /> Clear this match (practice reset)</Button>
 
       {/* Wide / no-ball / byes: how many runs */}
@@ -569,7 +658,7 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
           <div className="grid grid-cols-2 gap-2">
             {allowedWickets({ extra: wicket.extra, freeHit: cur.freeHitNext, rules }).map((w) => (
               <button key={w} type="button" className={cn(pad, "min-h-14 text-lg", wicket.type === w ? "s4-admin-wicket text-white" : "s4-admin-key")}
-                onClick={() => setWicket({ ...wicket, type: w, outId: w === "run_out" ? wicket.outId : crease.striker_id, fielderId: w === "stumped" || w === "caught" || w === "run_out" ? wicket.fielderId : null })}>
+                onClick={() => setWicket({ ...wicket, type: w, outId: w === "run_out" ? wicket.outId : crease.striker_id, fielderId: w === "stumped" || w === "caught" || w === "run_out" ? wicket.fielderId : null, sub: w === "caught" && wicket.sub })}>
                 {WICKET_LABEL[w]}
               </button>
             ))}
@@ -597,18 +686,24 @@ export const LiveScoringAdmin = ({ teams }: { teams: S4Team[] }) => {
             <>
               <p className="text-base font-semibold">{wicket.type === "caught" ? "Caught by" : wicket.type === "stumped" ? "Wicketkeeper" : "Run out by (optional)"}</p>
               <div className="grid max-h-64 grid-cols-2 gap-2 overflow-y-auto">
-                {squadOf(bowling).map((p) => (
+                {playersOf(bowling).map((p) => (
                   <button key={p.id} type="button" className={cn("min-h-12 rounded-xl px-3 text-left text-base", wicket.fielderId === p.id ? "s4-admin-wicket text-white" : "s4-admin-key")}
-                    onClick={() => setWicket({ ...wicket, fielderId: p.id })}>
+                    onClick={() => setWicket({ ...wicket, fielderId: p.id, sub: false })}>
                     <OwnerName name={p.full_name} />{p.id === crease.bowler_id ? " (bowler)" : ""}
                   </button>
                 ))}
+                {wicket.type === "caught" ? (
+                  <button type="button" className={cn("min-h-12 rounded-xl px-3 text-left text-base", wicket.sub ? "s4-admin-wicket text-white" : "s4-admin-key")}
+                    onClick={() => setWicket({ ...wicket, fielderId: null, sub: true })}>
+                    Substitute (not in the 11)
+                  </button>
+                ) : null}
               </div>
             </>
           ) : null}
 
           <Button className="h-14 w-full bg-s4-ruby text-lg text-white hover:bg-s4-ruby/90"
-            disabled={busy || !wicket.type || !wicket.outId || ((wicket.type === "caught" || wicket.type === "stumped") && !wicket.fielderId)}
+            disabled={busy || !wicket.type || !wicket.outId || ((wicket.type === "caught" || wicket.type === "stumped") && !wicket.fielderId && !wicket.sub)}
             onClick={() => {
               const runs = wicket.type === "run_out" ? wicket.runs : 0;
               const extraFields =

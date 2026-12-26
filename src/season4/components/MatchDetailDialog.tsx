@@ -25,6 +25,7 @@ import { useMatchBalls } from "@/season4/data/useMatchBalls";
 import { useScoreUpdates } from "@/season4/data/useScoreUpdates";
 import { battingTeamFor } from "@/season4/data/liveScoringDb";
 import { chaseInfo, chaseRates, chaseSentence } from "@/season4/lib/chase";
+import { onlyPlaying } from "@/season4/lib/liveScoring";
 
 interface Player {
   id: string;
@@ -335,8 +336,13 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
   // Batting-first team on the left (and first in the scorecard)
   const bFirst = battedFirst(scorecard?.toss_text, nameA, nameB) === "b";
 
+  /** Players of a team in this match: the Playing 11 when the scorer ticked one, else the whole squad. */
+  const squadFor = (team: string) => {
+    const side = norm(team) === norm(teamA) ? { name: teamA, squad: teamASquad } : norm(team) === norm(teamB) ? { name: teamB, squad: teamBSquad } : null;
+    return side ? onlyPlaying(side.squad, scoring?.rules, teamIds[side.name]) : [];
+  };
+
   // Save full scorecard: WhatsApp text (when a phone can't share pictures) and the full scorecard picture
-  const squadFor = (team: string) => (norm(team) === norm(teamA) ? teamASquad : norm(team) === norm(teamB) ? teamBSquad : []);
   const share = (() => {
     if (!scorecard || matchNo == null || !inningsList.some((i) => i.batting.length > 0)) return null;
     const sides = [
@@ -549,7 +555,7 @@ export const MatchDetailDialog = ({ matchNo, open, onOpenChange, teamA = "TBD", 
                           <InningsView
                             innings={inn}
                             onPlayer={openPlayer}
-                            squad={norm(inn.team) === norm(teamA) ? teamASquad : norm(inn.team) === norm(teamB) ? teamBSquad : []}
+                            squad={squadFor(inn.team)}
                             finished={matchStatus === "completed"}
                             extrasDetail={extrasLine(inn)}
                           />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  LBPL_RULES, allowedWickets, ballLabel, bowlerBlocked, creaseAfter, inningsState, matchState, playerFigures,
+  LBPL_RULES, allowedWickets, ballLabel, bowlerBlocked, creaseAfter, inningsState, matchState, onlyPlaying, playerFigures, tookPart, withPlaying,
   type Ball, type Crease, type MatchRules,
 } from "./liveScoring";
 
@@ -176,5 +176,58 @@ describe("the match", () => {
     expect(so.state.rules.overs_per_innings).toBe(1);
     const figs = playerFigures(so.balls, name);
     expect(figs.find((r) => r.person_id === "a1")!.bowl_wickets).toBe(0);
+  });
+});
+
+describe("Playing 11", () => {
+  const eleven = (team: string, n = 11) => Array.from({ length: n }, (_, i) => `${team}${i + 1}`);
+
+  it("everyone in the 11 gets a row, also those who did not bat, bowl or field", () => {
+    const { balls } = play([{ runs_bat: 4 }, { is_wicket: true, wicket_type: "caught", out_player_id: "a1", fielder_id: "b2" }], open);
+    const before = playerFigures(balls, name);
+    const rows = playerFigures(balls, name, [], { [A]: eleven("a"), [B]: eleven("b") });
+    expect(before).toHaveLength(4); // a1, a2, b1, b2
+    expect(rows).toHaveLength(22);
+    expect(rows.filter((r) => r.team_id === A)).toHaveLength(11);
+    expect(rows.find((r) => r.person_id === "a11")).toMatchObject({ team_id: A, batted: false, batting_position: null, bat_runs: 0, bowl_balls: 0, catches: 0, how_out: null });
+    // Nobody's figures change
+    for (const r of before) expect(rows.find((x) => x.person_id === r.person_id)).toEqual(r);
+  });
+
+  it("a catch by a substitute counts as a wicket but gives nobody a catch or a match", () => {
+    const { balls, state } = play([{ is_wicket: true, wicket_type: "caught", out_player_id: "a1", fielder_id: null }], open);
+    const rows = playerFigures(balls, name, [], { [B]: eleven("b") });
+    expect(state.wickets).toBe(1);
+    expect(rows.find((r) => r.person_id === "a1")!.how_out).toBe("c sub b Vikas");
+    expect(rows.reduce((n, r) => n + r.catches, 0)).toBe(0);
+    expect(rows.filter((r) => r.team_id === B)).toHaveLength(11);
+  });
+
+  it("offers only the ticked players, and the whole squad when nothing was ticked", () => {
+    const squad = eleven("a", 14).map((id) => ({ id }));
+    const rules = withPlaying(LBPL_RULES, A, eleven("a"));
+    expect(onlyPlaying(squad, rules, A)).toHaveLength(11);
+    expect(onlyPlaying(squad, rules, B)).toHaveLength(14);
+    expect(onlyPlaying(squad, LBPL_RULES, A)).toHaveLength(14);
+    expect(onlyPlaying(squad, undefined, A)).toHaveLength(14);
+  });
+
+  it("a team with 10 players is all out at 9 wickets; the full team still at 10", () => {
+    const rules = withPlaying(withPlaying(LBPL_RULES, A, eleven("a", 10)), B, eleven("b"));
+    const wicketsBy = (batting: string, bowling: string, n: number) =>
+      inningsState(
+        Array.from({ length: n }, (_, i): Ball => ({
+          innings: 1, seq: i + 1, batting_team_id: batting, bowling_team_id: bowling, striker_id: `x${i}`, non_striker_id: "y", bowler_id: "z",
+          runs_bat: 0, runs_extra: 0, penalty: 0, extra_type: null, is_wicket: true, wicket_type: "bowled", out_player_id: `x${i}`, fielder_id: null, free_hit: false,
+        })), 1, rules).ended;
+    expect(wicketsBy(A, B, 8)).toBeNull();
+    expect(wicketsBy(A, B, 9)).toBe("all_out");
+    expect(wicketsBy(B, A, 9)).toBeNull();
+    expect(wicketsBy(B, A, 10)).toBe("all_out");
+  });
+
+  it("knows who has taken part, so they can't be unticked", () => {
+    const { balls } = play([{ is_wicket: true, wicket_type: "caught", out_player_id: "a1", fielder_id: "b2" }], open);
+    expect([...tookPart(balls, { striker_id: "a3", non_striker_id: "a2", bowler_id: null })].sort()).toEqual(["a1", "a2", "a3", "b1", "b2"]);
   });
 });

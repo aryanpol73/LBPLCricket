@@ -32,6 +32,13 @@ export interface MatchRules {
   players_per_side: number;
   /** false = the last batter can't bat alone, so the innings ends one wicket early */
   last_man_bats: boolean;
+  /**
+   * The Playing 11 the scorer ticked, team id → person ids. Kept with the match's rules, so it
+   * needs no database change. Missing for a match started without one: the whole squad then counts.
+   */
+  playing?: Record<string, string[]>;
+  /** How many each team ticked. Pages that only need the numbers read this and skip the long lists. */
+  side_sizes?: Record<string, number>;
 }
 
 /**
@@ -54,9 +61,15 @@ export const LBPL_RULES: MatchRules = {
 
 export const isSuperOver = (innings: number) => innings > 2;
 
-/** Super Over (international rules): one over, the innings ends at 2 wickets. */
-export const rulesFor = (innings: number, rules: MatchRules): MatchRules =>
-  isSuperOver(innings) ? { ...rules, overs_per_innings: 1, max_overs_per_bowler: 1, min_bowlers: 0, players_per_side: 3, last_man_bats: false } : rules;
+/**
+ * Super Over (international rules): one over, the innings ends at 2 wickets.
+ * A team that turned up short is all out earlier: with 10 players the innings ends at 9 wickets.
+ */
+export const rulesFor = (innings: number, rules: MatchRules, battingTeamId?: string | null): MatchRules => {
+  if (isSuperOver(innings)) return { ...rules, overs_per_innings: 1, max_overs_per_bowler: 1, min_bowlers: 0, players_per_side: 3, last_man_bats: false };
+  const side = battingTeamId ? rules.side_sizes?.[battingTeamId] : undefined;
+  return side && side < rules.players_per_side ? { ...rules, players_per_side: side } : rules;
+};
 
 export interface Ball {
   id?: string;
@@ -161,8 +174,8 @@ export const inningsState = (
   matchRules: MatchRules,
   opts: { target?: number | null; penaltyRuns?: number } = {},
 ): InningsState => {
-  const rules = rulesFor(innings, matchRules);
   const balls = allBalls.filter((b) => b.innings === innings).sort((x, y) => x.seq - y.seq);
+  const rules = rulesFor(innings, matchRules, balls[0]?.batting_team_id);
   const penaltyRuns = opts.penaltyRuns ?? 0;
   let runs = penaltyRuns, wickets = 0, legalBalls = 0;
   const extras = { wides: 0, noballs: 0, byes: 0, legbyes: 0, total: 0 };
@@ -312,24 +325,50 @@ export const howOutText = (b: Ball, name: (id: string | null) => string) => {
 
 type Row = Omit<StatRow, "match_id">;
 
+/** Played in the match without batting, bowling or taking a catch: counts as a match, all figures 0. */
+export const blankFigures = (person_id: string, team_id: string): Row => ({
+  person_id, team_id, batted: false, batting_position: null, bat_runs: 0, bat_balls: 0, bat_fours: 0, bat_sixes: 0,
+  is_out: false, how_out: null, bowling_position: null, bowl_balls: 0, bowl_maidens: 0, bowl_runs: 0, bowl_wickets: 0,
+  catches: 0, stumpings: 0, run_outs: 0,
+});
+
+/** The rules with one team's Playing 11 set. */
+export const withPlaying = (rules: MatchRules, teamId: string, ids: string[]): MatchRules => ({
+  ...rules,
+  playing: { ...rules.playing, [teamId]: ids },
+  side_sizes: { ...rules.side_sizes, [teamId]: ids.length },
+});
+
+/** The squad members who play in this match. The whole squad when no Playing 11 was ticked. */
+export const onlyPlaying = <T extends { id: string }>(squad: T[], rules: MatchRules | null | undefined, teamId: string | null | undefined): T[] => {
+  const ids = teamId ? rules?.playing?.[teamId] : undefined;
+  return ids?.length ? squad.filter((p) => ids.includes(p.id)) : squad;
+};
+
+/** Everyone who has batted, bowled or fielded a dismissal so far, so they can't be left out of the Playing 11. */
+export const tookPart = (balls: Ball[], crease?: Crease): Set<string> =>
+  new Set(
+    [
+      ...balls.flatMap((b) => [b.striker_id, b.non_striker_id, b.bowler_id, b.out_player_id, b.fielder_id]),
+      ...(crease ? [crease.striker_id, crease.non_striker_id, crease.bowler_id] : []),
+    ].filter((id): id is string => !!id),
+  );
+
 /**
  * Each player's figures for the match (innings 1 and 2 only: Super Over runs and wickets
  * don't count in player stats, as in international cricket).
  * atCrease: batters who are in but haven't faced yet (they still show as "batted, 0*").
+ * playing: each team's Playing 11, so all of them get the match counted.
  */
 export const playerFigures = (
   allBalls: Ball[],
   name: (id: string | null) => string,
   atCrease: { innings: number; person_id: string; team_id: string }[] = [],
+  playing: Record<string, string[]> = {},
 ): Row[] => {
   const rows = new Map<string, Row>();
-  const blank = (person_id: string, team_id: string): Row => ({
-    person_id, team_id, batted: false, batting_position: null, bat_runs: 0, bat_balls: 0, bat_fours: 0, bat_sixes: 0,
-    is_out: false, how_out: null, bowling_position: null, bowl_balls: 0, bowl_maidens: 0, bowl_runs: 0, bowl_wickets: 0,
-    catches: 0, stumpings: 0, run_outs: 0,
-  });
   const row = (id: string, team: string) => {
-    if (!rows.has(id)) rows.set(id, blank(id, team));
+    if (!rows.has(id)) rows.set(id, blankFigures(id, team));
     return rows.get(id)!;
   };
   const balls = allBalls.filter((b) => !isSuperOver(b.innings)).sort((x, y) => x.innings - y.innings || x.seq - y.seq);
@@ -399,6 +438,7 @@ export const playerFigures = (
   for (const o of overs.values()) if (!o.mixed && o.legal === 6 && o.runs === 0) rows.get(o.bowler)!.bowl_maidens += 1;
 
   for (const c of atCrease) if (!isSuperOver(c.innings)) comeIn(c.innings, c.person_id, c.team_id);
+  for (const [team, ids] of Object.entries(playing)) for (const id of ids) row(id, team);
 
   return [...rows.values()];
 };
