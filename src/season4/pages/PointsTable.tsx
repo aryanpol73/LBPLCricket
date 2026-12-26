@@ -7,14 +7,7 @@ import { TeamLogo } from "@/season4/components/s4/TeamLogo";
 import { AuroraHeader, auroraSwitchList, auroraSwitchTrigger } from "@/season4/components/s4/AuroraHeader";
 import { cn } from "@/lib/utils";
 import { useStandings } from "@/season4/data/useStandings";
-import type { Result } from "@/season4/lib/standings";
-
-/**
- * How many teams from each group go through, per round.
- * Season 4 (same as Season 3): top 2 per group after Round 1, the group winner after Round 2.
- */
-const QUALIFY_PER_GROUP: Record<number, number> = { 1: 2, 2: 1 };
-const DEFAULT_QUALIFY = 2;
+import { TABLE_STAGES, tableName, type Result } from "@/season4/lib/standings";
 
 interface Row {
   teamId: string;
@@ -51,23 +44,20 @@ const PointsTable = () => {
     const name = (id: string) => teamById.get(id)?.name || "TBD";
     return standings.map((r) => ({
       round: r.round,
-      groups: r.groups.map((g) => ({
-        name: g.name,
-        rows: g.rows.map(
-          (s): Row => ({
-            teamId: s.teamId,
-            name: name(s.teamId),
-            logo: teamById.get(s.teamId)?.logo_url ?? null,
-            p: s.p,
-            w: s.w,
-            l: s.l,
-            t: s.t,
-            pts: s.pts,
-            nrr: s.nrr,
-            results: s.results.map((x) => ({ result: x.result, opponent: name(x.opponentId), matchNo: x.matchNo })),
-          }),
-        ),
-      })),
+      rows: r.rows.map(
+        (s): Row => ({
+          teamId: s.teamId,
+          name: name(s.teamId),
+          logo: teamById.get(s.teamId)?.logo_url ?? null,
+          p: s.p,
+          w: s.w,
+          l: s.l,
+          t: s.t,
+          pts: s.pts,
+          nrr: s.nrr,
+          results: s.results.map((x) => ({ result: x.result, opponent: name(x.opponentId), matchNo: x.matchNo })),
+        }),
+      ),
     }));
   }, [standings, teams]);
 
@@ -84,7 +74,7 @@ const PointsTable = () => {
             <TabsList className={auroraSwitchList}>
               {rounds.map((r) => (
                 <TabsTrigger key={r.round} value={String(r.round)} className={auroraSwitchTrigger}>
-                  Round {r.round}
+                  {tableName(r.round)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -106,7 +96,7 @@ const PointsTable = () => {
         ) : (
           (() => {
             const current = rounds.find((r) => String(r.round) === (round ?? String(latestRound))) ?? rounds[0];
-            return <RoundGroups key={current.round} round={current.round} groups={current.groups} />;
+            return <StageTable key={current.round} round={current.round} rows={current.rows} />;
           })()
         )}
 
@@ -132,142 +122,122 @@ const PointsTable = () => {
   );
 };
 
-const RoundGroups = ({ round, groups }: { round: number; groups: { name: string; rows: Row[] }[] }) => {
-  const qualify = QUALIFY_PER_GROUP[round] ?? DEFAULT_QUALIFY;
-
-  return (
-    <Tabs defaultValue={groups[0]?.name}>
-      {groups.length > 1 && (
-        // One row of chips; scrolls sideways when there are many groups
-        <TabsList className="-mx-4 mb-3 flex h-auto w-[calc(100%+2rem)] justify-start gap-2 overflow-x-auto rounded-none border-0 bg-transparent px-4 py-1 [scrollbar-width:none] md:mx-0 md:w-full md:px-0">
-          {groups.map((g) => (
-            <TabsTrigger
-              key={g.name}
-              value={g.name}
-              className="min-h-[44px] shrink-0 rounded-full border border-s4-violet/35 bg-s4-violet/15 px-5 text-base font-bold text-s4-lilac data-[state=active]:border-white data-[state=active]:bg-white data-[state=active]:text-[#0D0B2A] data-[state=active]:shadow-none"
-            >
-              Group {g.name}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      )}
-
-      {groups.map((g) => (
-        <TabsContent key={g.name} value={g.name} className="mt-0">
-          <GroupTable rows={g.rows} qualify={qualify} />
-        </TabsContent>
-      ))}
-    </Tabs>
-  );
-};
-
 const COLS =
   "grid grid-cols-[1.25rem_2rem_minmax(0,1fr)_1.25rem_1.25rem_1.75rem_auto] md:grid-cols-[2rem_2.5rem_minmax(0,1fr)_2.5rem_2.5rem_2.5rem_2.5rem_4rem_3rem_auto] items-center gap-x-1.5 md:gap-x-2";
 
-const GroupTable = ({ rows, qualify }: { rows: Row[]; qualify: number }) => {
+/** One combined table for the whole stage, with a line under the last team that goes through. */
+const StageTable = ({ round, rows }: { round: number; rows: Row[] }) => {
   const [open, setOpen] = useState<string | null>(null);
+  const stage = TABLE_STAGES[round];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#131038]">
-      {/* Gradient heading row */}
-      <div
-        className={cn(COLS, "px-3 py-2.5 text-sm font-bold text-white md:px-4")}
-        style={{ background: "linear-gradient(110deg, rgba(45,85,255,0.45), rgba(138,63,224,0.45), rgba(224,35,78,0.45))" }}
-        aria-hidden="true"
-      >
-        <span className="text-center">#</span>
-        <span className="col-span-2">Team</span>
-        <span className="text-center">P</span>
-        <span className="text-center">W</span>
-        <span className="hidden text-center md:block">L</span>
-        <span className="hidden text-center md:block">T</span>
-        <span className="hidden text-center md:block">NRR</span>
-        <span className="text-center">Pts</span>
-        <span className="text-right md:pr-7">Form</span>
-      </div>
+    <>
+      {stage && (
+        <p className="mb-3 text-base text-s4-lilac">
+          <strong className="font-bold text-white">{stage.name}</strong> · {stage.note}
+        </p>
+      )}
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#131038]">
+        {/* Gradient heading row */}
+        <div
+          className={cn(COLS, "px-3 py-2.5 text-sm font-bold text-white md:px-4")}
+          style={{ background: "linear-gradient(110deg, rgba(45,85,255,0.45), rgba(138,63,224,0.45), rgba(224,35,78,0.45))" }}
+          aria-hidden="true"
+        >
+          <span className="text-center">#</span>
+          <span className="col-span-2">Team</span>
+          <span className="text-center">P</span>
+          <span className="text-center">W</span>
+          <span className="hidden text-center md:block">L</span>
+          <span className="hidden text-center md:block">T</span>
+          <span className="hidden text-center md:block">NRR</span>
+          <span className="text-center">Pts</span>
+          <span className="text-right md:pr-7">Form</span>
+        </div>
 
-      <ol>
-        {rows.map((row, i) => {
-          const rank = i + 1;
-          const expanded = open === row.teamId;
-          const showLine = rank === qualify && rows.length > qualify;
-          return (
-            <Fragment key={row.teamId}>
-              <li className="border-t border-white/10 first:border-t-0">
-                <button
-                  type="button"
-                  onClick={() => setOpen(expanded ? null : row.teamId)}
-                  aria-expanded={expanded}
-                  aria-label={`${rank}. ${row.name}: played ${row.p}, won ${row.w}, ${row.pts} points. ${expanded ? "Hide" : "Show"} details`}
-                  className={cn(
-                    "w-full px-3 py-3 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-s4-lilac md:px-4",
-                    rank === 1 && "bg-s4-gold/[0.07] shadow-[inset_4px_0_0_hsl(var(--s4-gold))]",
-                  )}
-                >
-                  <div className={COLS}>
-                    <span className={cn("text-center font-score text-lg font-bold", rank === 1 ? "text-s4-gold" : "text-white")}>
-                      {rank}
-                    </span>
-                    <TeamLogo name={row.name} src={row.logo} size={32} />
-                    <span className="line-clamp-2 text-[15px] font-bold leading-tight tracking-tight text-white md:text-lg md:tracking-normal">
-                      {row.name}
-                    </span>
-                    <span className="text-center font-score text-lg text-white/85">{row.p}</span>
-                    <span className="text-center font-score text-lg font-semibold text-s4-mint">{row.w}</span>
-                    <span className="hidden text-center font-score text-lg font-semibold text-s4-coral md:block">{row.l}</span>
-                    <span className="hidden text-center font-score text-lg text-white/85 md:block">{row.t}</span>
-                    <span className="hidden text-center font-score text-base text-white/85 md:block">{formatNrr(row.nrr)}</span>
-                    <span className="text-center font-score text-2xl font-bold text-white">{row.pts}</span>
-                    <span className="flex items-center justify-end gap-1">
-                      {row.results.slice(-3).map((r, k, arr) => (
-                        // Phones show the last 2 results; wider screens the last 3
-                        <FormPill key={k} result={r.result} className={k < arr.length - 2 ? "hidden md:inline-flex" : undefined} />
-                      ))}
-                      <ChevronDown
-                        size={18}
-                        aria-hidden="true"
-                        className={cn("ml-1 hidden text-s4-lilac transition-transform md:block", expanded && "rotate-180")}
-                      />
-                    </span>
-                  </div>
-
-                  {expanded && (
-                    <div className="mt-3 rounded-xl bg-white/[0.04] p-3">
-                      <dl className="mb-3 grid grid-cols-3 gap-2 text-center md:hidden">
-                        <Stat label="Lost" value={row.l} />
-                        <Stat label="Tied" value={row.t} />
-                        <Stat label="Net run rate" value={formatNrr(row.nrr)} />
-                      </dl>
-                      {row.results.length > 0 ? (
-                        <ul className="space-y-1.5">
-                          {row.results.map((r, k) => (
-                            <li key={k} className="flex items-center gap-2 text-base text-white/90">
-                              <FormPill result={r.result} />
-                              <span className="truncate">
-                                {r.result === "W" ? "Beat" : r.result === "L" ? "Lost to" : "Tied with"} {r.opponent}
-                              </span>
-                              {r.matchNo && <span className="ml-auto shrink-0 text-sm text-s4-lilac">Match {r.matchNo}</span>}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="text-base text-s4-lilac">No results yet</p>
-                      )}
+        <ol>
+          {rows.map((row, i) => {
+            const rank = i + 1;
+            const expanded = open === row.teamId;
+            const showLine = !!stage && rank === stage.qualify && rows.length > stage.qualify;
+            return (
+              <Fragment key={row.teamId}>
+                <li className="border-t border-white/10 first:border-t-0">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(expanded ? null : row.teamId)}
+                    aria-expanded={expanded}
+                    aria-label={`${rank}. ${row.name}: played ${row.p}, won ${row.w}, ${row.pts} points. ${expanded ? "Hide" : "Show"} details`}
+                    className={cn(
+                      "w-full px-3 py-3 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-s4-lilac md:px-4",
+                      rank === 1 && "bg-s4-gold/[0.07] shadow-[inset_4px_0_0_hsl(var(--s4-gold))]",
+                    )}
+                  >
+                    <div className={COLS}>
+                      <span className={cn("text-center font-score text-lg font-bold", rank === 1 ? "text-s4-gold" : "text-white")}>
+                        {rank}
+                      </span>
+                      <TeamLogo name={row.name} src={row.logo} size={32} />
+                      <span className="line-clamp-2 text-[15px] font-bold leading-tight tracking-tight text-white md:text-lg md:tracking-normal">
+                        {row.name}
+                      </span>
+                      <span className="text-center font-score text-lg text-white/85">{row.p}</span>
+                      <span className="text-center font-score text-lg font-semibold text-s4-mint">{row.w}</span>
+                      <span className="hidden text-center font-score text-lg font-semibold text-s4-coral md:block">{row.l}</span>
+                      <span className="hidden text-center font-score text-lg text-white/85 md:block">{row.t}</span>
+                      <span className="hidden text-center font-score text-base text-white/85 md:block">{formatNrr(row.nrr)}</span>
+                      <span className="text-center font-score text-2xl font-bold text-white">{row.pts}</span>
+                      <span className="flex items-center justify-end gap-1">
+                        {row.results.slice(-3).map((r, k, arr) => (
+                          // Phones show the last 2 results; wider screens the last 3
+                          <FormPill key={k} result={r.result} className={k < arr.length - 2 ? "hidden md:inline-flex" : undefined} />
+                        ))}
+                        <ChevronDown
+                          size={18}
+                          aria-hidden="true"
+                          className={cn("ml-1 hidden text-s4-lilac transition-transform md:block", expanded && "rotate-180")}
+                        />
+                      </span>
                     </div>
-                  )}
-                </button>
-              </li>
 
-              {showLine && (
-                <li className="border-t border-white/10 bg-s4-mint/10 px-4 py-1.5 text-sm font-bold text-s4-mint">
-                  ↑ {qualify === 1 ? "Top team qualifies" : `Top ${qualify} qualify`}
+                    {expanded && (
+                      <div className="mt-3 rounded-xl bg-white/[0.04] p-3">
+                        <dl className="mb-3 grid grid-cols-3 gap-2 text-center md:hidden">
+                          <Stat label="Lost" value={row.l} />
+                          <Stat label="Tied" value={row.t} />
+                          <Stat label="Net run rate" value={formatNrr(row.nrr)} />
+                        </dl>
+                        {row.results.length > 0 ? (
+                          <ul className="space-y-1.5">
+                            {row.results.map((r, k) => (
+                              <li key={k} className="flex items-center gap-2 text-base text-white/90">
+                                <FormPill result={r.result} />
+                                <span className="truncate">
+                                  {r.result === "W" ? "Beat" : r.result === "L" ? "Lost to" : "Tied with"} {r.opponent}
+                                </span>
+                                {r.matchNo && <span className="ml-auto shrink-0 text-sm text-s4-lilac">Match {r.matchNo}</span>}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-base text-s4-lilac">No results yet</p>
+                        )}
+                      </div>
+                    )}
+                  </button>
                 </li>
-              )}
-            </Fragment>
-          );
-        })}
-      </ol>
-    </div>
+
+                {showLine && (
+                  <li className="border-t border-white/10 bg-s4-mint/10 px-4 py-1.5 text-sm font-bold text-s4-mint">
+                    ↑ Top {stage.qualify} qualify for {stage.next}
+                  </li>
+                )}
+              </Fragment>
+            );
+          })}
+        </ol>
+      </div>
+    </>
   );
 };
 

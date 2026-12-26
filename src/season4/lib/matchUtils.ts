@@ -46,17 +46,17 @@ export const getMatchTime = (matchNo: number): string => {
   return times[matchNo] || "TBD";
 };
 
-// Get match phase label
-export const getMatchPhase = (matchNo: number): string => {
-  if (matchNo >= 1 && matchNo <= 18) return "League Stage";
-  if (matchNo >= 19 && matchNo <= 30) return "Round 2";
+// Get match phase label. Both seasons number their stages the same way, but Season 4 has its own names
+export const getMatchPhase = (matchNo: number, season: 3 | 4 = 4): string => {
+  if (matchNo >= 1 && matchNo <= 18) return season === 3 ? "League Stage" : "Stage 1";
+  if (matchNo >= 19 && matchNo <= 30) return season === 3 ? "Round 2" : "Super 12";
   if (matchNo >= 31 && matchNo <= 32) return "Semi Final";
   if (matchNo === 33) return "Grand Final";
   return "";
 };
 
 // Stage colours, kept from Season 3 (the user wants these on every match card):
-// League = blue · Round 2 = purple · Semi Finals = orange · Grand Final = gold (dark text)
+// Stage 1 = blue · Super 12 = purple · Semi Finals = orange · Grand Final = gold (dark text)
 
 // Get background color style based on match number (Matches page, MatchesSection)
 export const getMatchStyle = (matchNo: number): React.CSSProperties => {

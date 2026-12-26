@@ -1,9 +1,9 @@
 /**
- * Season 4 points table, worked out from the finished league matches.
+ * Season 4 points tables, worked out from the finished Stage 1 and Super 12 matches.
  *
- * - Groups come from the fixtures: the teams that play each other in a round form a group.
- *   The fixture's group name is used when the admin typed one; otherwise groups are lettered
- *   A, B, C… in match order.
+ * - Official format: groups only decide who plays whom. Each stage has ONE combined table:
+ *   18 teams in Stage 1 (top 12 go through), then a new table of 12 in the Super 12 (top 4).
+ *   Teams are ranked by points, then net run rate.
  * - Win 2, loss 0. A tie is settled by a Super Over, so a finished match normally has a winner;
  *   a finished match with no winner (abandoned) gives each team 1.
  * - Net run rate = runs scored ÷ overs faced − runs given ÷ overs bowled. A team that is all out
@@ -23,7 +23,6 @@ export interface StandingsMatch {
   winner_id: string | null;
   round_no: number | null;
   match_phase?: string | null;
-  group_name?: string | null;
   team_a_runs?: number | null;
   team_a_wickets?: number | null;
   team_a_balls?: number | null;
@@ -43,7 +42,6 @@ export interface MatchFormat {
 export interface PointsOverride {
   team_id: string;
   round: number | null;
-  group_name?: string | null;
   matches_played: number | null;
   wins: number | null;
   losses: number | null;
@@ -67,15 +65,20 @@ export interface StandingRow {
   results: { result: Result; opponentId: string; matchNo: number | null }[];
 }
 
-export interface StandingsGroup {
-  name: string;
+export interface StandingsRound {
+  /** 1 = Stage 1, 2 = Super 12 (see TABLE_STAGES) */
+  round: number;
+  /** Every team of the stage, best first */
   rows: StandingRow[];
 }
 
-export interface StandingsRound {
-  round: number;
-  groups: StandingsGroup[];
-}
+/** The two stages with a points table: their names, how many teams go through, and to what. */
+export const TABLE_STAGES: Record<number, { name: string; note: string; qualify: number; next: string }> = {
+  1: { name: "Stage 1", note: "All teams in one table", qualify: 12, next: "the Super 12" },
+  2: { name: "Super 12", note: "A new table, points start from zero", qualify: 4, next: "the semi-finals" },
+};
+
+export const tableName = (round: number) => TABLE_STAGES[round]?.name ?? `Round ${round}`;
 
 export const DEFAULT_FORMAT: MatchFormat = { overs: 10, allOutWickets: 10 };
 
@@ -98,50 +101,6 @@ export const netRunRate = (runsFor: number, ballsFaced: number, runsAgainst: num
   const forRate = ballsFaced > 0 ? (runsFor * 6) / ballsFaced : 0;
   const againstRate = ballsBowled > 0 ? (runsAgainst * 6) / ballsBowled : 0;
   return Math.round((forRate - againstRate) * 1000) / 1000;
-};
-
-/** Teams that played each other in one round, as groups, in match order. */
-const groupsOfRound = (matches: StandingsMatch[]) => {
-  const parent = new Map<string, string>();
-  const find = (x: string): string => {
-    const p = parent.get(x) ?? x;
-    if (p === x) return x;
-    const root = find(p);
-    parent.set(x, root);
-    return root;
-  };
-  const union = (a: string, b: string) => {
-    if (!parent.has(a)) parent.set(a, a);
-    if (!parent.has(b)) parent.set(b, b);
-    const ra = find(a);
-    const rb = find(b);
-    if (ra !== rb) parent.set(rb, ra);
-  };
-  const sorted = [...matches].sort((a, b) => (a.match_no ?? 0) - (b.match_no ?? 0));
-  for (const m of sorted) if (m.team_a_id && m.team_b_id) union(m.team_a_id, m.team_b_id);
-
-  // root -> { teams in first-seen order, typed group name if any, first match number }
-  const groups = new Map<string, { teams: string[]; typed: string | null; first: number }>();
-  for (const m of sorted) {
-    if (!m.team_a_id || !m.team_b_id) continue;
-    const root = find(m.team_a_id);
-    const g = groups.get(root) ?? { teams: [], typed: null, first: m.match_no ?? 0 };
-    for (const t of [m.team_a_id, m.team_b_id]) if (!g.teams.includes(t)) g.teams.push(t);
-    if (!g.typed && m.group_name?.trim()) g.typed = m.group_name.trim();
-    groups.set(root, g);
-  }
-
-  const list = [...groups.values()].sort((a, b) => a.first - b.first);
-  const used = new Set(list.map((g) => g.typed).filter(Boolean) as string[]);
-  let letter = 0;
-  const nextLetter = () => {
-    let name: string;
-    do name = String.fromCharCode(65 + letter++);
-    while (used.has(name));
-    used.add(name);
-    return name;
-  };
-  return list.map((g) => ({ name: g.typed ?? nextLetter(), teams: g.teams }));
 };
 
 const blankRow = (teamId: string): StandingRow => ({
@@ -223,22 +182,9 @@ export const computeStandings = (
         r.nrr = o.net_run_rate ?? r.nrr;
       }
 
-      const groups = groupsOfRound(roundMatches).map((g) => ({
-        name: g.name,
-        rows: sortRows(g.teams.map((id) => row(id))),
-      }));
-      // A corrected team that has no fixture in this round yet: show it under its typed group
-      const placed = new Set(groups.flatMap((g) => g.rows.map((r) => r.teamId)));
-      for (const o of overrides.filter((o) => (o.round ?? 1) === round && !placed.has(o.team_id))) {
-        const name = o.group_name?.trim() || "A";
-        let g = groups.find((x) => x.name === name);
-        if (!g) groups.push((g = { name, rows: [] }));
-        g.rows = sortRows([...g.rows, row(o.team_id)]);
-      }
-      groups.sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true }));
-      return { round, groups };
+      return { round, rows: sortRows([...rows.values()]) };
     })
-    .filter((r) => r.groups.length > 0);
+    .filter((r) => r.rows.length > 0);
 };
 
 /** The parts of a match's live-scoring rules that the points table needs. */

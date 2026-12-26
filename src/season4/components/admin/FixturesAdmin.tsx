@@ -100,7 +100,7 @@ export const FixturesAdmin = ({ teams }: { teams: S4Team[] }) => {
               </Field>
               <Field label="Start time (India time)" htmlFor="fx-when"><input id="fx-when" type="datetime-local" className={fieldClass} value={form.when} onChange={set("when")} /></Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Group" htmlFor="fx-group"><input id="fx-group" className={fieldClass} value={form.group_name} onChange={set("group_name")} placeholder="e.g. A" /></Field>
+                <Field label="Group" htmlFor="fx-group"><input id="fx-group" className={fieldClass} value={form.group_name} onChange={set("group_name")} placeholder="A–F, or 1–4" /></Field>
                 <Field label="Status" htmlFor="fx-status">
                   <select id="fx-status" className={fieldClass} value={form.status} onChange={set("status")}>
                     <option value="upcoming">Upcoming</option>

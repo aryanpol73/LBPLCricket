@@ -12,6 +12,7 @@ import { MatchResultsTable } from "@/season4/components/MatchResultsTable";
 import { StatsPreview } from "@/season4/components/StatsPreview";
 import { useEffect, useMemo, useState } from "react";
 import { useStandings } from "@/season4/data/useStandings";
+import { tableName } from "@/season4/lib/standings";
 import { useLocation, Link } from "react-router-dom";
 import { supabase } from "@/season4/data/client";
 import { Card } from "@/season4/components/ui/card";
@@ -23,16 +24,17 @@ import { SEASON } from "@/season4/config/season";
 import { SeasonPicker } from "@/season4/components/s4/SeasonSwitch";
 
 interface PointsTableEntry {
-  id: string;
   team_id: string;
   team_name: string | null;
-  group_name: string | null;
-  matches_played: number | null;
-  wins: number | null;
-  losses: number | null;
-  net_run_rate: number | null;
-  points: number | null;
+  matches_played: number;
+  wins: number;
+  losses: number;
+  net_run_rate: number;
+  points: number;
 }
+
+/** Home points table columns. Team names wrap in full: two teams start with "Malkapur", two with "Nagpur". */
+const PREVIEW_COLS = "grid grid-cols-[1.25rem_minmax(0,1fr)_1.5rem_1.5rem_1.5rem_2.75rem_1.75rem] items-center gap-x-2 md:grid-cols-[2.5rem_minmax(0,1fr)_3rem_3rem_3rem_4rem_3rem]";
 
 const Index = () => {
   const location = useLocation();
@@ -43,21 +45,16 @@ const Index = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [showAllTeams, setShowAllTeams] = useState(false);
   const [cricherosStatsUrl, setCricherosStatsUrl] = useState<string>('');
-  // Points table preview: the first two groups of the latest round, worked out from the matches
-  const { rounds: standings, teams: standingTeams } = useStandings();
-  const previewGroups = useMemo(() => {
-    const groups = standings[standings.length - 1]?.groups ?? [];
+  // Points table preview: the top of the latest stage's table, worked out from the matches
+  const { rounds: standings, teams: standingTeams, loading: standingsLoading } = useStandings();
+  const latestTable = standings[standings.length - 1];
+  const previewRows = useMemo(() => {
     const nameOf = (id: string) => standingTeams.find((t) => t.id === id)?.name ?? null;
-    return groups.slice(0, 2).map((g) => ({
-      name: g.name,
-      rows: g.rows.slice(0, 3).map((r): PointsTableEntry => ({
-        id: r.teamId, team_id: r.teamId, team_name: nameOf(r.teamId), group_name: g.name,
-        matches_played: r.p, wins: r.w, losses: r.l, net_run_rate: r.nrr, points: r.pts,
-      })),
+    return (latestTable?.rows ?? []).slice(0, 6).map((r): PointsTableEntry => ({
+      team_id: r.teamId, team_name: nameOf(r.teamId),
+      matches_played: r.p, wins: r.w, losses: r.l, net_run_rate: r.nrr, points: r.pts,
     }));
-  }, [standings, standingTeams]);
-  const groupATeams = previewGroups[0]?.rows ?? [];
-  const groupBTeams = previewGroups[1]?.rows ?? [];
+  }, [latestTable, standingTeams]);
   const {
     count: teamsCount,
     startCounting: startTeamsCount
@@ -247,66 +244,45 @@ const Index = () => {
         </div>
 
         {/* Preview of Points Table */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          {/* Group A Preview */}
-          <Card className="overflow-hidden">
-            <div className="bg-gradient-to-r from-s4-royal to-s4-violet px-4 py-3">
-              <h3 className="text-lg font-bold text-white">Group {previewGroups[0]?.name ?? "A"}</h3>
-            </div>
-            <div className="grid grid-cols-8 gap-1 px-4 py-2 text-xs text-muted-foreground border-b border-border">
-              <div>Rank</div>
-              <div className="col-span-2">Team</div>
-              <div className="text-center">P</div>
-              <div className="text-center">W</div>
-              <div className="text-center">L</div>
-              <div className="text-center">NRR</div>
-              <div className="text-center">Pts</div>
-            </div>
-            {groupATeams.map((team, index) => (
-              <div key={team.id} className="grid grid-cols-8 gap-1 px-4 py-3 text-sm border-b border-border/60 last:border-b-0 transition-colors hover:bg-s4-raised/60">
-                <div className={`font-score font-semibold ${index === 0 ? "text-s4-gold" : "text-white"}`}>{index + 1}</div>
-                <div className="col-span-2 text-white font-medium truncate">{team.team_name || 'TBD'}</div>
-                <div className="text-center text-white">{team.matches_played ?? 0}</div>
-                <div className="text-center text-s4-mint font-semibold">{team.wins ?? 0}</div>
-                <div className="text-center text-s4-coral font-semibold">{team.losses ?? 0}</div>
-                <div className="text-center text-white">{(team.net_run_rate ?? 0).toFixed(2)}</div>
-                <div className="text-center">
-                  <span className="inline-flex items-center justify-center font-score w-7 h-7 bg-primary text-white text-xs font-bold rounded-full">{team.points ?? 0}</span>
-                </div>
+        <Card className="mx-auto mb-8 max-w-3xl overflow-hidden">
+          {latestTable ? (
+            <>
+              <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-s4-royal to-s4-violet px-4 py-3">
+                <h3 className="text-lg font-bold text-white">{tableName(latestTable.round)}</h3>
+                {latestTable.rows.length > previewRows.length && (
+                  <span className="text-sm font-semibold text-white/85">Top {previewRows.length} of {latestTable.rows.length}</span>
+                )}
               </div>
-            ))}
-          </Card>
+              <div className={`${PREVIEW_COLS} px-4 py-2 text-xs text-muted-foreground border-b border-border`}>
+                <div>#</div>
+                <div>Team</div>
+                <div className="text-center">P</div>
+                <div className="text-center">W</div>
+                <div className="text-center">L</div>
+                <div className="text-center">NRR</div>
+                <div className="text-center">Pts</div>
+              </div>
+              {previewRows.map((team, index) => (
+                <div key={team.team_id} className={`${PREVIEW_COLS} px-4 py-3 text-sm border-b border-border/60 last:border-b-0 transition-colors hover:bg-s4-raised/60`}>
+                  <div className={`font-score font-semibold ${index === 0 ? "text-s4-gold" : "text-white"}`}>{index + 1}</div>
+                  <div className="text-white font-medium leading-snug">{team.team_name || 'TBD'}</div>
+                  <div className="text-center text-white">{team.matches_played}</div>
+                  <div className="text-center text-s4-mint font-semibold">{team.wins}</div>
+                  <div className="text-center text-s4-coral font-semibold">{team.losses}</div>
+                  <div className="text-center text-white">{team.net_run_rate.toFixed(2)}</div>
+                  <div className="text-center">
+                    <span className="inline-flex items-center justify-center font-score w-7 h-7 bg-primary text-white text-xs font-bold rounded-full">{team.points}</span>
+                  </div>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p className="p-8 text-center text-lg text-s4-lilac">
+              {standingsLoading ? "Loading points table…" : "The points table will appear here once the teams are in the fixtures."}
+            </p>
+          )}
+        </Card>
 
-          {/* Group B Preview */}
-          <Card className="overflow-hidden">
-            <div className="bg-gradient-to-r from-s4-royal to-s4-violet px-4 py-3">
-              <h3 className="text-lg font-bold text-white">Group {previewGroups[1]?.name ?? "B"}</h3>
-            </div>
-            <div className="grid grid-cols-8 gap-1 px-4 py-2 text-xs text-muted-foreground border-b border-border">
-              <div>Rank</div>
-              <div className="col-span-2">Team</div>
-              <div className="text-center">P</div>
-              <div className="text-center">W</div>
-              <div className="text-center">L</div>
-              <div className="text-center">NRR</div>
-              <div className="text-center">Pts</div>
-            </div>
-            {groupBTeams.map((team, index) => (
-              <div key={team.id} className="grid grid-cols-8 gap-1 px-4 py-3 text-sm border-b border-border/60 last:border-b-0 transition-colors hover:bg-s4-raised/60">
-                <div className={`font-score font-semibold ${index === 0 ? "text-s4-gold" : "text-white"}`}>{index + 1}</div>
-                <div className="col-span-2 text-white font-medium truncate">{team.team_name || 'TBD'}</div>
-                <div className="text-center text-white">{team.matches_played ?? 0}</div>
-                <div className="text-center text-s4-mint font-semibold">{team.wins ?? 0}</div>
-                <div className="text-center text-s4-coral font-semibold">{team.losses ?? 0}</div>
-                <div className="text-center text-white">{(team.net_run_rate ?? 0).toFixed(2)}</div>
-                <div className="text-center">
-                  <span className="inline-flex items-center justify-center font-score w-7 h-7 bg-primary text-white text-xs font-bold rounded-full">{team.points ?? 0}</span>
-                </div>
-              </div>
-            ))}
-          </Card>
-        </div>
-        
         <div className="text-center">
           <Button asChild size="lg" className="font-semibold">
             <Link to="/points-table">View Full Points Table</Link>

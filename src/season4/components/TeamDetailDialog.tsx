@@ -57,7 +57,7 @@ interface TeamLite {
   logo_url: string | null;
 }
 
-/** Season 3 stage colours (league blue, Round 2 purple, semis orange, final gold), as on the Matches page. */
+/** Season 3 stage colours (Stage 1 blue, Super 12 purple, semis orange, final gold), as on the Matches page. */
 const stageStyle = (matchNo: number | null): { style: CSSProperties; dark: boolean } => {
   const n = matchNo ?? 0;
   const { border, ...rest } = getMatchStyle(n >= 1 && n <= 33 ? n : 1);
