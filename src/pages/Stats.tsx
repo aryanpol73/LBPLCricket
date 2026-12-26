@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { fieldingFromScorecards, pickFielder, type FieldingStats } from "@/lib/fielding";
 import { PlayerProfileDialog } from "@/components/PlayerProfileDialog";
 
 interface Player {
@@ -23,14 +24,6 @@ interface Player {
   team_name: string | null;
 }
 
-interface FieldingStats {
-  name: string;
-  catches: number;
-  stumpings: number;
-  runOuts: number;
-  total: number;
-}
-
 interface StatCardProps {
   rank: number;
   player: Player;
@@ -41,7 +34,7 @@ interface StatCardProps {
 interface FieldingCardProps {
   rank: number;
   stats: FieldingStats;
-  onPlayerClick: (name: string) => void;
+  onPlayerClick: (stats: FieldingStats) => void;
 }
 
 const StatCard = ({ rank, player, statType, onPlayerClick }: StatCardProps) => {
@@ -196,7 +189,7 @@ const FieldingCard = ({ rank, stats, onPlayerClick }: FieldingCardProps) => {
         "p-4 bg-gradient-to-br from-[#0F1B35] to-[#0A1325] border-[#F9C846]/20 hover:border-[#F9C846]/50 transition-all duration-300 cursor-pointer",
         rank <= 3 && "ring-1 ring-[#F9C846]/30"
       )}
-      onClick={() => onPlayerClick(stats.name)}
+      onClick={() => onPlayerClick(stats)}
     >
       <div className="flex items-start gap-3">
         {/* Rank Badge */}
@@ -214,7 +207,7 @@ const FieldingCard = ({ rank, stats, onPlayerClick }: FieldingCardProps) => {
         {/* Player Info */}
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-white truncate hover:text-[#F9C846] transition-colors">{stats.name}</h3>
-          <p className="text-xs text-muted-foreground">Fielder</p>
+          <p className="text-xs text-muted-foreground truncate">{stats.team || 'Fielder'}</p>
         </div>
 
         {/* Primary Stat */}
@@ -353,7 +346,7 @@ const FieldingTopThree = ({ stats }: { stats: FieldingStats[] }) => {
               <span className="text-xl font-bold text-black">2</span>
             </div>
             <h4 className="font-semibold text-white text-sm truncate">{topThree[1].name}</h4>
-            <p className="text-xs text-muted-foreground mb-1">Fielder</p>
+            <p className="text-xs text-muted-foreground truncate mb-1">{topThree[1].team || 'Fielder'}</p>
             <div className="text-xl font-bold text-gray-300">{topThree[1].total}</div>
             <div className="text-xs text-muted-foreground">Dismissals</div>
             <div className="text-[10px] text-muted-foreground mt-1">
@@ -371,7 +364,7 @@ const FieldingTopThree = ({ stats }: { stats: FieldingStats[] }) => {
               <Trophy className="w-7 h-7 text-black" />
             </div>
             <h4 className="font-bold text-white text-sm truncate">{topThree[0].name}</h4>
-            <p className="text-xs text-muted-foreground mb-1">Fielder</p>
+            <p className="text-xs text-muted-foreground truncate mb-1">{topThree[0].team || 'Fielder'}</p>
             <div className="text-2xl font-bold text-[#F9C846]">{topThree[0].total}</div>
             <div className="text-xs text-[#F9C846]/70">Dismissals</div>
             <div className="text-[10px] text-[#F9C846]/50 mt-1">
@@ -389,7 +382,7 @@ const FieldingTopThree = ({ stats }: { stats: FieldingStats[] }) => {
               <span className="text-xl font-bold text-white">3</span>
             </div>
             <h4 className="font-semibold text-white text-sm truncate">{topThree[2].name}</h4>
-            <p className="text-xs text-muted-foreground mb-1">Fielder</p>
+            <p className="text-xs text-muted-foreground truncate mb-1">{topThree[2].team || 'Fielder'}</p>
             <div className="text-xl font-bold text-orange-400">{topThree[2].total}</div>
             <div className="text-xs text-muted-foreground">Dismissals</div>
             <div className="text-[10px] text-muted-foreground mt-1">
@@ -416,67 +409,6 @@ const Stats = () => {
   useEffect(() => {
     loadStats();
   }, []);
-
-  const parseFieldingFromScorecards = (scorecards: any[]) => {
-    const fieldingMap: Record<string, { catches: number; stumpings: number; runOuts: number }> = {};
-
-    scorecards.forEach(scorecard => {
-      const allBatting = [...(scorecard.team_a_batting || []), ...(scorecard.team_b_batting || [])];
-      
-      allBatting.forEach((batter: any) => {
-        const dismissal = batter.dismissal || batter.how_out || '';
-        
-        // Parse catches: "c PlayerName b BowlerName" or "c&b PlayerName"
-        const catchMatch = dismissal.match(/^c\s+([^b]+?)\s+b\s+/i);
-        const catchAndBowledMatch = dismissal.match(/^c&b\s+(.+)/i);
-        const stumpedMatch = dismissal.match(/^st\s+†?([^\sb]+)/i) || dismissal.match(/stumped\s+(.+)/i);
-        const runOutMatch = dismissal.match(/run out\s+([^/]+)/i);
-        
-        if (catchMatch) {
-          const fielderName = catchMatch[1].replace(/†/g, '').trim();
-          if (fielderName && fielderName.length > 1) {
-            if (!fieldingMap[fielderName]) fieldingMap[fielderName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[fielderName].catches++;
-          }
-        }
-        
-        if (catchAndBowledMatch) {
-          const fielderName = catchAndBowledMatch[1].trim();
-          if (fielderName && fielderName.length > 1) {
-            if (!fieldingMap[fielderName]) fieldingMap[fielderName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[fielderName].catches++;
-          }
-        }
-        
-        if (stumpedMatch) {
-          const keeperName = stumpedMatch[1].replace(/†/g, '').trim();
-          if (keeperName && keeperName.length > 1) {
-            if (!fieldingMap[keeperName]) fieldingMap[keeperName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[keeperName].stumpings++;
-          }
-        }
-        
-        if (runOutMatch) {
-          const fielderName = runOutMatch[1].replace(/†/g, '').trim();
-          if (fielderName && fielderName.length > 1) {
-            if (!fieldingMap[fielderName]) fieldingMap[fielderName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[fielderName].runOuts++;
-          }
-        }
-      });
-    });
-
-    return Object.entries(fieldingMap)
-      .map(([name, stats]) => ({
-        name,
-        catches: stats.catches,
-        stumpings: stats.stumpings,
-        runOuts: stats.runOuts,
-        total: stats.catches + stats.stumpings + stats.runOuts
-      }))
-      .filter(s => s.total > 0)
-      .sort((a, b) => b.total - a.total);
-  };
 
   const loadStats = async () => {
     try {
@@ -519,7 +451,7 @@ const Stats = () => {
       // Fetch scorecards for fielding stats
       const { data: scorecards } = await supabase
         .from('match_scorecards')
-        .select('team_a_batting, team_b_batting');
+        .select('team_a_name, team_b_name, team_a_batting, team_b_batting');
 
       // Process data
       const mapPlayerData = (data: any[]): Player[] => {
@@ -551,7 +483,7 @@ const Stats = () => {
       });
       
       // Parse fielding from scorecards
-      const fielding = parseFieldingFromScorecards(scorecards || []);
+      const fielding = fieldingFromScorecards(scorecards || []);
 
       // Calculate MVP scores
       const mvp = mapPlayerData(allPlayersData || [])
@@ -604,15 +536,15 @@ const Stats = () => {
     }
   };
 
-  const handleFieldingPlayerClick = async (playerName: string) => {
+  const handleFieldingPlayerClick = async (stats: FieldingStats) => {
     const { data } = await supabase
       .from('players')
       .select(`*, teams(name, logo_url)`)
-      .ilike('name', `%${playerName}%`)
-      .maybeSingle();
+      .ilike('name', `%${stats.name.split(/\s+/).join('%')}%`);
     
-    if (data) {
-      setSelectedPlayer(data);
+    const player = pickFielder(stats, data || []);
+    if (player) {
+      setSelectedPlayer(player);
       setPlayerDialogOpen(true);
     }
   };
@@ -638,8 +570,8 @@ const Stats = () => {
     return allPlayers.findIndex(p => p.id === player.id) + 1;
   };
 
-  const getOriginalFieldingRank = (name: string, allStats: FieldingStats[]) => {
-    return allStats.findIndex(s => s.name === name) + 1;
+  const getOriginalFieldingRank = (key: string, allStats: FieldingStats[]) => {
+    return allStats.findIndex(s => s.key === key) + 1;
   };
 
   return (
@@ -767,8 +699,8 @@ const Stats = () => {
               <div className="space-y-3">
                 {(searchQuery ? filterFielding(fieldingStats) : fieldingStats.slice(3)).map((stats) => (
                   <FieldingCard 
-                    key={stats.name} 
-                    rank={getOriginalFieldingRank(stats.name, fieldingStats)} 
+                    key={stats.key} 
+                    rank={getOriginalFieldingRank(stats.key, fieldingStats)} 
                     stats={stats}
                     onPlayerClick={handleFieldingPlayerClick}
                   />
