@@ -4,6 +4,7 @@ import { Trophy, Target, Shield, Star, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { fieldingFromScorecards, type FieldingStats } from "@/lib/fielding";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
@@ -20,14 +21,6 @@ interface Player {
   stumpings: number | null;
   matches_played: number | null;
   team_name: string | null;
-}
-
-interface FieldingStats {
-  name: string;
-  catches: number;
-  stumpings: number;
-  runOuts: number;
-  total: number;
 }
 
 const TopPlayerCard = ({ rank, name, teamName, value, label, isFirst }: { 
@@ -82,66 +75,6 @@ export const StatsPreview = () => {
     loadStats();
   }, []);
 
-  const parseFieldingFromScorecards = (scorecards: any[]) => {
-    const fieldingMap: Record<string, { catches: number; stumpings: number; runOuts: number }> = {};
-
-    scorecards.forEach(scorecard => {
-      const allBatting = [...(scorecard.team_a_batting || []), ...(scorecard.team_b_batting || [])];
-      
-      allBatting.forEach((batter: any) => {
-        const dismissal = batter.dismissal || batter.how_out || '';
-        
-        const catchMatch = dismissal.match(/^c\s+([^b]+?)\s+b\s+/i);
-        const catchAndBowledMatch = dismissal.match(/^c&b\s+(.+)/i);
-        const stumpedMatch = dismissal.match(/^st\s+†?([^\sb]+)/i);
-        const runOutMatch = dismissal.match(/run out\s+([^/]+)/i);
-        
-        if (catchMatch) {
-          const fielderName = catchMatch[1].replace(/†/g, '').trim();
-          if (fielderName && fielderName.length > 1) {
-            if (!fieldingMap[fielderName]) fieldingMap[fielderName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[fielderName].catches++;
-          }
-        }
-        
-        if (catchAndBowledMatch) {
-          const fielderName = catchAndBowledMatch[1].trim();
-          if (fielderName && fielderName.length > 1) {
-            if (!fieldingMap[fielderName]) fieldingMap[fielderName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[fielderName].catches++;
-          }
-        }
-        
-        if (stumpedMatch) {
-          const keeperName = stumpedMatch[1].replace(/†/g, '').trim();
-          if (keeperName && keeperName.length > 1) {
-            if (!fieldingMap[keeperName]) fieldingMap[keeperName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[keeperName].stumpings++;
-          }
-        }
-        
-        if (runOutMatch) {
-          const fielderName = runOutMatch[1].replace(/†/g, '').trim();
-          if (fielderName && fielderName.length > 1) {
-            if (!fieldingMap[fielderName]) fieldingMap[fielderName] = { catches: 0, stumpings: 0, runOuts: 0 };
-            fieldingMap[fielderName].runOuts++;
-          }
-        }
-      });
-    });
-
-    return Object.entries(fieldingMap)
-      .map(([name, stats]) => ({
-        name,
-        catches: stats.catches,
-        stumpings: stats.stumpings,
-        runOuts: stats.runOuts,
-        total: stats.catches + stats.stumpings + stats.runOuts
-      }))
-      .filter(s => s.total > 0)
-      .sort((a, b) => b.total - a.total);
-  };
-
   const calculateMVPScore = (p: Player) => {
     return (p.runs_scored ?? 0) + (p.wickets_taken ?? 0) * 25 + (p.catches ?? 0) * 10 + (p.stumpings ?? 0) * 10;
   };
@@ -166,7 +99,7 @@ export const StatsPreview = () => {
           .select('id, name, runs_scored, batting_average, strike_rate, wickets_taken, bowling_average, economy_rate, catches, stumpings, matches_played, teams!inner(name)'),
         supabase
           .from('match_scorecards')
-          .select('team_a_batting, team_b_batting')
+          .select('team_a_name, team_b_name, team_a_batting, team_b_batting')
       ]);
 
       const mapPlayerData = (data: any[]): Player[] => {
@@ -188,7 +121,7 @@ export const StatsPreview = () => {
 
       setBattingLeaders(mapPlayerData(battingRes.data || []));
       setBowlingLeaders(mapPlayerData(bowlingRes.data || []));
-      setFieldingStats(parseFieldingFromScorecards(scorecardsRes.data || []).slice(0, 5));
+      setFieldingStats(fieldingFromScorecards(scorecardsRes.data || []).slice(0, 5));
       
       const allPlayers = mapPlayerData(allPlayersRes.data || []);
       const mvpSorted = allPlayers
@@ -290,7 +223,7 @@ export const StatsPreview = () => {
         <TabsContent value="fielding" className="mt-0 space-y-2">
           {fieldingStats.map((stats, index) => (
             <TopPlayerCard
-              key={stats.name}
+              key={stats.key}
               rank={index + 1}
               name={stats.name}
               teamName={`C: ${stats.catches} | St: ${stats.stumpings} | RO: ${stats.runOuts}`}
