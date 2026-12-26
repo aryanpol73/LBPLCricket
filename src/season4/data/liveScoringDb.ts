@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import {
-  LBPL_RULES, inningsColumns, matchState, playerFigures,
+  LBPL_RULES, blankFigures, inningsColumns, matchState, playerFigures, withPlaying,
   type Ball, type Crease, type MatchRules, type Penalties,
 } from "@/season4/lib/liveScoring";
 import { STAT_ROW_KEY } from "@/season4/lib/statRow";
@@ -118,7 +118,9 @@ export const sync = async (
   const curInnings = scoring.current_innings;
   const battingNow = battingTeamFor(curInnings, scoring.batting_first_team_id, scoring.batting_first_team_id === match.team_a_id ? match.team_b_id : match.team_a_id);
   const atCrease = [crease.striker_id, crease.non_striker_id].filter((x): x is string => !!x).map((person_id) => ({ innings: curInnings, person_id, team_id: battingNow }));
-  const rows = playerFigures(balls, names, atCrease).map((r) => ({ ...r, match_id: match.id }));
+  // Only the two teams of this match (a fixture's team can be changed after the ticks were saved)
+  const playing = Object.fromEntries([match.team_a_id, match.team_b_id].map((t) => [t, scoring.rules.playing?.[t] ?? []]));
+  const rows = playerFigures(balls, names, atCrease, playing).map((r) => ({ ...r, match_id: match.id }));
   if (rows.length) {
     const up = await db.from("s4_player_match_stats").upsert(rows, { onConflict: STAT_ROW_KEY });
     if (up.error) throw up.error;
@@ -129,6 +131,41 @@ export const sync = async (
   if (keep.length) del = del.not("person_id", "in", `(${keep.join(",")})`);
   const d = await del;
   if (d.error) throw d.error;
+};
+
+/**
+ * Changes one team's Playing 11 once scoring has started. Only touches people who have done nothing
+ * yet: new ones get the match counted, removed ones lose it. Figures already saved stay as they are,
+ * so a correction typed in Scorecards after the match is not overwritten.
+ */
+export const savePlaying = async (scoring: Scoring, teamId: string, ids: string[]): Promise<Scoring> => {
+  const removed = (scoring.rules.playing?.[teamId] ?? []).filter((id) => !ids.includes(id));
+  const rules = withPlaying(scoring.rules, teamId, ids);
+  await saveScoring(scoring.match_id, { rules });
+  const added = await db
+    .from("s4_player_match_stats")
+    .upsert(ids.map((id) => ({ ...blankFigures(id, teamId), match_id: scoring.match_id })), { onConflict: STAT_ROW_KEY, ignoreDuplicates: true });
+  if (added.error) throw added.error;
+  if (removed.length) {
+    const gone = await db
+      .from("s4_player_match_stats")
+      .delete()
+      .eq("match_id", scoring.match_id)
+      .in("person_id", removed)
+      .match({ batted: false, bowl_balls: 0, catches: 0, stumpings: 0, run_outs: 0 });
+    if (gone.error) throw gone.error;
+  }
+  return { ...scoring, rules };
+};
+
+/** Each team's Playing 11 from the other matches, newest match first, for "Same as last match". */
+export const loadPlayingLists = async () => {
+  const { data, error } = await db
+    .from("s4_match_scoring")
+    .select<string, { match_id: string; playing: Record<string, string[]> | null }>("match_id, playing:rules->playing")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
 };
 
 /** Practice reset: removes every ball, the scoring row, the player figures and the totals of this match. */

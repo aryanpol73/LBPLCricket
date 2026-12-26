@@ -56,6 +56,14 @@ describe("Season 4 points table", () => {
     expect(b.ballsFaced).toBe(48);
   });
 
+  it("a team that played with 10 is all out at 9 wickets, so its full overs count", () => {
+    const format = formatFromRules({ overs_per_innings: 10, players_per_side: 11, side_sizes: { A: 11, B: 10 } });
+    const faced = (wktsA: number, wktsB: number) =>
+      Object.fromEntries(computeStandings([done(1, "A", "B", "A", [60, wktsA, 50], [50, wktsB, 30])], () => format)[0].groups[0].rows.map((r) => [r.teamId, r.ballsFaced]));
+    expect(faced(9, 9)).toEqual({ A: 50, B: 60 }); // B is all out; A still has a wicket left
+    expect(faced(10, 8)).toEqual({ A: 60, B: 30 });
+  });
+
   it("gives 1 point each when a finished match has no winner", () => {
     const rows = computeStandings([done(1, "A", "B", null, [0, 0, 0], [0, 0, 0])])[0].groups[0].rows;
     expect(rows.map((r) => [r.t, r.pts])).toEqual([[1, 1], [1, 1]]);
