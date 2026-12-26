@@ -102,7 +102,7 @@ const PointsTable = () => {
 
         {!loading && rounds.length > 0 && (
           <div className="mt-4 space-y-3">
-            <p className="text-base text-s4-lilac">Tap a team for NRR and results</p>
+            <p className="text-base text-s4-lilac">Tap a team for its results</p>
             <p className="text-sm text-muted-foreground">Win 2 points · Loss 0 · A tie is settled by a Super Over · Net run rate decides level points</p>
             {cricheroesUrl && (
               <a
@@ -122,8 +122,9 @@ const PointsTable = () => {
   );
 };
 
+// Net run rate decides who goes through, so phones always show it; recent results are one tap away there
 const COLS =
-  "grid grid-cols-[1.25rem_2rem_minmax(0,1fr)_1.25rem_1.25rem_1.75rem_auto] md:grid-cols-[2rem_2.5rem_minmax(0,1fr)_2.5rem_2.5rem_2.5rem_2.5rem_4rem_3rem_auto] items-center gap-x-1.5 md:gap-x-2";
+  "grid grid-cols-[1.25rem_2rem_minmax(0,1fr)_1.25rem_1.25rem_3.25rem_1.75rem] md:grid-cols-[2rem_2.5rem_minmax(0,1fr)_2.5rem_2.5rem_2.5rem_2.5rem_4rem_3rem_auto] items-center gap-x-1 md:gap-x-2";
 
 /** One combined table for the whole stage, with a line under the last team that goes through. */
 const StageTable = ({ round, rows }: { round: number; rows: Row[] }) => {
@@ -150,9 +151,9 @@ const StageTable = ({ round, rows }: { round: number; rows: Row[] }) => {
           <span className="text-center">W</span>
           <span className="hidden text-center md:block">L</span>
           <span className="hidden text-center md:block">T</span>
-          <span className="hidden text-center md:block">NRR</span>
+          <span className="text-center">NRR</span>
           <span className="text-center">Pts</span>
-          <span className="text-right md:pr-7">Form</span>
+          <span className="hidden text-right md:block md:pr-7">Form</span>
         </div>
 
         <ol>
@@ -167,7 +168,7 @@ const StageTable = ({ round, rows }: { round: number; rows: Row[] }) => {
                     type="button"
                     onClick={() => setOpen(expanded ? null : row.teamId)}
                     aria-expanded={expanded}
-                    aria-label={`${rank}. ${row.name}: played ${row.p}, won ${row.w}, ${row.pts} points. ${expanded ? "Hide" : "Show"} details`}
+                    aria-label={`${rank}. ${row.name}: played ${row.p}, won ${row.w}, ${row.pts} points, net run rate ${formatNrr(row.nrr)}. ${expanded ? "Hide" : "Show"} details`}
                     className={cn(
                       "w-full px-3 py-3 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-s4-lilac md:px-4",
                       rank === 1 && "bg-s4-gold/[0.07] shadow-[inset_4px_0_0_hsl(var(--s4-gold))]",
@@ -185,27 +186,25 @@ const StageTable = ({ round, rows }: { round: number; rows: Row[] }) => {
                       <span className="text-center font-score text-lg font-semibold text-s4-mint">{row.w}</span>
                       <span className="hidden text-center font-score text-lg font-semibold text-s4-coral md:block">{row.l}</span>
                       <span className="hidden text-center font-score text-lg text-white/85 md:block">{row.t}</span>
-                      <span className="hidden text-center font-score text-base text-white/85 md:block">{formatNrr(row.nrr)}</span>
+                      <span className="text-center font-score text-base text-white/85">{formatNrr(row.nrr)}</span>
                       <span className="text-center font-score text-2xl font-bold text-white">{row.pts}</span>
-                      <span className="flex items-center justify-end gap-1">
-                        {row.results.slice(-3).map((r, k, arr) => (
-                          // Phones show the last 2 results; wider screens the last 3
-                          <FormPill key={k} result={r.result} className={k < arr.length - 2 ? "hidden md:inline-flex" : undefined} />
+                      <span className="hidden items-center justify-end gap-1 md:flex">
+                        {row.results.slice(-3).map((r, k) => (
+                          <FormPill key={k} result={r.result} />
                         ))}
                         <ChevronDown
                           size={18}
                           aria-hidden="true"
-                          className={cn("ml-1 hidden text-s4-lilac transition-transform md:block", expanded && "rotate-180")}
+                          className={cn("ml-1 text-s4-lilac transition-transform", expanded && "rotate-180")}
                         />
                       </span>
                     </div>
 
                     {expanded && (
                       <div className="mt-3 rounded-xl bg-white/[0.04] p-3">
-                        <dl className="mb-3 grid grid-cols-3 gap-2 text-center md:hidden">
+                        <dl className="mb-3 grid grid-cols-2 gap-2 text-center md:hidden">
                           <Stat label="Lost" value={row.l} />
                           <Stat label="Tied" value={row.t} />
-                          <Stat label="Net run rate" value={formatNrr(row.nrr)} />
                         </dl>
                         {row.results.length > 0 ? (
                           <ul className="space-y-1.5">
@@ -241,14 +240,13 @@ const StageTable = ({ round, rows }: { round: number; rows: Row[] }) => {
   );
 };
 
-const FormPill = ({ result, className }: { result: Result; className?: string }) => (
+const FormPill = ({ result }: { result: Result }) => (
   <span
     className={cn(
       "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold",
       result === "W" && "bg-s4-mint/20 text-s4-mint",
       result === "L" && "bg-s4-coral/20 text-s4-coral",
       result === "T" && "bg-s4-violet/25 text-s4-lilac",
-      className,
     )}
     aria-label={result === "W" ? "Won" : result === "L" ? "Lost" : "Tied"}
   >
